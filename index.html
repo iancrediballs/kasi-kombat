@@ -412,7 +412,7 @@ const AU = {
       const keys = opt.key && this.vbuf[opt.key] && this.vbuf[opt.key] !== 'loading' ? [opt.key] : this.clipsFor(text);
       if (keys) {
         if (this.vsrc) this.vsrc.forEach(s => { try { s.stop(); } catch (e) {} });
-        const big = !opt.character, r = 1;   // play Ian's takes at their recorded pitch let t = this.t() + 0.02; this.vsrc = [];
+        const big = !opt.character, r = 1; /* Ian's takes play at their recorded pitch */ let t = this.t() + 0.02; this.vsrc = [];
         for (const k of keys) { const s = this.ctx.createBufferSource(); s.buffer = this.vbuf[k]; s.playbackRate.value = r; s.connect(big ? this.vbig : this.vplain); s.start(t); t += s.buffer.duration / r + 0.04; this.vsrc.push(s); }
         try { speechSynthesis.cancel(); } catch (e) {}
         return;
