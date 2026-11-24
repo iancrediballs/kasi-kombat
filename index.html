@@ -551,6 +551,23 @@ function pollInput(solo) {
   for (const k in TOUCH.edge) delete TOUCH.edge[k];
 }
 
+
+// ── sound unlock: browsers only allow audio after a click, key or tap (controller buttons don't count) ──
+(function soundUnlock() {
+  const tip = document.createElement('div');
+  tip.id = 'soundTip';
+  tip.textContent = '🔇 CLICK OR PRESS ANY KEY FOR SOUND';
+  tip.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:100;padding:10px 22px;border-radius:10px;background:rgba(8,10,20,.9);border:1px solid #ffc845;color:#ffe9a8;font:700 16px/1.2 system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;display:none';
+  document.body.appendChild(tip);
+  const ok = () => AU.ctx && AU.ctx.state === 'running';
+  const unlock = () => {
+    AU.init();
+    if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {});
+    if (AU.track && AU.track.paused) AU.track.play().catch(() => {});
+  };
+  for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, unlock, { capture: true, passive: true });
+  setInterval(() => { tip.style.display = ok() ? 'none' : 'block'; }, 400);
+})();
 /* ─────────────────────────── RENDER CORE ─────────────────────────── */
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
