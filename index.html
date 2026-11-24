@@ -407,26 +407,39 @@ const AU = {
     }
     return out.length ? out : null;
   },
+  /* ── one voice channel: announcer clips and fighter dialogue take turns instead of talking over each other ── */
+  freeAt: 0, GAP: 280, pend: 0,
+  busy() { return this.pend > 0 || performance.now() < this.freeAt; },
+  voiceDelay() { return Math.max(0, this.freeAt - performance.now()); },
+  hush() { this.freeAt = 0; this.pend = 0; this.vEnd = 0; if (this.vsrc) this.vsrc.forEach(s => { try { s.stop(); } catch (e) {} }); this.vsrc = []; clearTimeout(this._synthT); try { speechSynthesis.cancel(); } catch (e) {} },
   say(text, pitch = 0.45, rate = 0.82, opt = {}) {
+    if (opt.cut) this.hush();   // a player's choice: drop whatever was still queued and answer it now
+    const wait = this.voiceDelay();
+    if (wait > 6000) return;   // channel jammed: drop rather than speak seconds late
     if (this.ctx && Object.keys(this.vbuf).length) {
       const keys = opt.key && this.vbuf[opt.key] && this.vbuf[opt.key] !== 'loading' ? [opt.key] : this.clipsFor(text);
       if (keys) {
-        const big = !opt.character, r = 1; /* Ian's takes play at their recorded pitch */ let t = this.t() + 0.02;
-        if (big && this.vEnd && this.vEnd > t && this.vEnd - t < 4) t = this.vEnd + 0.12;   // announcer lines queue: "Hamba kahle" finishes before "Bra wins" starts
-        else if (this.vsrc) this.vsrc.forEach(s => { try { s.stop(); } catch (e) {} });
-        this.vsrc = [];
+        const big = !opt.character, r = 1; /* Ian's takes play at their recorded pitch */ let t = this.t() + 0.02 + wait / 1000;
+        this.vsrc = this.vsrc || [];
         for (const k of keys) { const s = this.ctx.createBufferSource(); s.buffer = this.vbuf[k]; s.playbackRate.value = r; s.connect(big ? this.vbig : this.vplain); s.start(t); t += s.buffer.duration / r + 0.04; this.vsrc.push(s); }
         if (big) this.vEnd = t;
-        try { speechSynthesis.cancel(); } catch (e) {}
+        this.freeAt = performance.now() + (t - this.t()) * 1000 + this.GAP;
         return;
       }
       if (!opt.character && Object.keys(this.vbuf).length >= 10) return;   // Ian's announcer pack is loaded: an unrecorded line stays silent rather than switching to the robot voice
     }
-    try { if (!window.speechSynthesis) return; speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.pitch = Math.min(pitch, opt.character ? 2 : 0.3); u.rate = Math.min(rate, opt.character ? 2 : 0.78); u.volume = 1;
+    if (!window.speechSynthesis) return;
+    const words = String(text).split(/\s+/).length, r = Math.min(rate, opt.character ? 2 : 0.78);
+    const est = (words * 0.36 + 0.6) / Math.max(0.5, r) * 1000;   // estimated length until the engine reports the real end
+    const me = this.freeAt = performance.now() + wait + est + this.GAP;
+    const speak = () => { try {
+      const u = new SpeechSynthesisUtterance(text); u.pitch = Math.min(pitch, opt.character ? 2 : 0.3); u.rate = r; u.volume = 1;
       const vs = speechSynthesis.getVoices(), v = vs.find(v => /en(-|_)ZA/.test(v.lang)) || vs.find(v => /en(-|_)(GB|US)/.test(v.lang) && /male|daniel|george|david|guy|ryan|thomas/i.test(v.name)) || vs.find(v => /^en/.test(v.lang));
-      if (v) u.voice = v; speechSynthesis.speak(u);
-    } catch (e) {}
+      if (v) u.voice = v;
+      u.onend = u.onerror = () => { if (this.freeAt === me) this.freeAt = performance.now() + this.GAP; };   // real end: free the channel early if the estimate was long
+      speechSynthesis.speak(u);
+    } catch (e) {} };
+    if (wait > 0) this._synthT = setTimeout(speak, wait); else speak();
   },
   /* ── music: Ian's tracks (music/ next to the game, list baked in at build) with the synth gqom loop as fallback ── */
   track: null, trackName: '',
@@ -1364,6 +1377,8 @@ const SPEECH = {
     return this.els[side];
   },
   show(f, text, dur = 80, voice = true, key) {
+    const wait = voice ? AU.voiceDelay() : 0;
+    if (wait > 0) { if (wait < 6000) { AU.pend++; setTimeout(() => { AU.pend = Math.max(0, AU.pend - 1); if (G.p.includes(f)) this.show(f, text, dur, voice, key); }, wait); } return; }   // wait for the voice channel, then bubble + line together
     const e = this.el(f.side); e.firstChild.textContent = text; e.style.borderTop = `6px solid ${f.c.color}`; e._f = f; e._until = G.tick + dur; e.style.opacity = 1; e.style.transform = 'translate(-50%,-100%) scale(1)';
     if (voice) AU.say(text, f.c.boss ? 0.2 : ['babes', 'tannie', 'sangoma'].includes(f.key) ? 0.95 : f.key === 'boetie' ? 1.3 : 0.5, f.c.boss ? 0.78 : 0.95, { character: true, key });
   },
@@ -1484,6 +1499,7 @@ const G = {
         if (t === off) this.p.forEach(f => { f.hidden = false; f.poseOv = null; f.setState('idle'); f.vis.uni('dissolve', 0); f.x = f.side ? 380 : -380; f.y = 0; f.rot = 0; });
       }
       if (!this.bigIntro && this.phaseT === 1) { a.setState('win'); b.setState('win'); cam.tZoom = 1.06; }
+      if (this.phaseT - off === 49 && AU.busy()) { this.phaseT--; return; }   // let the intro dialogue finish before the announcer
       if (this.phaseT - off === 50) { a.setState('idle'); b.setState('idle'); cam.tZoom = 1; UI.announce(`ROUND ${this.round}`, this.sudden ? 'SUDDEN DEATH' : this.round === 3 ? 'FINAL ROUND' : (this.round === 1 ? STAGE.cfg.name : '')); AU.say(this.sudden ? 'sudden death' : this.round === 3 ? 'final round' : `round ${this.round}`); }
       if (this.phaseT - off === 125) { UI.announce('FIGHT!'); AU.say('fight', 0.5, 1); AU.play('confirm'); }
       if (this.phaseT - off === 165) { UI.hideAnn(); this.phase = 'fight'; }
@@ -1523,7 +1539,8 @@ const G = {
       else if (l.state === 'dizzy' && w.state !== 'move') {
         const isCpu = this.ai && w === this.ai.f, inp = INP[w.side ? 'p2' : 'p1'];
         if (!isCpu && inp.e.SUP && w.motion([['D'], ['DF', 'F']], 24) && Math.abs(w.x - l.x) < 700) return this.fatality(w);   // the classic input still works
-        if (this.mmSel == null) { this.mmSel = -1; this.mmT = 0; this.mmPick = null; this.mmConfirm = false; if (!isCpu) { OVL.chooser(true, -1); AU.say('mercy or mutilate', 0.35, 0.7); } }
+        if (this.mmSel == null) { this.mmSel = -1; this.mmT = 0; this.mmPick = null; this.mmConfirm = false; if (!isCpu) { OVL.chooser(true, -1); } }
+        if (!isCpu && this.mmSel === -1 && this.phaseT === 31) AU.say('mercy or mutilate', 0.35, 0.7);   // after FINISH HIM, never before it
         this.mmT++;
         if (isCpu) { if (this.mmT === 70) return Math.random() < 0.6 ? this.startMut(w) : this.mercy(w); }
         else {
@@ -1560,7 +1577,7 @@ const G = {
   },
   startMut(w) {   // open the Mutality window: no auto-play, the player performs it
     OVL.chooser(false); this.mutWin = 360; this.mmSel = 1; AU.playTrack('mutality', { random: true }); this.mutMusic = true;   // Ian's Mutality track, random start every time for (const b in w.buf) w.buf[b] = -999;
-    UI.announce('MUTILATE'); AU.say('mutilate', 0.3, 0.7); AU.play('super'); post.darkT = 0.25; this.shake(10);
+    UI.announce('MUTILATE'); AU.say('mutilate', 0.3, 0.7, { cut: true }); AU.play('super'); post.darkT = 0.25; this.shake(10);
     setTimeout(() => { if (this.mutWin > 0) UI.hideAnn(); }, 900);
   },
   /* ── fatalities: one per fighter ── */
@@ -1675,15 +1692,20 @@ const G = {
     const flawless = w.hp >= 1000;
     UI.announce(`${w.c.name} WINS`, flawless ? 'FLAWLESS VICTORY' : fatal ? 'MUTALITY' : mercy ? 'MERCY' : '');
     if (this.arcade && w.side === 0) { const S = this.arcade.stats; S.wins++; if (flawless) S.flawless++; if (fatal) S.mutality++; } AU.say(`${w.c.name.toLowerCase()} wins${flawless ? '. flawless victory' : ''}`);
-    setTimeout(() => {
-      if (this.phase !== 'over') return; UI.hideAnn(); SPEECH.hideAll(); $('stamp').className = ''; UI.comboHide(0); UI.comboHide(1); $('hud').hidden = true;
+    const t0 = performance.now(), hold = fatal || mercy ? 6500 : 3200;   // Mutality / Mercy endings linger
+    const leave = () => {
+      if (this.phase !== 'over') return;
+      const el = performance.now() - t0;
+      if (el < hold || (AU.busy() && el < hold + 6000)) return setTimeout(leave, 200);   // never cut the winner's last word
+      UI.hideAnn(); SPEECH.hideAll(); $('stamp').className = ''; UI.comboHide(0); UI.comboHide(1); $('hud').hidden = true;
       if (this.arcade) return ARC.result(w.side === 0);
       $('res-h').textContent = `${w.c.name} WINS`; $('res-q').textContent = `“${pick(w.c.quote)}”`; UI.show('result'); this.phase = 'result';
-    }, 3200);
+    };
+    setTimeout(leave, 200);
   },
   mercy(w) {
     const l = w.opp; this.mercyDone = true; OVL.chooser(false);
-    UI.announce('MERCY'); AU.say('mercy', 0.35, 0.7); AU.play('confirm'); AU.playTrack('mercy', { restart: true, once: true });   // Ian's Mercy music, always from the top
+    UI.announce('MERCY'); AU.say('mercy', 0.35, 0.7, { cut: true }); AU.play('confirm'); AU.playTrack('mercy', { restart: true, once: true });   // Ian's Mercy music, always from the top
     l.setState('launch'); l.vy = 6; l.vx = -l.facing * 3; l.dizzyNext = false;   // they fall down, alive
     w.setState('idle'); if (w.c.pose.mercyW != null) w.poseOv = w.c.pose.mercyW; else w.facing = -w.facing;    // winner waves them off / turns away
     setTimeout(() => { if (G.p.includes(w)) SPEECH.line(w, 'mercy', 120); }, 500);
@@ -2055,7 +2077,7 @@ async function boot() {
   } catch (e) { $('loading').firstElementChild.textContent = 'FAILED TO LOAD: ' + e.message; console.error(e); }
   requestAnimationFrame(frame);
 }
-window.KK = { G, cam, post, FX, CHARS, CDEF, INP, menuAct, SEL, ARC, AI, Fighter, setStage, STAGE };
+window.KK = { AU, SPEECH, G, cam, post, FX, CHARS, CDEF, INP, menuAct, SEL, ARC, AI, Fighter, setStage, STAGE };
 boot();
 </script>
 </body>
