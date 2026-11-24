@@ -1787,7 +1787,7 @@ const G = {
       const k = clamp(T.t / 24, 0, 1);
       o.x = lerp(T.from, T.to, k); o.y = Math.sin(k * Math.PI) * 300; o.rot = -f.facing * k * Math.PI;
       if (T.t === 24) {
-        f._throw = null; o.y = 0; o.setState('down'); o.rot = f.facing * Math.PI / 2; o.facing = f.facing; f.facing *= -1;
+        f._throw = null; o.y = 0; o.setState('down'); o.rot = o.c.pose.down != null ? 0 : f.facing * Math.PI / 2;   // a drawn lying-down frame is already flat: rotating it stood them on their head o.facing = f.facing; f.facing *= -1;
         o.hp = Math.max(0, o.hp - Math.round(130 * (o.c.armor || 1))); o.flash = 0.6; this.hitStop = 10; this.shake(22); AU.play('fall'); AU.play('hitH'); FX.dust(o.x, 30, 1.6); FX.impact(o.x, 60, f.facing, true, false);
         f.meter = Math.min(100, f.meter + 12); UI.hud(); if (o.hp <= 0 && this.phase === 'fight') { this.endRound(f, false); o.ko = true; }
       }
