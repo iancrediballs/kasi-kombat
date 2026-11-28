@@ -327,9 +327,10 @@ const AU = {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
     const c = this.ctx;
-    this.master = c.createGain(); this.master.gain.value = 0.8;
+    this.master = c.createGain(); this.master.gain.value = 0.8; clearInterval(this._duckIv); this._duckIv = setInterval(() => this.duckTick(), 50);
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
-    this.master.connect(comp); comp.connect(c.destination);
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = -2; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08;   // brickwall so hits and shouts never clip
+    this.master.connect(comp); comp.connect(lim); lim.connect(c.destination);
     this.sfx = c.createGain(); this.sfx.connect(this.master);
     this.music = c.createGain(); this.music.gain.value = 0.42; this.music.connect(this.master);
     // generated impulse reverb
@@ -346,16 +347,20 @@ const AU = {
   osc(type, f0, f1, dur, vol, dest, t = this.t()) {
     const o = this.ctx.createOscillator(), g = this.ctx.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-    this.env(g, t, 0.004, vol, dur); o.connect(g); g.connect(dest || this.sfx); o.start(t); o.stop(t + dur + 0.05);
+    this.env(g, t, 0.004, vol, dur); o.connect(g); g.connect(dest || this._dest || this.sfx); o.start(t); o.stop(t + dur + 0.05);
   },
   noise(dur, type, freq, vol, q = 1, dest, t = this.t(), f1) {
     const s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
     s.buffer = this.noiseBuf; s.loop = true; f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q;
     if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    this.env(g, t, 0.003, vol, dur); s.connect(f); f.connect(g); g.connect(dest || this.sfx); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+    this.env(g, t, 0.003, vol, dur); s.connect(f); f.connect(g); g.connect(dest || this._dest || this.sfx); s.start(t, Math.random()); s.stop(t + dur + 0.05);
   },
   play(name, k = 1) {
     if (!this.ctx) return; const t = this.t();
+    const trim = SFX_DB[name] || 0; if (trim) { const g = this.ctx.createGain(); g.gain.value = Math.pow(10, trim / 20); g.connect(this.sfx); this._dest = g; }
+    this._play(name, k, t); this._dest = null;
+  },
+  _play(name, k, t) {
     switch (name) {
       case 'whoosh': this.noise(0.16, 'bandpass', 500, 0.18 * k, 1.2, null, t, 2200); break;
       case 'hitL': this.osc('sine', 170, 55, 0.12, 0.8, null, t); this.noise(0.05, 'bandpass', 2600, 0.5, 0.8, null, t); this.noise(0.1, 'lowpass', 900, 0.4, 1, null, t); break;
@@ -375,7 +380,7 @@ const AU = {
   },
   // ── gqom loop: broken 3-step kick, toms, shaker, dark stabs ──
   startMusic(seed) { if (this.playTrack(seed == null ? (window.__STAGEIDX || 0) : seed)) { this.musicOn = false; return; } if (!this.ctx || this.musicOn) return; this.musicOn = true; this.step = 0; this.nextBeat = this.t() + 0.1; this.music.gain.setTargetAtTime(0.42, this.t(), 0.3); },
-  stopMusic() { if (this.track) { const a = this.track; let v = a.volume; const iv = this.fadeIv = setInterval(() => { v -= 0.05; if (v <= 0) { a.pause(); clearInterval(iv); } else a.volume = v; }, 40); } if (!this.ctx) return; this.musicOn = false; this.music.gain.setTargetAtTime(0.0001, this.t(), 0.4); },
+  stopMusic() { if (this.track) { this.fading = true; const a = this.track; let v = a.volume; const iv = this.fadeIv = setInterval(() => { v -= 0.05; if (v <= 0) { a.pause(); clearInterval(iv); } else a.volume = v; }, 40); } if (!this.ctx) return; this.musicOn = false; this.music.gain.setTargetAtTime(0.0001, this.t(), 0.4); },
   tickMusic() {
     if (!this.ctx || !this.musicOn) return;
     const spb = 60 / 126 / 4;
@@ -402,9 +407,9 @@ const AU = {
     const dry = c.createGain(), low = c.createBiquadFilter(), air = c.createBiquadFilter(), comp = c.createDynamicsCompressor(), verb = c.createConvolver(), wet = c.createGain();
     low.type = 'lowshelf'; low.frequency.value = 160; low.gain.value = 6; air.type = 'highshelf'; air.frequency.value = 5000; air.gain.value = -3;
     comp.threshold.value = -20; comp.ratio.value = 5; verb.buffer = ir; wet.gain.value = 0.32; dry.gain.value = 1.15;
-    dry.connect(low); low.connect(air); air.connect(comp); comp.connect(this.master); comp.connect(verb); verb.connect(wet); wet.connect(this.master);
+    dry.connect(low); low.connect(air); air.connect(comp); const mk = c.createGain(); mk.gain.value = VOICE_ANN_GAIN; comp.connect(mk); mk.connect(this.master); comp.connect(verb); verb.connect(wet); wet.connect(this.master);
     this.vbig = dry;
-    const plain = c.createGain(); plain.gain.value = 1.1; plain.connect(this.master); const pw = c.createGain(); pw.gain.value = 0.12; plain.connect(this.rev); this.vplain = plain;
+    const plain = c.createGain(); plain.gain.value = VOICE_CHAR_GAIN; plain.connect(this.master); const pw = c.createGain(); pw.gain.value = 0.12; plain.connect(this.rev); this.vplain = plain;
   },
   clipsFor(text) {   // exact line, else sentence by sentence, else greedy word chunks ("boet wins" -> boet + wins)
     const has = k => this.vbuf[k] && this.vbuf[k] !== 'loading', key = this.vkey(text);
@@ -453,17 +458,29 @@ const AU = {
   },
   /* ── music: Ian's tracks (music/ next to the game, list baked in at build) with the synth gqom loop as fallback ── */
   track: null, trackName: '',
+  /* music sits under the fight: each track trimmed to one loudness, and ducked while anyone is talking */
+  MUSIC_BASE: 0.55, duck: 1,
+  musicVol(name) { return clamp(this.MUSIC_BASE * Math.pow(10, (MUSIC_DB[name] || 0) / 20) * this.duck, 0, 1); },
+  duckTick() {
+    const want = this.busy() ? 0.5 : 1; this.duck += (want - this.duck) * (want < this.duck ? 0.35 : 0.08);   // fast down, slow back up
+    if (this.track && !this.track.paused && !this.fading) this.track.volume = this.musicVol(this.trackName);
+  },
   playTrack(seed, opt = {}) {   // seed: a MUSIC_MAP key (stage / 'finale' / 'mutality') or a number; opt.random: start at a random point; opt.restart: always from the top; opt.once: no loop
     const list = window.__MUSIC || []; if (!list.length) return false; clearInterval(this.fadeIv);
     const name = typeof seed === 'string' && list.includes(MUSIC_MAP[seed]) ? MUSIC_MAP[seed] : list[Math.abs(typeof seed === 'string' ? [...seed].reduce((a, ch) => a + ch.charCodeAt(0), 0) : seed | 0) % list.length];
     const jump = a => { if (opt.restart) { try { a.currentTime = 0; } catch (e) {} } if (!opt.random) return; const go = () => { if (a.duration) a.currentTime = Math.random() * a.duration * 0.85; }; if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true }); };
-    if (this.track && this.trackName === name) { this.track.volume = 0.55; this.track.loop = !opt.once; jump(this.track); if (this.track.paused) this.track.play().catch(() => {}); return true; }
+    if (this.track && this.trackName === name) { this.track.volume = this.musicVol(name); this.track.loop = !opt.once; jump(this.track); if (this.track.paused) this.track.play().catch(() => {}); return true; }
     if (this.track) this.track.pause();
-    const a = new Audio('music/' + encodeURIComponent(name)); a.loop = !opt.once; a.volume = 0.55; jump(a); a.play().catch(() => {});
+    const a = new Audio('music/' + encodeURIComponent(name)); a.loop = !opt.once; a.volume = this.musicVol(name); this.fading = false; this.duck = 1; jump(a); a.play().catch(() => {});
     this.track = a; this.trackName = name; return true;
   },
 };
 /* Ian's tracks per stage. Raw Pressure (his favourite) scores the big moments: Die Baas, Bru's studio and the grand finale. */
+/* mix (dB), set from offline renders of the real graph (hd/t_levels.js): fight music ≈ −24 dB RMS,
+   voices ≈ −12 momentary, hits −20…−14, UI −26…−22 */
+const SFX_DB = { whoosh: 38, hitL: 22, hitH: 18, block: 29, land: 23, fall: 9, proj: 29, super: 6, ko: 3, select: 37, confirm: 20, tick: 40, crash: 6, gas: 10 };
+const MUSIC_DB = { 'Darkwave_Gqom.mp3': -6, 'Gqom_Darkwave_Techno.mp3': -3.6, 'Kasi_Kombat_Mercy.mp3': -2.3, 'Kasi_Kombat_Theme.mp3': -4.2, 'Kasi_Kombat_Theme_2.mp3': -2.5, 'Raw_Afro_Hardstyle.mp3': -4, 'Raw_Drive.mp3': -5.8, 'Raw_Pressure.mp3': -5.4, 'Untitled.mp3': -7.1, 'Warehouse_Pressure.mp3': -6.2, 'Warehouse_Pressure_1.mp3': -4, 'Warehouse_Pulse.mp3': -4.7 };
+const VOICE_ANN_GAIN = 1.6, VOICE_CHAR_GAIN = 1.4;
 const MUSIC_MAP = { title: 'Kasi_Kombat_Theme_2.mp3', mercy: 'Kasi_Kombat_Mercy.mp3', mutality: 'Kasi_Kombat_Theme_2.mp3', baas: 'Kasi_Kombat_Theme_2.mp3', bru: 'Raw_Pressure.mp3', finale: 'Raw_Afro_Hardstyle.mp3', boetie: 'Raw_Drive.mp3', officer: 'Untitled.mp3', boet: 'Gqom_Darkwave_Techno.mp3', tannie: 'Kasi_Kombat_Theme.mp3', bra: 'Warehouse_Pulse.mp3', sangoma: 'Darkwave_Gqom.mp3', babes: 'Warehouse_Pressure_1.mp3' };
 /* ─────────────────────────── INPUT ─────────────────────────── */
 const KEYS = {
