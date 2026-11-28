@@ -859,7 +859,7 @@ const CDEF = {
     proj: { kind: 'spirit', name: 'SPIRIT FIRE', speed: 12, dmg: 78 }, rush: 'ANCESTOR STEP', sup: 'BONES DON\'T LIE', fatal: ['spirit', 'CALLED HOME'],
     quote: ['The bones told me how this ends.', 'Your ancestors are embarrassed.', 'Go in peace. Quickly.'] },
   bru: { name: 'BRU', title: 'THE PRODUCER', style: 'BALANCED · ZONER', color: '#ffc845', height: 560, walkF: 5.5, walkB: 4.5, jumpV: 24.5, jumpX: 7.6, grav: 1.2,
-    pose: { idle: [0, 1, 2, 3, 2, 1], walk: [4, 5, 6, 7], guard: 8, pA: 9, pB: 10, pR: 11, hpW: 8, kC: 12, kA: 13, kB: 14, kR: 15, hurt: 16, launch: 17, crouch: 18, cblock: 19, block: 20, jump: 26, win: 23, card: 8, proj: 21, rush: 22 },
+    pose: { downFlip: true, idle: [0, 1, 2, 3, 2, 1], walk: [4, 5, 6, 7], guard: 8, pA: 9, pB: 10, pR: 11, hpW: 8, kC: 12, kA: 13, kB: 14, kR: 15, hurt: 16, launch: 17, crouch: 18, cblock: 19, block: 20, jump: 26, win: 23, card: 8, proj: 21, rush: 22 },
     proj: { kind: 'wave', name: 'BASS WAVE', speed: 17, dmg: 70 }, rush: 'NEEDLE DROP', sup: 'THE DROP', fatal: ['drop', 'VOLUME 11'],
     quote: ['Yoooh! That one hit harder than the bassline.', 'Back to the studio. I have a track to finish.', 'You just got remixed, bru.'] },
   baas: { name: 'DIE BAAS', title: 'THE CORPORATE GIANT', style: 'BOSS', color: '#ffc21a', height: 690, walkF: 4, walkB: 3.4, jumpV: 22, jumpX: 6, grav: 1.25, dmgK: 1.06, armor: 0.86, boss: true, pose: { ...STD20, win: 0, card: 0, block: 15 },
@@ -1286,7 +1286,8 @@ class Fighter {
     if (this.state === 'victory' && this._landed) sy *= 1 + Math.sin(time * 5) * 0.012;
     if (G.hitStop > 0 && this.state === 'hit') x += (Math.random() - 0.5) * 12;
     if (this.state === 'idle' || this.state === 'walk') sy *= 1 + Math.sin(time * 3.2 + this.side) * 0.006;
-    this.vis.set(this.pose(), x, y, this.facing, rot, sx, sy, pc);
+    const fc = this.state === 'down' && this.c.pose.downFlip ? -this.facing : this.facing;   // sheets whose lying-down frame was drawn head-first the other way
+    this.vis.set(this.pose(), x, y, fc, rot, sx, sy, pc);
     this.vis.uni('flash', Math.max(0, this.flash)); this.vis.uni('time', time);
     const cfg = STAGE.cfg || STAGES.officer, L = STAGE.rimL, R = STAGE.rimR;
     this.vis.mesh.material.uniforms.rimL.value.setRGB(cfg.rimL[0] * L, cfg.rimL[1] * L, cfg.rimL[2] * L);
@@ -1957,13 +1958,13 @@ const CINE = {
      projectile it throws)  3) last hit lands: snap wide on the victim, then hand the camera back */
   superStart(f) {
     this.mut = null; this.sup = { f, t: 0, stage: 1, end: 0 };
-    this.set({ x: () => f.x + f.facing * 40, y: () => this.chest(f, 0.86), zoom: 0.36, roll: f.facing * 0.045, k: 0.2 });
+    this.set({ x: () => f.x + f.facing * 40, y: () => this.chest(f, 0.86), zoom: 0.52, roll: f.facing * 0.018, k: 0.12 });
   },
   tickSuper() {
     const S = this.sup; if (!S) return; const f = S.f, o = f.opp; S.t++;
     if (S.stage === 1 && G.freeze <= 0) {
       S.stage = 2;
-      this.set({ x: () => { const pr = G.projs.find(p => p.owner === f && !p.dead); return pr ? pr.x : f.x * 0.62 + o.x * 0.38; }, y: () => Math.max(this.chest(f, 0.55), this.chest(o, 0.55)), zoom: 0.64, roll: -f.facing * 0.025, k: 0.12 });
+      this.set({ x: () => { const pr = G.projs.find(p => p.owner === f && !p.dead); return pr ? pr.x : f.x * 0.62 + o.x * 0.38; }, y: () => Math.max(this.chest(f, 0.55), this.chest(o, 0.55)), zoom: 0.72, roll: -f.facing * 0.01, k: 0.1 });
     }
     if (S.stage === 2 && (f.state !== 'move' || f.mname !== 'SUP')) {
       S.stage = 3; S.end = S.t + 34;
@@ -1977,7 +1978,7 @@ const CINE = {
   impactAt: { stones: 110, fire: 165, hearts: 165, spirit: 155, coins: 120, gas: 90, drop: 90 },
   mutStart(F) {
     this.sup = null; this.mut = { F, hit: 0 };
-    const w = F.w; this.set({ x: () => w.x + w.facing * 30, y: () => this.chest(w, 0.78), zoom: 0.5, roll: w.facing * 0.05, k: 0.16 });
+    const w = F.w; this.set({ x: () => w.x + w.facing * 30, y: () => this.chest(w, 0.78), zoom: 0.58, roll: w.facing * 0.02, k: 0.12 });
   },
   boom(l, col) {   // the loser goes up in a burst: arcade blast, not gore
     const c = col || [1, 0.7, 0.3], y = l.y + 280 * (l.c.k || 1);
@@ -1991,7 +1992,7 @@ const CINE = {
       if (M.hit) return; M.hit = t; G.slow = 0.3;
       M.ix = clamp(l.x, -ARENA + 150, ARENA - 150); M.iy = clamp(this.chest(l, 0.5), 220, 700);   // lock onto where the blow lands
       if (['taxi', 'pin', 'gas'].includes(F.kind)) M.hideAt = t + 8;   // these leave a body: blow it apart a beat after contact
-      this.set({ x: () => M.ix, y: () => M.iy, zoom: 0.42, roll: (l.x > w.x ? 1 : -1) * -0.06, k: 0.3 });
+      this.set({ x: () => M.ix, y: () => M.iy, zoom: 0.5, roll: (l.x > w.x ? 1 : -1) * -0.025, k: 0.2 });
       const col = { fire: [1, 0.45, 0.1], hearts: [1, 0.35, 0.75], spirit: [0.35, 1, 0.55], coins: [1, 0.85, 0.2], gas: [0.75, 0.9, 0.6], drop: [1, 0.8, 0.3], taxi: [1, 0.75, 0.3], pin: [1, 0.75, 0.4], stones: [0.8, 0.7, 0.6] }[F.kind];
       this.boom(l, col);
     };
@@ -2003,7 +2004,7 @@ const CINE = {
         coins: { x: () => l.x, y: () => 380 + Math.max(0, 120 - t) * 2, zoom: 0.7 },
         drop: { x: () => w.x * 0.55 + l.x * 0.45, y: () => this.chest(w, 0.55), zoom: 0.62 },
       }[F.kind] || { x: () => l.x, y: () => this.chest(l, 0.55), zoom: () => 0.66 - Math.min(0.12, (G.phaseT - 36) * 0.001) };   // fire / hearts / spirit / gas: slow push onto the victim
-      this.set({ ...follow, roll: () => Math.sin(G.phaseT * 0.03) * 0.03, k: 0.1 });
+      this.set({ ...follow, roll: () => Math.sin(G.phaseT * 0.03) * 0.012, k: 0.1 });
     }
     if (!M.hit) {
       if (F.kind === 'taxi' && F.hit) impact();
@@ -2025,7 +2026,9 @@ const CINE = {
     const b = document.getElementById('cineBars'); if (b) b.style.setProperty('--cb', this.bars.toFixed(3));
     const s = this.shot, tr = s ? this.val(s.roll) || 0 : 0; this.roll += (tr - this.roll) * 0.1;
     if (!s) return false;
-    const k = s.k || 0.1, tx = this.val(s.x), ty = this.val(s.y), tz = this.val(s.zoom);
+    const k = s.k || 0.1, tz = this.val(s.zoom), halfW = VW / 2 * tz, halfH = VH / 2 * tz;
+    const tx = clamp(this.val(s.x), -ARENA + halfW * 0.92, ARENA - halfW * 0.92);   // never pan past the edge of the stage art
+    const ty = clamp(this.val(s.y), halfH - 150, Math.max(halfH - 150, 1150 - halfH));   // keep the floor line in frame and the top inside the backdrop
     cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k; cam.zoom += (tz - cam.zoom) * k;
     return true;
   },
