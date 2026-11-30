@@ -1991,7 +1991,7 @@ const ARC = {
     const el = $('sc-txt'); el.textContent = ''; let n = 0;
     clearInterval(this.tw); this.typing = true; this.twDone = () => { clearInterval(this.tw); this.typing = false; el.textContent = text; };
     this.tw = setInterval(() => { if (G.phase !== 'scene' || n >= text.length) return this.twDone(); el.textContent += text[n++]; }, 24);
-    const key = `story_${c.me}_${c.kind}_${c.i + 1}`;   // voiced once Ian records the storyline lines
+    const key = c.kind === 'call' ? 'story_baas_call_1' : `story_${c.me}_${c.kind}_${c.i + 1}`;   // voiced once Ian records the storyline lines
     if (AU.vbuf[key] && AU.vbuf[key] !== 'loading') AU.say(text, 0.5, 1, { character: true, key });
     AU.play('select');
     this.next = () => this.scLine();
