@@ -170,6 +170,32 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
 #lad-r .who{font-family:var(--display);font-size:70px;letter-spacing:4px;text-shadow:4px 4px 0 #000;margin-top:10px}
 /* continue */
 #cont .n{font-family:var(--display);font-size:340px;line-height:1;color:var(--blood);-webkit-text-stroke:6px #000;text-shadow:0 14px 0 #000}
+#scene{background:radial-gradient(circle at 50% 40%,#2b0a2e 0%,#09060f 70%);overflow:hidden}
+#scene::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.07) 2px,transparent 2.5px) 0 0/22px 22px;pointer-events:none}
+#sc-tag{position:relative;font-family:var(--display);font-size:64px;letter-spacing:14px;color:var(--gold);text-shadow:5px 5px 0 #000;margin:0 0 20px;transform:skew(-8deg)}
+#sc-tag.boss{color:#ff4a52}
+.sc-row{position:relative;display:flex;align-items:flex-end;gap:30px;width:1780px;height:780px}
+.sc-side{position:relative;width:520px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:filter .25s,transform .25s;border:6px solid #000;background:linear-gradient(180deg,#1a1430,#0c0a14);box-shadow:10px 10px 0 #000;overflow:hidden}
+#sc-L{transform:rotate(-1.5deg)}#sc-R{transform:rotate(1.5deg)}
+.sc-side canvas{height:96%;width:auto;max-width:150%}
+.sc-side b{position:absolute;left:0;right:0;bottom:0;padding:8px 0;font-family:var(--display);font-size:38px;letter-spacing:4px;text-align:center;background:#000;color:var(--bone)}
+.sc-side.quiet{filter:grayscale(.85) brightness(.4)}
+.sc-side.talk{transform:scale(1.03) rotate(0deg);z-index:2}
+.sc-side.empty{visibility:hidden}
+.sc-bub{position:relative;flex:1;align-self:center;background:#f6f0e2;color:#111;border:6px solid #000;border-radius:34px;padding:34px 44px;box-shadow:10px 10px 0 #000;min-height:260px}
+.sc-bub::after{content:"";position:absolute;bottom:40px;width:0;height:0;border:26px solid transparent}
+.sc-bub.L::after{left:-46px;border-right:26px solid #000}.sc-bub.R::after{right:-46px;border-left:26px solid #000}
+#sc-who{display:block;font-family:var(--display);font-size:32px;letter-spacing:4px;margin-bottom:10px}
+#sc-txt{font-weight:700;font-size:46px;line-height:1.25;margin:0;min-height:120px}
+#cont>h3,#cont>.n,#cont>.press{position:relative}
+#cont-art{position:absolute;bottom:0;height:900px;width:auto;opacity:.5;filter:grayscale(.6);transition:opacity .6s,filter .6s;pointer-events:none}
+#cont.last h3{color:var(--blood);animation:lastc .5s steps(2) infinite}
+@keyframes lastc{50%{opacity:.35}}
+#lad-taunt{font-weight:700;font-size:30px;font-style:italic;color:var(--dim);margin-top:14px;max-width:900px;text-align:center;min-height:40px}
+.rung em{margin-left:auto;font-style:normal;font-size:20px;letter-spacing:3px;padding:2px 10px;border:2px solid currentColor}
+.rung.rival{border-color:#7a4bd1;color:#c9a6ff}
+.rung.cur{animation:rungIn .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes rungIn{0%{transform:translateX(-40px) scale(.9);opacity:0}100%{transform:scale(1.07);opacity:1}}
 #cont h3{font-family:var(--display);font-size:120px;letter-spacing:6px;color:var(--bone);text-shadow:6px 6px 0 #000}
 /* touch */
 #touch{position:absolute;inset:0;pointer-events:none;display:none}
@@ -244,8 +270,9 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
     </div>
 
     <div class="scr" id="story" hidden><canvas id="st-art"></canvas><div class="txt"><h4 id="st-name"></h4><h5 id="st-title"></h5><p id="st-text"></p><div class="press">PRESS J / ENTER / A</div></div></div>
-    <div class="scr" id="ladder" hidden><div id="tower"></div><div id="lad-r"><h6 id="lad-info"></h6><div class="row"><canvas id="lad-a"></canvas><div class="vs">VS</div><canvas id="lad-b"></canvas></div><div class="who" id="lad-who"></div><div class="press">PRESS J / ENTER / A TO FIGHT</div></div></div>
-    <div class="scr shade" id="cont" hidden><h3>CONTINUE?</h3><div class="n" id="cont-n">9</div><div class="press">PRESS J / ENTER / A</div></div>
+    <div class="scr" id="ladder" hidden><div id="tower"></div><div id="lad-r"><h6 id="lad-info"></h6><div class="row"><canvas id="lad-a"></canvas><div class="vs">VS</div><canvas id="lad-b"></canvas></div><div class="who" id="lad-who"></div><div id="lad-taunt"></div><div class="press">PRESS J / ENTER / A TO FIGHT</div></div></div>
+    <div class="scr" id="scene" hidden><h6 id="sc-tag"></h6><div class="sc-row"><div class="sc-side" id="sc-L"><canvas id="sc-a"></canvas><b id="sc-na"></b></div><div class="sc-bub" id="sc-bub"><span id="sc-who"></span><p id="sc-txt"></p></div><div class="sc-side" id="sc-R"><canvas id="sc-b"></canvas><b id="sc-nb"></b></div></div><div class="press">PRESS J / ENTER / A &nbsp;·&nbsp; ESC TO SKIP</div></div>
+    <div class="scr shade" id="cont" hidden><canvas id="cont-art"></canvas><h3 id="cont-h">CONTINUE?</h3><div class="n" id="cont-n">9</div><div class="press">PRESS J / ENTER / A</div></div>
 
     <div class="scr shade" id="pause" hidden>
       <div class="box">
@@ -955,6 +982,38 @@ function portraitURL(key) {
   const sw = f.h * 0.36; x.drawImage(A.img, f.x + f.ax - sw / 2, f.y - 4, sw, sw, 0, 6, 232, 232); return (PORTRAITS[key] = c.toDataURL());
 }
 
+
+/* ── arcade storylines (approved doc "Kasi Kombat — Arcade Storylines") ──
+   each fighter: a fixed rival at fight 4, a reveal after beating them, a face-off before Die Baas.
+   speaker: 'me' = the player's fighter, 'them' = the rival, 'baas' = Die Baas */
+const RIVAL = { boetie: 'officer', officer: 'boetie', boet: 'tannie', tannie: 'boet', bra: 'sangoma', sangoma: 'bra', babes: 'bru', bru: 'babes' };
+const SCENES = {
+  boetie: { rival: [['them', 'Boetie! Seventeen windows this month. Seventeen!'], ['me', 'Sixteen, Officer. The seventeenth was the wind.']],
+    reveal: [['them', 'The bulldozer permits... Die Baas signed them himself. Not the council. Him.'], ['me', 'Then I know which window is next.']],
+    face: [['baas', 'A child with a toy. My security budget is bigger than your whole street.'], ['me', 'Then your windows cost more too.']] },
+  boet: { rival: [['them', 'Boet. You came all this way and brought that dry boerewors?'], ['me', 'Tannie, my wors has won prizes.'], ['them', 'Ja. For the toughest.']],
+    reveal: [['them', "That letter about my house... same lawyer's name as your water contract."], ['me', "Then it's one man. Keep the fire going, Tannie. I'll be back for lunch."]],
+    face: [['baas', 'Water is a commodity, farmer. And I own the market.'], ['me', 'Then you can buy yourself a new set of teeth.']] },
+  bra: { rival: [['them', 'The bones say your taxi must not take the old road.'], ['me', 'Gogo, that road saves me twelve minutes.']],
+    reveal: [['them', 'The bones also say his shuttles have no drivers. He wants the road without the people.'], ['me', 'Then he must meet the people.']],
+    face: [['baas', 'My shuttles never stop for passengers. Efficient.'], ['me', 'Mine never stop for you.']] },
+  babes: { rival: [['me', 'You cancelled my Friday. Nobody cancels my Friday.'], ['them', "Your club signed with his label. I don't play for Die Baas."]],
+    reveal: [['me', 'I never signed anything.'], ['them', 'Neither did I. He forged both contracts to split us up.'], ['me', 'Then we finish this at the top.']],
+    face: [['baas', 'Your club, your rooftop, your little party. All of it is on my books.'], ['me', "Then turn the page. It's the bill."]] },
+  officer: { rival: [['me', 'Boetie. Hands where I can see them.'], ['them', 'Both hands are holding a slingshot, Officer. You can see them fine.']],
+    reveal: [['them', 'The man paying for the bulldozers drives the black car with no plates.'], ['me', "No plates. That's a crime I can work with."]],
+    face: [['baas', "Officer. I've bought better men than you, and cheaper."], ['me', 'You never bought a warrant. Hands on the desk.']] },
+  tannie: { rival: [['them', "Tannie, I'm hungry, but I'm still going to win."], ['me', 'Nobody fights hungry in my yard. Eat first. Then lose.']],
+    reveal: [['them', 'Tannie, the man after your house took my water. Same lawyers.'], ['me', 'Then he gets the same rolling pin.']],
+    face: [['baas', 'Your little house is worth more as a parking lot.'], ['me', "And you'd be worth more with manners. Sit!"]] },
+  sangoma: { rival: [['them', 'Gogo, the rank is full. Wait for the next one.'], ['me', 'The ancestors do not queue.']],
+    reveal: [['them', 'My drivers saw it, gogo. His shuttle depot sits on the old graves.'], ['me', 'Then the bones were right.']],
+    face: [['baas', "I don't believe in spirits."], ['me', 'They believe in you. That is worse.']] },
+  bru: { rival: [['them', 'You cancelled my Friday. Nobody cancels my Friday.'], ['me', 'Your club signed with his label. I heard.']],
+    reveal: [['them', 'I never signed anything.'], ['me', 'Neither did I. He forged both. Then the drop is coming for him.']],
+    face: [['baas', 'I own every speaker in this city.'], ['me', 'Not the one in my chest, bru.']] },
+};
+const BAAS_CALL = [['baas', "You've climbed far. Everyone has a price. I'll find yours."]];
 /* ─────────────────────────── SPRITE VISUAL ─────────────────────────── */
 const SPRITE_VS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 const SPRITE_FS = `
@@ -1869,10 +1928,12 @@ const G = {
 /* ─────────────────────────── ARCADE ─────────────────────────── */
 const ARC = {
   start(pk) {
-    G.arcade = { pk, order: [...shuffle(ROSTER.filter(k => k !== pk)), 'baas'], idx: 0, level: G.level, stats: { wins: 0, conts: 0, flawless: 0, mutality: 0, mercy: 0, yooh: 0, best: 0, t0: performance.now() } };
+    const riv = RIVAL[pk], rest = shuffle(ROSTER.filter(k => k !== pk && k !== riv));
+    const order = riv ? [...rest.slice(0, 3), riv, ...rest.slice(3), 'baas'] : [...rest, 'baas'];   // the rival always stands on rung 4
+    G.arcade = { pk, order, rivalIdx: riv ? 3 : -1, seen: {}, idx: 0, level: G.level, stats: { wins: 0, conts: 0, flawless: 0, mutality: 0, mercy: 0, yooh: 0, best: 0, t0: performance.now() } };
     this.story(pk, 'intro');
   },
-  levelFor(i, n) { const base = { easy: 0, normal: 1, hard: 2 }[G.level], L = ['easy', 'normal', 'hard'], t = Math.min(2, base + Math.floor(i / (n / 2.5))); return L[t]; },
+  levelFor(i, n) { const base = { easy: 0, normal: 1, hard: 2 }[G.level], L = ['easy', 'normal', 'hard'], A = G.arcade; let t = Math.min(2, base + Math.floor(i / (n / 2.5))); if (A && i === A.rivalIdx) t = Math.min(2, t + 1); return L[t]; },   // the rival fight is one step harder
   story(k, kind) {
     G.phase = 'story'; UI.show('story');
     const d = CDEF[k], cv = $('st-art'), art = frameCanvas(k, d.pose.card, 820);
@@ -1889,26 +1950,70 @@ const ARC = {
     const A = G.arcade, tw = $('tower'); tw.innerHTML = '';
     for (let i = A.order.length - 1; i >= 0; i--) {
       const k = A.order[i], d = CDEF[k], r = document.createElement('div');
-      r.className = 'rung' + (i === A.idx ? ' cur' : '') + (i < A.idx ? ' done' : '') + (d.boss ? ' boss' : '');
-      r.innerHTML = `<i style="background-image:url(${portraitURL(k)})"></i>${i + 1}. ${d.name}${i < A.idx ? ' ✓' : ''}`; tw.appendChild(r);
+      r.className = 'rung' + (i === A.idx ? ' cur' : '') + (i < A.idx ? ' done' : '') + (d.boss ? ' boss' : '') + (i === A.rivalIdx ? ' rival' : '');
+      r.innerHTML = `<i style="background-image:url(${portraitURL(k)})"></i>${i + 1}. ${d.name}${i < A.idx ? ' ✓' : ''}${d.boss ? '<em>BOSS</em>' : i === A.rivalIdx ? '<em>RIVAL</em>' : ''}`; tw.appendChild(r);
     }
     const opp = A.order[A.idx], me = A.pk, ca = $('lad-a'), cb = $('lad-b');
     const fa = frameCanvas(me, CDEF[me].pose.card, 560), fb = frameCanvas(opp, CDEF[opp].pose.card, 560, true);
     ca.width = fa.width; ca.height = 560; ca.getContext('2d').drawImage(fa, 0, 0); cb.width = fb.width; cb.height = 560; cb.getContext('2d').drawImage(fb, 0, 0);
-    $('lad-info').textContent = CDEF[opp].boss ? 'FINAL BATTLE' : `BATTLE ${A.idx + 1} OF ${A.order.length}`;
+    $('lad-info').textContent = CDEF[opp].boss ? 'FINAL BATTLE' : A.idx === A.rivalIdx ? `RIVAL BATTLE · ${A.idx + 1} OF ${A.order.length}` : `BATTLE ${A.idx + 1} OF ${A.order.length}`;
+    const tl = (LINES[opp] && LINES[opp].intro) || []; $('lad-taunt').textContent = tl.length ? `"${tl[(Math.random() * tl.length) | 0]}"` : '';
     $('lad-who').innerHTML = `<span style="color:${CDEF[me].color}">${CDEF[me].name}</span> &nbsp;VS&nbsp; <span style="color:${CDEF[opp].color}">${CDEF[opp].name}</span>`;
     AU.say(CDEF[opp].boss ? 'final battle. die baas.' : `${CDEF[me].name.toLowerCase()}${AU.vbuf.versus ? ' versus ' : '. '}${CDEF[opp].name.toLowerCase()}`, 0.5, 0.85);
-    this.next = () => this.fight(); clearTimeout(this.auto); this.auto = setTimeout(() => { if (G.phase === 'ladder') this.go(); }, 5000);
+    this.next = () => this.preFight(); clearTimeout(this.auto); this.auto = setTimeout(() => { if (G.phase === 'ladder') this.go(); }, 5000);
   },
+  preFight() {   // the rival scene before rung 4, the face-off before Die Baas (each once per run)
+    const A = G.arcade;
+    if (A.idx === A.rivalIdx && !A.seen.rival) return this.scene('rival', () => this.fight());
+    if (CDEF[A.order[A.idx]].boss && !A.seen.face) return this.scene('face', () => this.fight());
+    this.fight();
+  },
+  scene(kind, then) {
+    const A = G.arcade, me = A.pk, them = RIVAL[me], S = SCENES[me]; A.seen[kind] = true;
+    const lines = kind === 'call' ? BAAS_CALL : S && S[kind];
+    if (!lines || !lines.length) return then();
+    const other = kind === 'face' || kind === 'call' ? 'baas' : them;
+    G.phase = 'scene'; UI.show('scene');
+    $('sc-tag').textContent = { rival: 'RIVAL', reveal: 'THE TRUTH', face: 'FACE-OFF', call: 'TOP FLOOR' }[kind]; $('sc-tag').className = other === 'baas' ? 'boss' : '';
+    const draw = (cv, k, flip) => { const art = frameCanvas(k, CDEF[k].pose.card, 760, flip); cv.width = art.width; cv.height = 760; cv.getContext('2d').drawImage(art, 0, 0); };
+    draw($('sc-a'), me, false); draw($('sc-b'), other, true);
+    $('sc-na').textContent = CDEF[me].name; $('sc-nb').textContent = CDEF[other].name;
+    $('sc-L').classList.toggle('empty', kind === 'call');   // the top-floor call is Die Baas alone
+    this.sc = { kind, lines, i: -1, me, other, then }; this.scLine();
+  },
+  scLine() {
+    const c = this.sc; c.i++;
+    if (c.i >= c.lines.length) { this.sc = null; return c.then(); }
+    const [who, text] = c.lines[c.i], left = who === 'me', k = left ? c.me : c.other;
+    $('sc-L').classList.toggle('talk', left); $('sc-L').classList.toggle('quiet', !left);
+    $('sc-R').classList.toggle('talk', !left); $('sc-R').classList.toggle('quiet', left);
+    $('sc-bub').className = 'sc-bub ' + (left ? 'L' : 'R'); $('sc-who').textContent = CDEF[k].name; $('sc-who').style.color = CDEF[k].color;
+    const el = $('sc-txt'); el.textContent = ''; let n = 0;
+    clearInterval(this.tw); this.typing = true; this.twDone = () => { clearInterval(this.tw); this.typing = false; el.textContent = text; };
+    this.tw = setInterval(() => { if (G.phase !== 'scene' || n >= text.length) return this.twDone(); el.textContent += text[n++]; }, 24);
+    const key = `story_${c.me}_${c.kind}_${c.i + 1}`;   // voiced once Ian records the storyline lines
+    if (AU.vbuf[key] && AU.vbuf[key] !== 'loading') AU.say(text, 0.5, 1, { character: true, key });
+    AU.play('select');
+    this.next = () => this.scLine();
+  },
+  skipScene() { if (G.phase !== 'scene' || !this.sc) return; const c = this.sc; this.sc = null; clearInterval(this.tw); this.typing = false; AU.hush(); c.then(); },
   fight() { const A = G.arcade; A.level = this.levelFor(A.idx, A.order.length); G.picks = [A.pk, A.order[A.idx]]; G.start('arcade'); },
   result(won) {
     const A = G.arcade;
-    if (won) { A.idx++; if (A.idx >= A.order.length) return this.finale(); this.ladder(); }
+    if (won) {
+      const beat = A.idx++; if (A.idx >= A.order.length) return this.finale();
+      if (beat === A.rivalIdx && !A.seen.reveal) return this.scene('reveal', () => this.ladder());
+      if (beat === A.order.length - 3 && !A.seen.call) return this.scene('call', () => this.ladder());   // after fight 6: Die Baas calls
+      this.ladder();
+    }
     else { A.stats.conts++; this.cont(); }
   },
   cont() {
     G.phase = 'cont'; UI.show('cont'); let n = 9; $('cont-n').textContent = n; AU.say('continue?', 0.5, 0.8);
-    clearInterval(this.ci); this.ci = setInterval(() => { if (G.phase !== 'cont') return clearInterval(this.ci); n--; $('cont-n').textContent = n; AU.play('tick'); if (n <= 0) { clearInterval(this.ci); $('cont-n').textContent = 'GAME OVER'; $('cont-n').style.fontSize = '160px'; AU.say('game over', 0.4, 0.7); G.phase = 'gameover'; setTimeout(toTitle, 2600); } }, 1000);
+    const pk = G.arcade.pk, art = frameCanvas(pk, CDEF[pk].pose.card, 900), cv = $('cont-art'); cv.width = art.width; cv.height = 900; cv.getContext('2d').drawImage(art, 0, 0);
+    const look = () => { cv.style.opacity = (0.15 + 0.6 * n / 9).toFixed(2); cv.style.filter = `grayscale(${(1 - n / 9).toFixed(2)})`; $('cont').classList.toggle('last', n <= 3 && n > 0); $('cont-h').textContent = n <= 3 && n > 0 ? 'LAST CHANCE' : 'CONTINUE?'; };
+    look(); this._contLook = () => look();
+    clearInterval(this.ci); this.ci = setInterval(() => { if (G.phase !== 'cont') return clearInterval(this.ci); n--; $('cont-n').textContent = n; AU.play('tick'); this._contLook && this._contLook(); if (n === 3) AU.play('super'); if (n <= 0) { clearInterval(this.ci); $('cont-n').textContent = 'GAME OVER'; $('cont-n').style.fontSize = '160px'; AU.say('game over', 0.4, 0.7); G.phase = 'gameover'; setTimeout(toTitle, 2600); } }, 1000);
     this.next = () => { clearInterval(this.ci); this.fight(); };
   },
   finale() {   // beat Die Baas: the big one
@@ -1957,7 +2062,7 @@ const ARC = {
     $('st-text').textContent = 'Created by Ian Morrison. Built with Claude. Every fighter, every stage, every gqom beat: for the kasi. Streets don\'t sleep.';
     this.next = () => toTitle();
   },
-  go() { if (G.phase === 'story' && this.typing) { this.twDone(); return; } const fn = this.next; this.next = null; clearTimeout(this.auto); if (fn) { AU.play('confirm'); fn(); } },
+  go() { if ((G.phase === 'story' || G.phase === 'scene') && this.typing) { this.twDone(); return; } const fn = this.next; this.next = null; clearTimeout(this.auto); if (fn) { AU.play('confirm'); fn(); } },
 };
 
 
@@ -2051,7 +2156,7 @@ const CINE = {
 /* ─────────────────────────── UI ─────────────────────────── */
 const UI = {
   cur: null,
-  show(id) { ['loading', 'title', 'select', 'vs', 'pause', 'result', 'story', 'ladder', 'cont'].forEach(s => $(s).hidden = s !== id); this.cur = id; this.menuIdx = 0; if (id) this.mark(); },
+  show(id) { ['loading', 'title', 'select', 'vs', 'pause', 'result', 'story', 'scene', 'ladder', 'cont'].forEach(s => $(s).hidden = s !== id); this.cur = id; this.menuIdx = 0; if (id) this.mark(); },
   menuEl() { return { title: 'menu-title', pause: 'menu-pause', result: 'menu-result' }[this.cur]; },
   mark() { const m = this.menuEl(); if (!m) return; [...$(m).children].forEach((b, i) => b.classList.toggle('on', i === this.menuIdx)); },
   hud() {
@@ -2134,11 +2239,12 @@ async function toTitle() {
   G.phase = 'title'; UI.show('title'); await attract();
 }
 document.querySelectorAll('.menu').forEach(m => m.addEventListener('click', e => { const b = e.target.closest('.btn'); if (b) menuAct(b.dataset.act); }));
-['story', 'ladder', 'cont'].forEach(id => $(id).addEventListener('click', () => ARC.go()));
+['story', 'scene', 'ladder', 'cont'].forEach(id => $(id).addEventListener('click', () => ARC.go()));
 addEventListener('pointerdown', () => { if (G.phase === 'finale') ARC.go(); });
 function menuTick() {
   const m = INP.menu;
-  if (['story', 'ladder', 'cont', 'finale'].includes(G.phase)) { if (m.ok && !(G.phase === 'finale' && G.tick - (ARC.finT || 0) < 90)) ARC.go(); return; }
+  if (G.phase === 'scene' && m.back) { ARC.skipScene(); return; }
+  if (['story', 'scene', 'ladder', 'cont', 'finale'].includes(G.phase)) { if (m.ok && !(G.phase === 'finale' && G.tick - (ARC.finT || 0) < 90)) ARC.go(); return; }
   const el = UI.menuEl(); if (!el) return;
   const n = $(el).children.length;
   if (m.up) { UI.menuIdx = (UI.menuIdx + n - 1) % n; UI.mark(); AU.play('select'); }
@@ -2203,21 +2309,21 @@ function frame(now) {
   // adaptive quality: weak GPUs drop bloom + MSAA after a sustained slowdown
   if (!lowQ && G.phase === 'fight') { slowFrames = dt > 0.024 ? slowFrames + 1 : Math.max(0, slowFrames - 2); if (slowFrames > 120) { lowQ = true; passComp.u.bloom.value = 0.45; rtMain.samples = 0; } }
   pollInput(G.mode !== '2p');
-  if (['title', 'pause', 'result', 'story', 'ladder', 'cont', 'finale'].includes(G.phase)) menuTick();
+  if (['title', 'pause', 'result', 'story', 'scene', 'ladder', 'cont', 'finale'].includes(G.phase)) menuTick();
   if (G.phase === 'select') SEL.tick();
   if (['fight', 'intro', 'ko', 'finish'].includes(G.phase) && INP.menu.pause) { G.pausedFrom = G.phase; G.phase = 'pause'; UI.show('pause'); }
   acc += dt * G.slow;
   let steps = 0;
   while (acc >= 1 / 60 && steps < 4) {
     acc -= 1 / 60; steps++;
-    if (['title', 'story', 'ladder', 'cont', 'select', 'vs', 'result', 'gameover', 'finale'].includes(G.phase)) G.tick++;
+    if (['title', 'story', 'scene', 'ladder', 'cont', 'select', 'vs', 'result', 'gameover', 'finale'].includes(G.phase)) G.tick++;
     else if (G.phase !== 'pause' && G.phase !== 'loading') G.step();
     if (G.phase !== 'pause') { tickStage(G.tick); FX.tick(); }
     post.flash *= 0.82; post.ca *= 0.86; post.dark = lerp(post.dark, post.darkT, 0.12);
   }
   INP._carry = steps === 0;
   AU.tickMusic();
-  if (AU.ctx && ['title', 'story', 'ladder', 'select', 'vs'].includes(G.phase) && (AU.trackName !== MUSIC_MAP.title || (AU.track && AU.track.paused))) AU.startMusic('title');   // Ian's theme on the menus; the stage track takes over when the fight intro starts
+  if (AU.ctx && ['title', 'story', 'scene', 'ladder', 'select', 'vs'].includes(G.phase) && (AU.trackName !== MUSIC_MAP.title || (AU.track && AU.track.paused))) AU.startMusic('title');   // Ian's theme on the menus; the stage track takes over when the fight intro starts
   G.p.forEach(f => { f.draw(G.time); f.vis.order(f.state === 'move' ? 1 : 0); });
   updateCamera();
   renderFrame(G.time);
@@ -2230,7 +2336,7 @@ async function boot() {
   } catch (e) { $('loading').firstElementChild.textContent = 'FAILED TO LOAD: ' + e.message; console.error(e); }
   requestAnimationFrame(frame);
 }
-window.KK = { AU, SPEECH, CINE, cam, G, cam, post, FX, CHARS, CDEF, INP, menuAct, SEL, ARC, AI, Fighter, setStage, STAGE };
+window.KK = { AU, SPEECH, CINE, cam, ARC, G, cam, post, FX, CHARS, CDEF, INP, menuAct, SEL, ARC, AI, Fighter, setStage, STAGE };
 boot();
 </script>
 </body>
