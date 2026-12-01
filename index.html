@@ -736,7 +736,7 @@ const STAGES = {
   bru: { name: 'THE STUDIO', floor: 0.86, rimL: [1, 0.72, 0.3], rimR: [0.3, 0.7, 1], fx: 'dust', wet: 0, pulse: true, lights: [[0.12, 0.08, 360, 0xffb040, 'street'], [0.32, 0.2, 300, 0x40a0ff, 'street'], [0.95, 0.15, 300, 0x40a0ff, 'street']] },
   baas: { name: 'THE TOP FLOOR', floor: 0.885, rimL: [1, 0.15, 0.15], rimR: [1, 0.82, 0.35], fx: 'gold', wet: 0.3, lights: [] },
 };
-const STAGE = { zb: 900, imgW: 3200, lights: [], key: null, cfg: null, tex: {}, rimL: 1, rimR: 1 };
+const STAGE = { zb: 900, imgW: 4300, lights: [], key: null, cfg: null, tex: {}, rimL: 1, rimR: 1 };
 let bgMesh = null, rain = null, lasers = [];
 const glowTex = () => STAGE.glowTex || (STAGE.glowTex = canvasTex(128, 128, (c, W) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, W); }));
 async function setStage(key) {
@@ -1164,7 +1164,7 @@ class Fighter {
     this.x = this.side === 0 ? -380 : 380; this.y = 0; this.vx = 0; this.vy = 0; this.facing = this.side === 0 ? 1 : -1;
     this.hp = 1000; this.state = 'idle'; this.st = 0; this.move = null; this.mname = ''; this.mt = 0; this.hitsDone = new Set();
     this.stun = 0; this.juggle = 0; this.flash = 0; this.dirs = []; this.buf = {}; this.connected = false; this.jumpAtk = false; this.rot = 0;
-    this.comboTaken = 0; this.comboDmg = 0; this.hidden = false; this.sx = 1; this.sy = 1; this.invuln = 0; this.aiCmd = null; this.lunge = 0; this.dizzyNext = false; this.ko = false; this.sq = 0; this.sqv = 0; this.vlx = 0; this.daze = 0; this.dazeQuiet = 0; this.dazeImmune = 0; this.dizzyT = 0; this.dazePending = false; this.poseOv = null; this._finHit = false; this._landed = false;
+    this.comboTaken = 0; this.comboDmg = 0; this.hidden = false; this.sx = 1; this.sy = 1; this.invuln = 0; this.aiCmd = null; this.lunge = 0; this.dizzyNext = false; this.ko = false; this.sq = 0; this.sqv = 0; this.sqA = 0; this.sqT = 0; this.vlx = 0; this.daze = 0; this.dazeQuiet = 0; this.dazeImmune = 0; this.dizzyT = 0; this.dazePending = false; this.poseOv = null; this._finHit = false; this._landed = false;
     this.vis.uni('dissolve', 0); this.vis.uni('tint', this.tintCol || new THREE.Color(0.95, 0.95, 1)); this.vis.uni('alpha', 1);
   }
   addDaze(v) {   // too many hits in a short time -> dizzy once they recover
@@ -1188,7 +1188,7 @@ class Fighter {
     for (const b of BTN) if (inp.e[b]) this.buf[b] = G.tick + hold;
     return tok;
   }
-  bump(a) { this.sqv += a * 0.5; }   // squash/stretch impulse (+ tall, - wide); halved per playtest
+  bump(a) { this.sqA = a * 0.32; this.sqT = 0; }   // squash/stretch key (+ tall, - wide): eased in and out, no spring wobble
   startMove(name) {
     const m = this.c.moves[name]; if (!m) return false;
     this.blockStop = false;
@@ -1223,7 +1223,11 @@ class Fighter {
     const o = this.opp;
     this.st++; if (this.flash > 0) this.flash -= 0.16; if (this.invuln > 0) this.invuln--;
     if (this.dazeQuiet > 0) this.dazeQuiet--; else this.daze = Math.max(0, this.daze - 1.6); if (this.dazeImmune > 0) this.dazeImmune--;
-    this.sqv += -0.3 * this.sq; this.sqv *= 0.7; this.sq = clamp(this.sq + this.sqv, -0.3, 0.3);   // damped spring, slight overshoot
+    if (this.sqA) {   // keyframed pulse: 3-tick ease-out to the key, 11-tick ease-in-out back to rest
+      const t = ++this.sqT, eo = u => 1 - Math.pow(1 - u, 3), eio = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      this.sq = t <= 3 ? this.sqA * eo(t / 3) : t < 14 ? this.sqA * (1 - eio((t - 3) / 11)) : 0;
+      if (t >= 14) this.sqA = 0;
+    }
     if (this.state !== 'move') this.vlx *= 0.6;
     const prevTok = this.dirs.length ? this.dirs[this.dirs.length - 1].d : 'N', tok = this.sense(inp, 0);
     const fresh = {}; for (const b of BTN) fresh[b] = this.buf[b] !== undefined && G.tick - this.buf[b] <= 6;
@@ -1313,7 +1317,7 @@ class Fighter {
       if (this.y <= 0) {
         this.y = 0;
         if (this.state === 'launch') {
-          if (this.vy < -14 && !this.bounced) { this.vy = 7; this.y = 1; this.bounced = true; this.bump(-0.2); AU.play('fall'); FX.dust(this.x, 16, 1.1); G.shake(10); }
+          if (this.vy < -14 && !this.bounced) { this.vy = 4.5; this.y = 1; this.bounced = true; this.bump(-0.2); AU.play('fall'); FX.dust(this.x, 16, 1.1); G.shake(10); }
           else { this.vy = 0; this.setState('down'); this.bump(-0.25); this.rot = this.c.pose.down != null ? 0 : -this.facing * Math.PI / 2; this.juggle = 0; AU.play('fall'); FX.dust(this.x, 20, 1.2); G.shake(8); }
         } else if (this.state === 'air') { this.vy = 0; this.setState('land'); this.bump(-0.17); FX.dust(this.x, 6, 0.5); AU.play('land'); }
         else this.vy = 0;
