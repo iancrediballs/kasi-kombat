@@ -2078,17 +2078,17 @@ const CINE = {
      projectile it throws)  3) last hit lands: snap wide on the victim, then hand the camera back */
   superStart(f) {
     this.mut = null; this.sup = { f, t: 0, stage: 1, end: 0 };
-    this.set({ x: () => f.x + f.facing * 40, y: () => this.chest(f, 0.86), zoom: 0.52, roll: f.facing * 0.018, k: 0.12 });
+    this.set({ x: () => f.x + f.facing * 40, y: () => this.chest(f, 0.86), zoom: 0.74, roll: f.facing * 0.008, k: 0.08 });
   },
   tickSuper() {
     const S = this.sup; if (!S) return; const f = S.f, o = f.opp; S.t++;
     if (S.stage === 1 && G.freeze <= 0) {
       S.stage = 2;
-      this.set({ x: () => { const pr = G.projs.find(p => p.owner === f && !p.dead); return pr ? pr.x : f.x * 0.62 + o.x * 0.38; }, y: () => Math.max(this.chest(f, 0.55), this.chest(o, 0.55)), zoom: 0.72, roll: -f.facing * 0.01, k: 0.1 });
+      this.set({ x: () => { const pr = G.projs.find(p => p.owner === f && !p.dead); return pr ? pr.x : f.x * 0.62 + o.x * 0.38; }, y: () => Math.max(this.chest(f, 0.55), this.chest(o, 0.55)), zoom: 0.84, roll: 0, k: 0.07 });
     }
     if (S.stage === 2 && (f.state !== 'move' || f.mname !== 'SUP')) {
       S.stage = 3; S.end = S.t + 34;
-      this.set({ x: () => o.x * 0.7 + f.x * 0.3, y: () => this.chest(o, 0.5), zoom: 0.82, roll: 0, k: 0.09 });
+      this.set({ x: () => o.x * 0.7 + f.x * 0.3, y: () => this.chest(o, 0.5), zoom: 0.92, roll: 0, k: 0.07 });
     }
     if (S.stage === 3 && S.t >= S.end) this.end();
     if (S.t > 400) this.end();   // safety
