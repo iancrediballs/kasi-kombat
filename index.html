@@ -89,6 +89,7 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
 /* super cut-in */
 #cutin{position:absolute;left:-10%;right:-10%;top:420px;height:240px;transform:skewY(-6deg);background:linear-gradient(90deg,transparent,rgba(0,0,0,.92) 18%,rgba(0,0,0,.92) 82%,transparent);display:flex;align-items:center;justify-content:center;gap:40px;opacity:0;pointer-events:none}
 #cutin.go{animation:cut 1s ease forwards}
+#splat{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #cineBars{position:absolute;inset:0;pointer-events:none;--cb:0}#cineBars i{position:absolute;left:0;right:0;height:120px;background:#000;transform:scaleY(var(--cb))}#cineBars i:first-child{top:0;transform-origin:top}#cineBars i:last-child{bottom:0;transform-origin:bottom}
 #cutin canvas{width:220px;height:220px}
 #cutin div{font-family:var(--display);font-size:120px;letter-spacing:6px;color:var(--gold);text-shadow:6px 6px 0 var(--blood)}
@@ -144,6 +145,7 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
 #sel-info span{font-weight:700;font-size:28px;letter-spacing:3px;color:var(--dim)}
 .diff{font-family:var(--ui);font-weight:800;font-size:26px;letter-spacing:6px;color:var(--dim);margin-top:26px}
 .diff b{color:var(--gold)}
+.optrow{display:flex;gap:48px;justify-content:center;align-items:baseline}.diff.blood{border-left:3px solid rgba(255,255,255,.2);padding-left:48px}.diff.blood b{color:var(--blood)}
 /* story */
 #story{flex-direction:row;gap:70px;padding:0 120px;background:radial-gradient(ellipse at 28% 55%,#3a0e06 0%,#07070b 70%)}
 #story canvas{height:820px;width:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.8))}
@@ -229,6 +231,7 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
 <div id="stage">
   <canvas id="gl" width="1920" height="1080"></canvas>
   <div id="ui">
+    <canvas id="splat" width="1920" height="1080"></canvas>
     <div id="cineBars"><i></i><i></i></div>
     <div id="hud" hidden>
       <div class="side l">
@@ -267,8 +270,8 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
         <button class="btn" data-act="online">ONLINE</button>
         <button class="btn" data-act="train">TRAINING</button>
       </div>
-      <div class="diff" id="diff">◀ DIFFICULTY: <b>NORMAL</b> ▶</div>
-      <div class="hint">W/S OR D-PAD TO CHOOSE · A/D DIFFICULTY · <b>J</b> / <b>ENTER</b> / <b>A</b> TO START</div>
+      <div class="optrow"><div class="diff" id="diff">◀ DIFFICULTY: <b>NORMAL</b> ▶</div><div class="diff blood" id="bloodOpt">BLOOD: <b>ON</b></div></div>
+      <div class="hint">W/S OR D-PAD TO CHOOSE · A/D DIFFICULTY · B BLOOD · <b>J</b> / <b>ENTER</b> / <b>A</b> TO START</div>
     </div>
 
     <div class="scr shade" id="select" hidden>
@@ -863,6 +866,7 @@ const FX = {
     const col = blocked ? [0.45, 0.7, 1] : heavy ? [1, 0.75, 0.3] : [1, 0.92, 0.6];
     this.burst(x, y, { n: heavy ? 40 : 22, col, speed: heavy ? 30 : 20, dir, flare: heavy ? 520 : 330 });
     this.flat(blocked ? this.ringTex : this.starTex, x, y, heavy ? 420 : 280, col, heavy ? 12 : 9);
+    if (heavy && !blocked) GORE.spray(x, y, dir || 1, 14, 16);
   },
   swipe(x, y, dir, low) { this.flat(this.swipeTex, x, y, low ? 320 : 260, [1, 0.95, 0.8], 8, low ? (dir > 0 ? Math.PI : 0) : (dir > 0 ? -0.2 : Math.PI + 0.2), dir); },
   dust(x, n = 14, power = 1) { for (let i = 0; i < n; i++) this.emit(this.s.alpha, { x: x + rnd(-60, 60), y: rnd(0, 20), z: rnd(-20, 60), vx: rnd(-6, 6) * power, vy: rnd(1, 5) * power, drag: 0.93, life: rnd(30, 55), size: rnd(90, 170) * power, grow: 2.2, r: 0.55, gr: 0.52, b: 0.55, a: 0.5 }); },
@@ -876,7 +880,7 @@ const FX = {
       for (let i = 0; i < P.length; i++) {
         const p = P[i]; p.t++; if (p.t > p.life) continue;
         p.vx *= p.drag; p.vy = p.vy * p.drag - p.g; p.vz *= p.drag; p.x += p.vx; p.y += p.vy; p.z += p.vz; p.size = Math.max(1, p.size + p.grow); p.rot += p.vr;
-        if (p.y < p.floor && p.g > 0) { p.y = p.floor; p.vy *= -0.25; p.vx *= 0.5; p.vr *= 0.5; }
+        if (p.y < p.floor && p.g > 0) { p.y = p.floor; p.vy *= -0.25; p.vx *= 0.5; p.vr *= 0.5; if (p.stain) { GORE.stain(p); p.stain = 0; } if (p.drop) { p.vy = 0; p.vx = 0; p.g = 0; p.life = Math.min(p.life, p.t + 5); } }
         const k = 1 - p.t / p.life;
         pos[j * 3] = p.x; pos[j * 3 + 1] = p.y; pos[j * 3 + 2] = p.z;
         col[j * 4] = p.r; col[j * 4 + 1] = p.gr; col[j * 4 + 2] = p.b; col[j * 4 + 3] = p.a * (p.fade ? k : Math.min(1, (p.life - p.t) / 30));
@@ -885,11 +889,100 @@ const FX = {
       P.length = j; sys.pts.geometry.setDrawRange(0, j);
       for (const a of ['position', 'col', 'size', 'rot']) A[a].needsUpdate = true;
     }
+    GORE.tick();
     this.stars = this.stars.filter(s => { s.t++; const k = s.t / s.life; s.m.scale.set(s.s * (0.4 + k * 0.9) * (s.sx < 0 ? -1 : 1), s.s * (0.4 + k * 0.9), 1); s.m.material.opacity = 1 - k; if (s.t >= s.life) { scene.remove(s.m); s.m.geometry.dispose(); s.m.material.dispose(); return false; } return true; });
   },
-  clear() { for (const n in this.s) this.s[n].parts.length = 0; }
+  clear() { for (const n in this.s) this.s[n].parts.length = 0; GORE.clear(); }
 };
 
+/* ── GORE: Mutality blood, guts and bone (toggle: Blood ON/OFF on the title screen, saved) ── */
+const GORE = {
+  on: true, pools: [], drips: [], splats: [], cv: null, cx: null,
+  load() { try { const v = localStorage.getItem('kk-blood'); if (v != null) this.on = v === '1'; } catch (e) {} this.label(); },
+  toggle() { this.on = !this.on; try { localStorage.setItem('kk-blood', this.on ? '1' : '0'); } catch (e) {} this.label(); AU.play('select'); },
+  label() { const el = document.getElementById('bloodOpt'); if (el) el.querySelector('b').textContent = this.on ? 'ON' : 'OFF'; },
+  init() {
+    const ink = (c, f) => { c.lineJoin = 'round'; c.strokeStyle = '#120000'; f(); };
+    const drop = canvasTex(64, 64, (c) => { c.fillStyle = '#5e0006'; c.beginPath(); c.moveTo(32, 4); c.quadraticCurveTo(44, 34, 42, 44); c.arc(32, 46, 10, 0, Math.PI); c.quadraticCurveTo(20, 34, 32, 4); c.fill(); c.fillStyle = '#b3000b'; c.beginPath(); c.moveTo(32, 12); c.quadraticCurveTo(40, 34, 39, 44); c.arc(32, 45, 7, 0, Math.PI); c.quadraticCurveTo(24, 34, 32, 12); c.fill(); c.fillStyle = 'rgba(255,190,190,.7)'; c.beginPath(); c.ellipse(29, 42, 2.5, 4, 0.3, 0, 7); c.fill(); });
+    const gib = canvasTex(128, 128, (c) => { ink(c, () => {   // a torn chunk of meat: ragged edge, muscle fibre, a fat cap, a trailing sinew
+      c.translate(64, 64); c.rotate(-0.3); c.lineWidth = 5;
+      const R = [30, 38, 22, 41, 33, 18, 36, 27, 40, 24, 34, 20];
+      c.fillStyle = '#6d0610'; c.beginPath(); R.forEach((r, i) => { const a = i / R.length * 6.283; c.lineTo(Math.cos(a) * r * 1.25, Math.sin(a) * r * 0.75); }); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = '#a8202c'; c.lineWidth = 3; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(-34, i * 6); c.quadraticCurveTo(0, i * 6 - 6, 30, i * 5 + 2); c.stroke(); }   // muscle fibre
+      c.fillStyle = '#e9c49a'; c.strokeStyle = '#120000'; c.lineWidth = 3; c.beginPath(); c.moveTo(-36, -10); c.quadraticCurveTo(-30, -28, -6, -26); c.quadraticCurveTo(-20, -16, -36, -10); c.fill(); c.stroke();   // fat
+      c.strokeStyle = '#d9b3a8'; c.lineWidth = 4; c.beginPath(); c.moveTo(40, 6); c.bezierCurveTo(52, 14, 48, 30, 58, 36); c.stroke();   // sinew
+      c.fillStyle = 'rgba(255,170,170,.35)'; c.beginPath(); c.ellipse(-4, -6, 10, 3, 0.2, 0, 7); c.fill(); }); });
+    const gut = canvasTex(128, 64, (c) => { ink(c, () => {   // a loop of intestine
+      c.lineCap = 'round'; c.lineWidth = 20; c.beginPath(); c.moveTo(12, 40); c.bezierCurveTo(30, 6, 52, 58, 70, 28); c.bezierCurveTo(84, 6, 104, 50, 116, 24); c.stroke();
+      c.strokeStyle = '#c46a72'; c.lineWidth = 13; c.stroke(); c.strokeStyle = 'rgba(255,210,210,.6)'; c.lineWidth = 3; c.beginPath(); c.moveTo(16, 34); c.bezierCurveTo(32, 6, 52, 50, 68, 22); c.stroke(); }); });
+    const bone = canvasTex(128, 64, (c) => { ink(c, () => {
+      c.lineWidth = 5; c.fillStyle = '#f2ead8'; c.beginPath(); c.moveTo(22, 26); c.lineTo(96, 22); c.lineTo(104, 14); c.lineTo(118, 22); c.lineTo(112, 34); c.lineTo(118, 44); c.lineTo(104, 50); c.lineTo(96, 40); c.lineTo(30, 42); c.lineTo(18, 50); c.lineTo(10, 36); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#c4000c'; c.beginPath(); c.arc(18, 36, 8, 0, 7); c.fill(); c.fillStyle = 'rgba(160,140,110,.6)'; c.fillRect(34, 33, 58, 4); }); });
+    const rib = canvasTex(128, 128, (c) => { ink(c, () => {
+      c.lineWidth = 5; c.fillStyle = '#efe5d0'; c.fillRect(58, 14, 12, 100); c.strokeRect(58, 14, 12, 100);
+      for (let i = 0; i < 5; i++) { const y = 26 + i * 18; c.beginPath(); c.moveTo(64, y); c.quadraticCurveTo(14, y - 4, 20, y + 24); c.lineWidth = 9; c.strokeStyle = '#120000'; c.stroke(); c.lineWidth = 4; c.strokeStyle = '#efe5d0'; c.stroke(); c.beginPath(); c.moveTo(64, y); c.quadraticCurveTo(114, y - 4, 108, y + 24); c.lineWidth = 9; c.strokeStyle = '#120000'; c.stroke(); c.lineWidth = 4; c.strokeStyle = '#efe5d0'; c.stroke(); }
+      c.fillStyle = '#b0000a'; c.beginPath(); c.arc(64, 112, 12, 0, 7); c.fill(); }); });
+    this.poolTex = canvasTex(256, 128, (c) => { c.fillStyle = '#5a0006'; c.beginPath(); c.ellipse(128, 64, 120, 56, 0, 0, 7); c.fill(); for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(rnd(30, 226), rnd(20, 108), rnd(10, 26), 0, 7); c.fill(); } const g = c.createRadialGradient(110, 50, 4, 128, 64, 110); g.addColorStop(0, 'rgba(200,0,16,.9)'); g.addColorStop(1, 'rgba(120,0,10,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(128, 64, 104, 46, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,200,200,.35)'; c.beginPath(); c.ellipse(100, 46, 30, 6, -0.1, 0, 7); c.fill(); });
+    FX.mk('blood', THREE.NormalBlending, drop, 9); FX.mk('gib', THREE.NormalBlending, gib, 9); FX.mk('gut', THREE.NormalBlending, gut, 9); FX.mk('bone', THREE.NormalBlending, bone, 9); FX.mk('rib', THREE.NormalBlending, rib, 9);
+    this.cv = document.getElementById('splat'); if (this.cv) this.cx = this.cv.getContext('2d');
+    this.load();
+  },
+  /* a pool spreading on the floor where blood lands */
+  pool(x, z, size) {
+    for (const p of this.pools) if (Math.abs(p.x - x) < Math.max(70, p.tw * 0.4)) { p.tw = Math.min(1000, p.tw + size * 0.3); return; }   // merge into a nearby pool
+    if (this.pools.length > 40) { let i = 0; this.pools.forEach((p, j) => { if (p.tw < this.pools[i].tw) i = j; }); const o = this.pools.splice(i, 1)[0]; scene.remove(o.m); o.m.material.dispose(); o.m.geometry.dispose(); }
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.poolTex, transparent: true, depthWrite: false, depthTest: false, opacity: 0.95 }));
+    m.position.set(x, 3, -10); m.renderOrder = 2; scene.add(m); this.pools.push({ m, x, w: size * 0.3, tw: size, rot: rnd(-0.08, 0.08) });
+  },
+  spray(x, y, dir, n, speed = 18) {   // a directional jet of blood
+    if (!this.on) return;
+    for (let i = 0; i < n; i++) { const a = (dir > 0 ? 0 : Math.PI) + rnd(-0.7, 0.9) * (dir > 0 ? -1 : 1), s = rnd(speed * 0.35, speed);
+      FX.emit(FX.s.blood, { x, y, z: rnd(20, 70), vx: Math.cos(a) * s, vy: Math.sin(a) * s + rnd(2, 8), g: 0.75, drag: 0.985, life: rnd(60, 110), size: rnd(6, 20), rot: 0, floor: 1, fade: 0, stain: Math.random() < 0.3 ? 1 : 0, drop: 1 }); }
+  },
+  /* the full Mutality burst: blood, guts, bones, a ribcage, mist, floor pools and the camera gets painted */
+  explode(x, y, k = 1) {
+    if (!this.on) return;
+    for (let i = 0; i < 260 * k; i++) { const a = rnd(0, 6.283), s = rnd(6, 34) * Math.sqrt(k);
+      FX.emit(FX.s.blood, { x: x + rnd(-40, 40), y: y + rnd(-60, 60), z: rnd(10, 90), vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.8 + rnd(4, 14), g: 0.8, drag: 0.985, life: rnd(90, 170), size: Math.random() < 0.15 ? rnd(26, 40) : rnd(7, 22), rot: 0, floor: 1, fade: 0, stain: Math.random() < 0.35 ? 1 : 0, drop: 1 }); }
+    for (let i = 0; i < 16 * k; i++) FX.emit(FX.s.gib, { x: x + rnd(-50, 50), y: y + rnd(-50, 50), z: rnd(20, 80), vx: rnd(-26, 26), vy: rnd(10, 34), g: 1.0, drag: 0.99, life: 520, size: rnd(60, 120), rot: rnd(0, 6), vr: rnd(-0.35, 0.35), floor: rnd(0, 30), fade: 0, stain: 1, trail: 1, drag: 0.99 });
+    for (let i = 0; i < 6 * k; i++) FX.emit(FX.s.gut, { x: x + rnd(-40, 40), y: y + rnd(-40, 40), z: rnd(20, 80), vx: rnd(-20, 20), vy: rnd(8, 28), g: 0.9, drag: 0.99, life: 520, size: rnd(90, 150), rot: rnd(0, 6), vr: rnd(-0.25, 0.25), floor: rnd(0, 30), fade: 0, stain: 1 });
+    for (let i = 0; i < 10 * k; i++) FX.emit(FX.s.bone, { x, y: y + rnd(-40, 60), z: rnd(20, 80), vx: rnd(-30, 30), vy: rnd(12, 36), g: 1.0, drag: 0.99, life: 520, size: rnd(70, 120), rot: rnd(0, 6), vr: rnd(-0.5, 0.5), floor: rnd(0, 20), fade: 0 });
+    if (k >= 1) FX.emit(FX.s.rib, { x, y: y + 40, z: 70, vx: rnd(-10, 10), vy: rnd(24, 30), g: 1.0, drag: 0.99, life: 520, size: 190, rot: rnd(-0.4, 0.4), vr: rnd(-0.2, 0.2), floor: 10, fade: 0, stain: 1 });
+    for (let i = 0; i < 18; i++) FX.emit(FX.s.alpha, { x: x + rnd(-120, 120), y: y + rnd(-80, 80), z: rnd(0, 100), vx: rnd(-5, 5), vy: rnd(-1, 3), drag: 0.95, life: rnd(50, 90), size: rnd(180, 340), grow: 3, r: 0.55, gr: 0.02, b: 0.04, a: 0.55 });   // red mist
+    this.pool(x, 40, 520 * k); this.screen(Math.round(5 * k));
+  },
+  screen(n) {   // blood thrown onto the lens, then it runs and fades
+    if (!this.on || !this.cx) return; const W = this.cv.width, H = this.cv.height;
+    for (let i = 0; i < n; i++) {
+      const big = i === 0, s = { x: rnd(0.04, 0.96) * W, y: rnd(0.04, 0.6) * H, r: big ? rnd(50, 80) : rnd(16, 46), t: 0, blobs: [], drips: [], dots: [] };
+      for (let j = 0; j < 12; j++) { const a = rnd(0, 6.283), d = s.r * rnd(0.5, 1.3); s.blobs.push([Math.cos(a) * d, Math.sin(a) * d, rnd(3, s.r * 0.35)]); }
+      for (let j = 0; j < 26; j++) { const a = rnd(0, 6.283), d = s.r * rnd(1.4, 3.4); s.dots.push([Math.cos(a) * d, Math.sin(a) * d, rnd(1.5, 5)]); }
+      for (let j = 0; j < (big ? 3 : 1); j++) s.drips.push({ x: rnd(-s.r * 0.5, s.r * 0.5), w: rnd(5, 11), len: 0, sp: rnd(1.2, 3.5), max: rnd(60, 240) });
+      this.splats.push(s);
+    }
+  },
+  stain(p) { this.pool(p.x, p.z, p.size * (p.trail ? 3 : 4.5)); },
+  tick() {
+    for (const p of this.pools) { p.w += (p.tw - p.w) * 0.04; p.m.scale.set(p.w, p.w * 0.3, 1); p.m.rotation.z = p.rot; }
+    if (FX.s.blood) for (const q of FX.s.blood.parts) if (q.g > 0) q.rot = Math.atan2(q.vx, q.vy);   // teardrop points where it is flying
+    for (const sys of [FX.s.gib]) if (sys) for (const q of sys.parts) {
+      if (q.trail && q.y > q.floor + 5 && q.t % 3 === 0) FX.emit(FX.s.blood, { x: q.x, y: q.y, z: q.z, vx: q.vx * 0.2, vy: 0, g: 0.6, life: 50, size: rnd(8, 16), floor: 1, fade: 0, drop: 1 });
+    }
+    if (!this.cx) return; const c = this.cx; c.clearRect(0, 0, this.cv.width, this.cv.height);
+    this.splats = this.splats.filter(s => {
+      s.t++; const a = s.t < 110 ? 1 : 1 - (s.t - 110) / 80; if (a <= 0) return false;
+      c.globalAlpha = a * 0.85; c.fillStyle = '#6a0007'; for (const [bx, by, br] of s.dots) { c.beginPath(); c.arc(s.x + bx, s.y + by, br, 0, 7); c.fill(); }
+      const g = Math.min(1, s.t / 3);
+      c.beginPath(); c.arc(s.x, s.y, s.r * g, 0, 7); c.fill();
+      for (const [bx, by, br] of s.blobs) { c.beginPath(); c.arc(s.x + bx * g, s.y + by * g, br, 0, 7); c.fill(); }
+      for (const d of s.drips) { d.len = Math.min(d.max, d.len + d.sp * (s.t > 20 ? 1 : 0)); c.fillRect(s.x + d.x - d.w / 2, s.y, d.w, d.len); c.beginPath(); c.arc(s.x + d.x, s.y + d.len, d.w * 0.75, 0, 7); c.fill(); }
+      c.globalAlpha = a * 0.35; c.fillStyle = '#ff6a6a'; c.beginPath(); c.ellipse(s.x - s.r * 0.35, s.y - s.r * 0.35, s.r * 0.25, s.r * 0.1, -0.6, 0, 7); c.fill();
+      return true;
+    });
+    c.globalAlpha = 1;
+  },
+  clear() { this.pools.forEach(p => { scene.remove(p.m); p.m.material.dispose(); p.m.geometry.dispose(); }); this.pools = []; this.splats = []; if (this.cx) this.cx.clearRect(0, 0, this.cv.width, this.cv.height); },
+};
 /* ─────────────────────────── CHARACTERS ─────────────────────────── */
 // Each sheet gets a pose map; moves are built from shared frame-data templates and scaled to the fighter's height.
 const H = (t0, t1, box, dmg, o = {}) => Object.assign({ t0, t1, box, dmg, hs: 15, bs: 10, push: 8, level: 'mid', heavy: false }, o);
@@ -2136,6 +2229,10 @@ const CINE = {
     post.flash = Math.max(post.flash, 0.7); post.ca = 6; G.shake(55); AU.play('crash'); AU.play('ko');
     FX.burst(l.x, y, { n: 160, col: c, speed: 40, flare: 1400 });
     for (let i = 0; i < 3; i++) setTimeout(() => G.ring(l.x, y, c, 1.6 + i * 1.2), i * 80);
+    if (!GORE.on) return;
+    const F = this.mut && this.mut.F;
+    if (F && ['taxi', 'pin', 'gas'].includes(F.kind)) { GORE.spray(l.x, y, 1, 70, 26); GORE.spray(l.x, y, -1, 70, 26); GORE.screen(2); }   // contact: it bursts a beat later
+    else GORE.explode(l.x, y, 1.2);
   },
   tickMut(t) {
     const M = this.mut; if (!M) return; const F = M.F, w = F.w, l = F.l;
@@ -2164,7 +2261,7 @@ const CINE = {
     }
     if (M.hideAt && t === M.hideAt) {   // the body goes up: second blast, gone
       const c = F.kind === 'gas' ? [0.75, 0.9, 0.6] : [1, 0.7, 0.3]; l.hidden = true; l.vx = l.vy = 0;
-      FX.burst(M.ix, M.iy, { n: 120, col: c, speed: 34, flare: 1200 }); FX.smoke(M.ix, M.iy, 16, [0.3, 0.28, 0.26], 260); G.shake(40); AU.play('crash');
+      FX.burst(M.ix, M.iy, { n: 120, col: c, speed: 34, flare: 1200 }); GORE.explode(M.ix, F.kind === 'pin' ? 60 : M.iy, 1.4); FX.smoke(M.ix, M.iy, 16, [0.3, 0.28, 0.26], 260); G.shake(40); AU.play('crash');
     }
     if (M.hit && t === M.hit + 12) G.slow = 0.55;
     if (M.hit && t === M.hit + 30) { G.slow = 1; this.set({ x: () => M.ix * 0.75 + w.x * 0.25, y: () => Math.max(320, M.iy * 0.8), zoom: 0.6, roll: 0, k: 0.08 }); }   // linger on the aftermath
@@ -2254,6 +2351,8 @@ function showVS() {
 }
 const LEVELS = ['easy', 'normal', 'hard'];
 function setLevel(dir) { G.level = LEVELS[(LEVELS.indexOf(G.level) + dir + 3) % 3]; $('diff').querySelector('b').textContent = G.level.toUpperCase(); try { localStorage.setItem('kk-level', G.level); } catch (e) {} AU.play('select'); }
+$('bloodOpt').style.pointerEvents = 'auto'; $('bloodOpt').style.cursor = 'pointer'; $('bloodOpt').addEventListener('click', () => GORE.toggle());
+addEventListener('keydown', (e) => { if (e.code === 'KeyB' && UI.cur === 'title') GORE.toggle(); });
 $('diff').style.pointerEvents = 'auto'; $('diff').style.cursor = 'pointer'; $('diff').addEventListener('click', () => setLevel(1));
 function menuAct(act) {
   AU.init(); AU.play('confirm'); INP.menu = {};
@@ -2363,12 +2462,12 @@ function frame(now) {
 async function boot() {
   try {
     try { const l = localStorage.getItem('kk-level'); if (LEVELS.includes(l)) { G.level = l; $('diff').querySelector('b').textContent = l.toUpperCase(); } } catch (e) {}
-    await loadAtlases(); FX.init(); buildProjTex(); await attract();
+    await loadAtlases(); FX.init(); GORE.init(); buildProjTex(); await attract();
     G.phase = 'title'; UI.show('title');
   } catch (e) { $('loading').firstElementChild.textContent = 'FAILED TO LOAD: ' + e.message; console.error(e); }
   requestAnimationFrame(frame);
 }
-window.KK = { AU, SPEECH, CINE, cam, ARC, NET: null, G, cam, post, FX, CHARS, CDEF, INP, menuAct, SEL, ARC, AI, Fighter, setStage, STAGE };
+window.KK = { AU, SPEECH, CINE, GORE, cam, ARC, NET: null, G, cam, post, FX, CHARS, CDEF, INP, menuAct, SEL, ARC, AI, Fighter, setStage, STAGE };
 boot();
 /* ─────────────────────────── ONLINE (stage 1: private rooms, delay-based lockstep) ───────────────────────────
    Two players, one room code. Both browsers run the same fight; only button states travel, one packet per tick.
