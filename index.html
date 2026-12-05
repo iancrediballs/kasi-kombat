@@ -2762,8 +2762,20 @@ const NET = {
     if (window.Peer) return;
     await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = res; s.onerror = () => rej(new Error('lib')); document.head.appendChild(s); });
   },
-  opts() {
-    const o = { debug: 0, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] } };
+  ice: null,
+  async iceServers() {   // relay (TURN) credentials from the site's /api/turn when hosted on Vercel; plain STUN elsewhere
+    if (this.ice) return this.ice;
+    const stun = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
+    try {
+      if (!/^https?:$/.test(location.protocol)) throw 0;
+      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 4000);
+      const j = await (await fetch('/api/turn', { signal: ctl.signal, cache: 'no-store' })).json();
+      if (Array.isArray(j.iceServers) && j.iceServers.length) { this.ice = j.iceServers; this.relay = j.relay; return this.ice; }
+    } catch (e) {}
+    this.ice = stun; this.relay = null; return stun;
+  },
+  async opts() {
+    const o = { debug: 0, config: { iceServers: await this.iceServers() } };
     if (window.KK_PEER) Object.assign(o, window.KK_PEER);   // tests point this at a local signalling server
     return o;
   },
@@ -2779,7 +2791,7 @@ const NET = {
     this.reset(); this.status(tries ? 'Server busy, retrying…' : 'Opening a room…');
     try { await this.lib(); } catch (e) { return this.status("Couldn't load the online library. Check your internet connection."); }
     this.side = 0; this.code = this.code4();
-    const peer = this.peer = new Peer('kasikombat-' + this.code.toLowerCase(), this.opts());
+    const peer = this.peer = new Peer('kasikombat-' + this.code.toLowerCase(), await this.opts());
     peer.on('open', () => { this.busy = false; this.view('lobby'); $('on-code').textContent = this.code; this.status('Send this code to your opponent. Waiting for them to join…'); this.paint(); });
     peer.on('disconnected', () => { if (this.peer === peer && !peer.destroyed) setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 800); });   // lost the matchmaking socket: the room stays, just reconnect
     peer.on('connection', c => { if (this.conn && this.conn.open) return c.close(); this.bind(c); });
@@ -2796,13 +2808,13 @@ const NET = {
     this.reset(); this.status(tries ? `Server busy, retrying ${code}…` : 'Joining ' + code + '…');
     try { await this.lib(); } catch (e) { return this.status("Couldn't load the online library. Check your internet connection."); }
     this.side = 1; this.code = code;
-    const peer = this.peer = new Peer(undefined, this.opts());
+    const peer = this.peer = new Peer(undefined, await this.opts());
     peer.on('open', () => this.bind(peer.connect('kasikombat-' + code.toLowerCase(), { reliable: true })));
     peer.on('error', e => {
       if (this.retryable(e) && tries < 3 && !(this.conn && this.conn.open)) { peer.destroy(); return setTimeout(() => this.join(code, tries + 1), 1200 * (tries + 1)); }
       this.busy = false; this.status(e.type === 'peer-unavailable' ? `No room called ${code}. Check the code with your friend.` : this.errText(e));
     });
-    setTimeout(() => { if (this.peer === peer && !(this.conn && this.conn.open)) { this.busy = false; this.status(`Can't reach room ${code}. One of your networks may be blocking direct connections.`); } }, 15000);
+    setTimeout(() => { if (this.peer === peer && !(this.conn && this.conn.open)) { this.busy = false; this.status(this.relay ? `Can't reach room ${code}. Check the code, or ask your friend to host again.` : `Can't reach room ${code}. One of your networks is blocking direct connections, and no relay server is set up yet.`); } }, this.relay ? 25000 : 15000);
   },
   retryable(e) { return ['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type); },
   errText(e) { return e.type === 'network' || e.type === 'server-error' ? "Can't reach the matchmaking server. Check your internet connection." : 'Connection problem: ' + (e.type || 'unknown') + '.'; },
