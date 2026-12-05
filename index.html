@@ -1653,7 +1653,7 @@ class Fighter {
     const rt = this.state === 'air' ? this.rollT() : null;
     if (rt != null) {   // somersault in the direction of travel, ease in/out so it whips through the middle
       const e = rt < 0.5 ? 4 * rt * rt * rt : 1 - Math.pow(-2 * rt + 2, 3) / 2;
-      rot = -this.facing * this.jdir * e * Math.PI * 2;
+      rot = -this.facing * this.jdir * e * Math.PI * 2 + this.facing * (ROLL_OFF[this.key] || 0);   // the roll frame's own tilt is cancelled, so the flip starts and ends upright
       const P = this.c.pose, fj = this.vis.A.meta.frames[P.jmp]; pc = fj.h * (fj.s || 1) * this.c.S * 0.5;   // spin about the jump pose's centre: no vertical pop
     }
     if (this.state === 'dash') rot = this.facing * -0.08;
@@ -1671,6 +1671,9 @@ class Fighter {
     this.vis.mesh.material.uniforms.rimR.value.setRGB(cfg.rimR[0] * R, cfg.rimR[1] * R, cfg.rimR[2] * R);
   }
 }
+
+/* how far each sheet's curled somersault frame is already rotated (radians, source facing right): undone during the flip */
+const ROLL_OFF = { boetie: Math.PI, bra: 2.36, babes: 3.0, sangoma: Math.PI / 2, bru: Math.PI, baas: 2.4 };
 
 /* ─────────────────────────── AI ─────────────────────────── */
 const AI_LEVEL = {
@@ -2710,8 +2713,15 @@ document.addEventListener('fullscreenchange', () => setTimeout(fit, 100)); fit()
   addEventListener('contextmenu', e => { if (coarse) e.preventDefault(); });
 })();
 let last = performance.now(), acc = 0, slowFrames = 0, lowQ = false;
+let frameErrs = 0;
 function frame(now) {
   requestAnimationFrame(frame);
+  try { frameBody(now); } catch (e) {   // one bad frame must never freeze the game: log it, keep running, recover the state
+    frameErrs++; if (frameErrs < 20 || frameErrs % 300 === 0) console.error('[frame]', e);
+    if (frameErrs > 600 && G.mode !== 'online' && G.phase !== 'title') { frameErrs = 0; try { toTitle(); } catch (e2) {} }
+  }
+}
+function frameBody(now) {
   let dt = (now - last) / 1000; last = now; if (dt > 0.1) dt = 0.1;
   G.time += dt;
   // adaptive quality: weak GPUs drop bloom + MSAA after a sustained slowdown
@@ -2746,6 +2756,12 @@ async function boot() {
 }
 window.KK = { TITLES, AU, SPEECH, CINE, GORE, SUPFX, CHARS, CROWD, cam, ARC, NET: null, G, cam, post, FX, CHARS, CDEF, INP, menuAct, SEL, ARC, AI, Fighter, setStage, STAGE };
 boot();
+/* phones can drop the WebGL context (memory pressure, app switch): say so instead of a black screen, reload when it's back */
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); const w = $('netwait'); w.hidden = false; w.textContent = 'GRAPHICS RESET… ONE MOMENT'; if (NET.on) NET.send({ t: 'away', v: true }); });
+renderer.domElement.addEventListener('webglcontextrestored', () => { if (NET.conn && NET.conn.open) NET.send({ t: 'bye' }); location.reload(); });
+addEventListener('unhandledrejection', e => console.warn('[async]', e.reason));
+/* coming back to the tab: wake the audio and don't fast-forward a frozen clock */
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); acc = 0; if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); } });
 /* ─────────────────────────── ONLINE (stage 1: private rooms, delay-based lockstep) ───────────────────────────
    Two players, one room code. Both browsers run the same fight; only button states travel, one packet per tick.
    Each tick's inputs are scheduled DELAY ticks ahead, and a tick is simulated only once both sides' inputs are in,
@@ -2789,7 +2805,7 @@ const NET = {
   async host(tries = 0) {
     if (this.busy && Date.now() - this.busy < 8000 && !tries) return; this.busy = Date.now();   // one attempt at a time; a stuck attempt frees itself
     this.reset(); this.status(tries ? 'Server busy, retrying…' : 'Opening a room…');
-    try { await this.lib(); } catch (e) { return this.status("Couldn't load the online library. Check your internet connection."); }
+    try { await this.lib(); } catch (e) { this.busy = false; return this.status("Couldn't load the online library. Check your internet connection."); }
     this.side = 0; this.code = this.code4();
     const peer = this.peer = new Peer('kasikombat-' + this.code.toLowerCase(), await this.opts());
     peer.on('open', () => { this.busy = false; this.view('lobby'); $('on-code').textContent = this.code; this.status('Send this code to your opponent. Waiting for them to join…'); this.paint(); });
@@ -2806,7 +2822,7 @@ const NET = {
     if (code.length !== 4) return this.status('Room codes are 4 letters.');
     if (this.busy && Date.now() - this.busy < 8000 && !tries) return; this.busy = Date.now();   // one attempt at a time; a stuck attempt frees itself
     this.reset(); this.status(tries ? `Server busy, retrying ${code}…` : 'Joining ' + code + '…');
-    try { await this.lib(); } catch (e) { return this.status("Couldn't load the online library. Check your internet connection."); }
+    try { await this.lib(); } catch (e) { this.busy = false; return this.status("Couldn't load the online library. Check your internet connection."); }
     this.side = 1; this.code = code;
     const peer = this.peer = new Peer(undefined, await this.opts());
     peer.on('open', () => this.bind(peer.connect('kasikombat-' + code.toLowerCase(), { reliable: true })));
@@ -2820,16 +2836,37 @@ const NET = {
   errText(e) { return e.type === 'network' || e.type === 'server-error' ? "Can't reach the matchmaking server. Check your internet connection." : 'Connection problem: ' + (e.type || 'unknown') + '.'; },
   bind(c) {
     this.conn = c;
-    c.on('open', () => { this.busy = false; this.send({ t: 'hello', v: this.VER }); this.view('lobby'); $('on-code').textContent = this.code; this.status('Connected. Pick your fighter and press READY.'); this.paint(); AU.play('confirm'); });
+    c.on('open', () => { this.busy = false; this.lastRx = Date.now(); this.send({ t: 'hello', v: this.VER }); this.view('lobby'); $('on-code').textContent = this.code; this.status('Connected. Pick your fighter and press READY.'); this.paint(); AU.play('confirm'); });
     c.on('data', d => this.recv(d));
-    c.on('close', () => this.lost());
-    c.on('error', () => this.lost());
+    c.on('close', () => { if (this.conn === c) this.lost(false); });
+    c.on('error', () => { if (this.conn === c) this.lost(false); });
+    this.lastRx = Date.now(); this.oppAway = false; this.badVer = false;
+    clearInterval(this.hb); this.hb = setInterval(() => this.heartbeat(c), 1000);
+  },
+  /* every second: tell them we're alive, and give up on a silent opponent (phone lost signal, laptop slept, tab killed).
+     WebRTC itself can take 30 s+ to notice a dead link, so we don't wait for it. */
+  heartbeat(c) {
+    if (this.conn !== c || !c.open) return;
+    const now = Date.now();
+    if (this.lastBeat && now - this.lastBeat > 2200) this.lastRx = Math.max(this.lastRx, now - 1000);   // WE were frozen (loading, GC, tab throttled): don't blame the opponent for our own gap
+    this.lastBeat = now;
+    this.send({ t: 'ping' });
+    const quiet = now - this.lastRx, limit = this.oppAway ? 45000 : 9000;
+    if (this.on && quiet > 1500) this.waitMsg(quiet, limit);
+    if (quiet > limit) this.lost(false, this.oppAway ? 'away' : 'timeout');
+  },
+  waitMsg(quiet, limit) {
+    const el = $('netwait'), left = Math.max(0, Math.ceil((limit - quiet) / 1000));
+    el.hidden = false; el.textContent = this.oppAway ? `WAITING FOR OPPONENT… ${left}s` : quiet > 2500 ? `OPPONENT'S CONNECTION DROPPED… ${left}s` : 'WAITING FOR OPPONENT…';
   },
   send(m) { try { if (this.conn && this.conn.open) this.conn.send(m); } catch (e) {} },
   recv(m) {
     if (!m || typeof m !== 'object') return;
+    this.lastRx = Date.now();
+    if (m.t === 'ping') return;
+    if (m.t === 'away') { this.oppAway = !!m.v; if (!m.v && !this.stall) $('netwait').hidden = true; if (m.v && this.on) this.waitMsg(0, 45000); return; }
     const other = 1 - this.side;
-    if (m.t === 'hello' && m.v !== this.VER) this.status('Your opponent is on a different version of the game. Both of you refresh the page.');
+    if (m.t === 'hello' && m.v !== this.VER) { this.badVer = true; this.ready = [false, false]; this.paint(); } if (m.t === 'hello' && m.v !== this.VER) this.status('Your opponent is on a different version of the game. Both of you refresh the page.');
     if (m.t === 'pick' && ROSTER.includes(m.k)) { this.picks[other] = m.k; this.ready[other] = false; this.paint(); }
     if (m.t === 'ready') { this.ready[other] = !!m.v; this.paint(); this.tryGo(); }
     if (m.t === 'go' && this.side === 1 && Array.isArray(m.picks) && STAGES[m.stage]) this.begin(m.picks, m.stage);
@@ -2850,6 +2887,7 @@ const NET = {
   toggleReady() {
     if (!this.picks[this.side]) return this.status('Pick a fighter first.');
     if (!(this.conn && this.conn.open)) return this.status('Waiting for your opponent to join.');
+    if (this.badVer) return this.status('Your opponent is on a different version of the game. Both of you refresh the page.');
     this.ready[this.side] = !this.ready[this.side]; this.send({ t: 'ready', v: this.ready[this.side] }); AU.play('confirm'); this.paint(); this.tryGo();
   },
   tryGo() {
@@ -2860,15 +2898,16 @@ const NET = {
     this.ready = [false, false]; this.loc = {}; this.rem = {}; this.sums = {}; this.n = 0; this.stall = 0; this.desync = 0;
     for (let i = 1; i <= this.DELAY; i++) { this.loc[i] = 0; this.rem[i] = 0; }   // the first DELAY ticks are neutral on both sides
     G.picks = [picks[0], picks[1]]; G.arcade = null; this.stageKey = stage;
-    await G.start('online'); G.tick = 0; this.on = true;
+    this.send({ t: 'away', v: true });   // loading the stage can freeze a slow phone for seconds: give us the long grace period meanwhile
+    await G.start('online'); G.tick = 0; this.on = true; this.lastBeat = Date.now(); this.send({ t: 'away', v: false });
     $('name1').innerHTML = `${G.p[0].c.name} <small>${this.side === 0 ? 'YOU' : 'P1'}</small>`; $('name2').innerHTML = `<small>${this.side === 1 ? 'YOU' : 'P2'}</small> ${G.p[1].c.name}`;
   },
   /* one simulation tick, or false while the opponent's input for it hasn't arrived */
   step() {
     const n1 = this.n + 1, ahead = n1 + this.DELAY;
     if (!(ahead in this.loc)) { const b = this.enc(INP.p1); this.loc[ahead] = b; this.send({ t: 'in', n: ahead, b }); }
-    if (!(n1 in this.rem)) { this.stall++; $('netwait').hidden = this.stall < 20; return false; }
-    if (this.stall) { this.stall = 0; $('netwait').hidden = true; }
+    if (!(n1 in this.rem)) { this.stall++; if (this.stall >= 20) this.waitMsg(Date.now() - this.lastRx, this.oppAway ? 45000 : 9000); return false; }
+    if (this.stall) { this.stall = 0; if (!this.oppAway) $('netwait').hidden = true; }
     const mine = this.dec(this.loc[n1]), theirs = this.dec(this.rem[n1]);
     INP.p1 = this.side === 0 ? mine : theirs; INP.p2 = this.side === 0 ? theirs : mine;
     this.n = n1; G.step();
@@ -2884,19 +2923,42 @@ const NET = {
   checkSum(n, h, theirs) {
     const s = this.sums[n] = this.sums[n] || {}; s[theirs ? 'b' : 'a'] = h;
     if (s.a != null && s.b != null) { if (s.a !== s.b) { this.desync++; console.warn('[net] desync at tick', n); } delete this.sums[n]; }
+    for (const k in this.sums) if (k < n - 600) delete this.sums[k];   // never let unmatched checksums pile up
   },
   after(winSide) {   // match over: back to the lobby for a rematch
     this.on = false; $('netwait').hidden = true; G.phase = 'online'; UI.show('online'); $('hud').hidden = true; this.view('lobby');
     this.status(winSide < 0 ? 'Draw. Press READY for a rematch.' : (winSide === this.side ? 'You won! ' : 'You lost. ') + 'Press READY for a rematch, or change fighter.' + (this.desync ? ` (${this.desync} sync warnings)` : ''));
     this.paint();
   },
-  lost(said) {
+  /* the opponent is gone: stop the fight cleanly wherever it was (mid-super, mid-Mutality, paused on a stall),
+     say what happened, and keep the host's room open so a new opponent can join with the same code */
+  lost(said, why) {
     if (!this.conn && !this.peer) return;
-    const was = this.on; this.on = false; this.ready = [false, false]; this.conn = null; $('netwait').hidden = true;
-    if (was || G.phase === 'online') { AU.stopMusic(); G.phase = 'online'; G.mode = 'online'; UI.show('online'); $('hud').hidden = true; this.view('start'); this.status(said ? 'Your opponent left the room.' : 'Connection lost.'); }
+    const was = this.on || ['fight', 'intro', 'ko', 'finish', 'fatality', 'mercy', 'victory'].includes(G.phase) && G.mode === 'online';
+    clearInterval(this.hb); try { this.conn && this.conn.close(); } catch (e) {}
+    this.on = false; this.ready = [false, false]; this.conn = null; this.oppAway = false; this.picks[1 - this.side] = null;
+    const msg = said ? 'Your opponent left.' : why === 'away' ? 'Your opponent was away too long.' : "Your opponent's connection dropped.";
+    if (was) {
+      this.cleanFight();
+      const el = $('netwait'); el.hidden = false; el.textContent = said ? 'OPPONENT LEFT · YOU WIN' : 'OPPONENT DISCONNECTED · YOU WIN';
+      setTimeout(() => { el.hidden = true; }, 2600);
+    } else $('netwait').hidden = true;
+    if (was || G.phase === 'online') {
+      G.phase = 'online'; G.mode = 'online'; UI.show('online'); $('hud').hidden = true;
+      if (this.side === 0 && this.peer && !this.peer.destroyed) { this.view('lobby'); $('on-code').textContent = this.code; this.status(`${msg} Room ${this.code} is still open: send the code to someone else, or wait for them to rejoin.`); this.paint(); }
+      else { this.view('start'); this.status(msg + ' Host a new room or join another.'); }
+    }
   },
-  leave() { this.send({ t: 'bye' }); this.reset(); toTitle(); },
-  reset() { this.on = false; this.peerOld = this.peer; try { this.conn && this.conn.close(); } catch (e) {} try { this.peer && this.peer.destroy(); } catch (e) {} this.conn = null; this.peer = null; this.picks = [null, null]; this.ready = [false, false]; },
+  cleanFight() {
+    try {
+      AU.stopMusic(); AU.hush && AU.hush(); CINE.end(); G.slow = 1; G.freeze = 0; post.darkT = 0; post.dark = 0; post.flash = 0;
+      const ins = $('insert'); if (ins) ins.className = ''; FX.clear(); CROWD.hype = 0;
+      document.body.classList.remove('cine'); const bars = $('cineBars'); if (bars) bars.className = '';
+      $('ann').className = ''; INP.p1 = {}; INP.p2 = {};
+    } catch (e) { console.warn('[net] cleanup', e); }
+  },
+  leave() { this.send({ t: 'bye' }); this.cleanFight(); this.reset(); $('netwait').hidden = true; toTitle(); },
+  reset() { clearInterval(this.hb); this.oppAway = false; this.on = false; this.peerOld = this.peer; try { this.conn && this.conn.close(); } catch (e) {} try { this.peer && this.peer.destroy(); } catch (e) {} this.conn = null; this.peer = null; this.picks = [null, null]; this.ready = [false, false]; },
 };
 $('on-host').onclick = () => NET.host();
 $('on-join').onclick = () => NET.join($('on-codein').value);
@@ -2906,6 +2968,9 @@ $('on-leave').onclick = () => NET.leave();
 $('on-back').onclick = () => NET.leave();
 $('on-copy').onclick = () => { try { navigator.clipboard.writeText(NET.code).then(() => NET.status('Code copied.'), () => {}); } catch (e) {} };
 window.KK && (window.KK.NET = NET);
+addEventListener('pagehide', () => { if (NET.conn && NET.conn.open) NET.send({ t: 'bye' }); });
+addEventListener('beforeunload', () => { if (NET.conn && NET.conn.open) NET.send({ t: 'bye' }); });
+document.addEventListener('visibilitychange', () => { if (NET.conn && NET.conn.open) NET.send({ t: 'away', v: document.hidden }); });
 </script>
 </body>
 </html>
