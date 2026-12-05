@@ -8,7 +8,7 @@ module.exports = async (req, res) => {
   const { CF_TURN_KEY_ID, CF_TURN_API_TOKEN, METERED_DOMAIN, METERED_API_KEY } = process.env;
   try {
     if (CF_TURN_KEY_ID && CF_TURN_API_TOKEN) {
-      const id = CF_TURN_KEY_ID.trim(), auth = { Authorization: `Bearer ${CF_TURN_API_TOKEN.trim()}`, 'Content-Type': 'application/json' }, tried = [];
+      const clean = v => v.trim().replace(/^['"]|['"]$/g, '').trim(), id = clean(CF_TURN_KEY_ID), tok = clean(CF_TURN_API_TOKEN), auth = { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' }, tried = [];
       for (const path of ['generate-ice-servers', 'generate']) {   // Cloudflare's newer and older credential endpoints
         const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(id)}/credentials/${path}`, { method: 'POST', headers: auth, body: JSON.stringify({ ttl: 86400 }) });
         tried.push(`${path}:${r.status}`);
@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
         const j = await r.json(); const ice = Array.isArray(j.iceServers) ? j.iceServers : [j.iceServers];
         return res.status(200).json({ relay: 'cloudflare', iceServers: ice.concat(STUN) });
       }
-      throw new Error(`cloudflare ${tried.join(' ')} (key id ${id.length} chars)`);
+      throw new Error(`cloudflare ${tried.join(' ')} (key id ${id.slice(0, 4)}…${id.slice(-4)}, ${id.length} chars; token ${tok.length} chars)`);
     }
     if (METERED_DOMAIN && METERED_API_KEY) {
       const r = await fetch(`https://${METERED_DOMAIN}/api/v1/turn/credentials?apiKey=${encodeURIComponent(METERED_API_KEY)}`);
