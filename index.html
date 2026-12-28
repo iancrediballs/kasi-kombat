@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23120a06%22/%3E%3Ctext x=%2232%22 y=%2245%22 font-family=%22Impact,sans-serif%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22%23ffc21a%22%3EKK%3C/text%3E%3C/svg%3E">
-<title>Kasi Kombat HD</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23120a06%22/%3E%3Ctext x=%2232%22 y=%2245%22 font-family=%22Impact,sans-serif%22 font-size=%2236%22 text-anchor=%22middle%22 fill=%22%23ffc21a%22%3EKF%3C/text%3E%3C/svg%3E">
+<title>Kasi Fighter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;1,800&display=swap" rel="stylesheet">
 <style>
@@ -203,6 +203,11 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
 .sc-bub{position:relative;flex:1;align-self:center;background:#f6f0e2;color:#111;border:6px solid #000;border-radius:34px;padding:34px 44px;box-shadow:10px 10px 0 #000;min-height:260px}
 .sc-bub::after{content:"";position:absolute;bottom:40px;width:0;height:0;border:26px solid transparent}
 .sc-bub.L::after{left:-46px;border-right:26px solid #000}.sc-bub.R::after{right:-46px;border-left:26px solid #000}
+#scene.film{background:none;align-items:center;justify-content:flex-end;padding-bottom:26px}#scene.film::before,#scene.film .sc-side{display:none}
+#scene.film #sc-tag{position:absolute;left:70px;top:22px;font-size:52px;margin:0}
+#scene.film .sc-row{height:auto;justify-content:center;width:1500px}#scene.film .sc-bub{flex:1;min-height:0;padding:20px 46px 24px;border-radius:14px;background:rgba(8,6,14,.88);color:#fff;border-width:5px}#scene.film .sc-bub::after{display:none}
+#scene.film #sc-txt{font-size:42px;min-height:52px;text-align:center}#scene.film #sc-who{text-align:center;margin:0 0 4px}#scene.film #sc-who:empty{display:none}#scene.film .sc-bub[hidden]{display:none}#scene.film .press{font-size:20px;opacity:.6;margin-top:10px;position:relative}
+#film-cut{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .25s;pointer-events:none}
 #sc-who{display:block;font-family:var(--display);font-size:32px;letter-spacing:4px;margin-bottom:10px}
 #sc-txt{font-weight:700;font-size:46px;line-height:1.25;margin:0;min-height:120px}
 #cont>h3,#cont>.n,#cont>.press{position:relative}
@@ -265,7 +270,7 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
     <div class="scr" id="loading"><div>LOADING…</div></div>
 
     <div class="scr shade" id="title" hidden>
-      <div class="logo">KASI<span>KOMBAT</span></div>
+      <div class="logo">KASI<span>FIGHTER</span></div>
       <div class="tag">STREETS DON'T SLEEP</div>
       <div class="menu" id="menu-title">
         <button class="btn on" data-act="arcade">ARCADE</button>
@@ -303,7 +308,7 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
       <p id="on-status"></p>
     </div>
     <div id="netwait" hidden>WAITING FOR OPPONENT…</div>
-    <div class="scr" id="scene" hidden><h6 id="sc-tag"></h6><div class="sc-row"><div class="sc-side" id="sc-L"><canvas id="sc-a"></canvas><b id="sc-na"></b></div><div class="sc-bub" id="sc-bub"><span id="sc-who"></span><p id="sc-txt"></p></div><div class="sc-side" id="sc-R"><canvas id="sc-b"></canvas><b id="sc-nb"></b></div></div><div class="press">PRESS J / ENTER / A &nbsp;·&nbsp; ESC TO SKIP</div></div>
+    <div class="scr" id="scene" hidden><div id="film-cut"></div><h6 id="sc-tag"></h6><div class="sc-row"><div class="sc-side" id="sc-L"><canvas id="sc-a"></canvas><b id="sc-na"></b></div><div class="sc-bub" id="sc-bub"><span id="sc-who"></span><p id="sc-txt"></p></div><div class="sc-side" id="sc-R"><canvas id="sc-b"></canvas><b id="sc-nb"></b></div></div><div class="press">PRESS J / ENTER / A &nbsp;·&nbsp; ESC TO SKIP</div></div>
     <div class="scr shade" id="cont" hidden><canvas id="cont-art"></canvas><h3 id="cont-h">CONTINUE?</h3><div class="n" id="cont-n">9</div><div class="press">PRESS J / ENTER / A</div></div>
 
     <div class="scr shade" id="pause" hidden>
@@ -322,7 +327,8 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
           <span>Super (full meter)</span><b>L</b>
           <span>Block</span><b>HOLD BACK</b>
           <span>FINISH HIM: Mercy or Mutilate</span><b>◀ / ▶ then attack</b>
-          <span>After MUTILATE: Mutality (before the bar runs out)</span><b>↓ ↘ → + SUPER</b>
+          <span>After MUTILATE: Dala (before the bar runs out)</span><b>↓ ↘ → + SUPER</b>
+          <span>A second Dala (Bru)</span><b>↓ ↙ ← + SUPER</b>
         </div>
         <div class="menu" id="menu-pause">
           <button class="btn on" data-act="resume">RESUME</button>
@@ -354,7 +360,7 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
   </div>
 </div>
 <button id="fsBtn" aria-label="Full screen">⛶</button>
-<div id="rotate"><div>ROTATE YOUR PHONE<small>Kasi Kombat plays in landscape</small></div></div>
+<div id="rotate"><div>ROTATE YOUR PHONE<small>Kasi Fighter plays in landscape</small></div></div>
 <script>(function(){/**
  * @license
  * Copyright 2010-2023 Three.js Authors
@@ -568,7 +574,7 @@ const AU = {
   playTrack(seed, opt = {}) {   // seed: a MUSIC_MAP key (stage / 'finale' / 'mutality') or a number; opt.random: start at a random point; opt.restart: always from the top; opt.once: no loop
     const list = window.__MUSIC || []; if (!list.length) return false; clearInterval(this.fadeIv);
     const name = typeof seed === 'string' && list.includes(MUSIC_MAP[seed]) ? MUSIC_MAP[seed] : list[Math.abs(typeof seed === 'string' ? [...seed].reduce((a, ch) => a + ch.charCodeAt(0), 0) : seed | 0) % list.length];
-    const jump = a => { if (opt.restart) { try { a.currentTime = 0; } catch (e) {} } if (!opt.random) return; const go = () => { if (a.duration) a.currentTime = Math.random() * a.duration * 0.85; }; if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true }); };
+    const jump = a => { if (opt.restart) { try { a.currentTime = 0; } catch (e) {} } if (!opt.random) return; const go = () => { if (Number.isFinite(a.duration)) a.currentTime = Math.random() * a.duration * 0.85; }; if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true }); };
     if (this.track && this.trackName === name) { this.track.volume = this.musicVol(name); this.track.loop = !opt.once; jump(this.track); if (this.track.paused) this.track.play().catch(() => {}); return true; }
     if (this.track) this.track.pause();
     const a = new Audio('music/' + encodeURIComponent(name)); a.loop = !opt.once; a.volume = this.musicVol(name); this.fading = false; this.duck = 1; jump(a); a.play().catch(() => {});
@@ -680,7 +686,7 @@ function pollInput(solo) {
     INP[pid] = o;
   });
   const anyPad = k => pads.some(p => p && p.edge[k]);
-  if (PAD_BLOCKED && !pollInput.warned) { pollInput.warned = true; padToast('Controllers are blocked in this window. Open the downloaded kasi-kombat-hd.html file to play with a pad.', 6000); }
+  if (PAD_BLOCKED && !pollInput.warned) { pollInput.warned = true; padToast('Controllers are blocked in this window. Open the downloaded game file to play with a pad.', 6000); }
   const T = TOUCH.edge;
   INP.menu = {
     up: pressedQ.KeyW || pressedQ.ArrowUp || anyPad('up') || T.up, down: pressedQ.KeyS || pressedQ.ArrowDown || anyPad('down') || T.down,
@@ -1232,6 +1238,233 @@ function buildSuper(key, P, B, D, name) {
   }
   return { seq, hits, vel, name, power: true, steps, unique: true };
 }
+/* ── signature specials: a fighter's own drawings and effects. The lengths and the hits stay those of the shared move, so fights stay fair ── */
+const SIGNATURE = {
+  bru: P => ({
+    // BASS WAVE: a hand to the headphones, the sound gathers over the platter on his palm, he pushes it out, and rolls his shoulders after it
+    PROJ: { seq: [[P.sp2, 4], [P.vic1, 5], [P.proj, 9], [P.pB, 4], [P.sp9, 6], [P.pR, 4]], fx: (f, t) => {
+      const k = f.c.k, hx = f.x + f.facing * 74 * k, hy = 335 * k;
+      if (t === 1) AU.play('whoosh', 0.7);
+      if (t < 10) for (let i = 0; i < 3; i++) { const a = rnd(0, 6.28), r = rnd(150, 230) * k, life = 9; FX.emit(FX.s.add, { x: hx + Math.cos(a) * r, y: hy + Math.sin(a) * r, z: 40, vx: -Math.cos(a) * r / life, vy: -Math.sin(a) * r / life, life, size: 34 + t * 5, grow: -3, r: 1, gr: 0.75, b: 0.25, a: 0.8 }); }
+      if (t === 10) { f.bump(-0.1); G.shake(6); G.ring(hx + f.facing * 90, hy, f.c.rgb, 0.45); AU.play('hitL', 0.7); }
+      if (t === 13 || t === 16) G.ring(hx + f.facing * (t * 16), hy, f.c.rgb, 0.3);
+    } },
+    // NEEDLE DROP: up like a tone arm, down heel first, and the floor rings like a record under the landing
+    RUSH: { seq: [[P.crouch, 3], [P.up1, 3], [P.jmp, 3], [P.jk, 9], [P.swC, 6], [P.swA, 6], [P.pR, 6]], fx: (f, t) => {
+      const k = f.c.k; f.vly = t > 5 && t < 18 ? Math.sin((t - 5) / 13 * Math.PI) * 150 * k : 0;
+      if (t === 5) { AU.play('whooshH', 1.1); FX.dust(f.x, 8, 0.8); }
+      if (t > 8 && t < 18) FX.emit(FX.s.add, { x: f.x + f.facing * 120 * k, y: f.vly + 170 * k, z: 30, vx: -f.facing * 2, life: 16, size: 90, grow: -5, r: 1, gr: 0.78, b: 0.3, a: 0.6 });
+      if (t === 18) { const x = f.x + f.facing * 130 * k; f.bump(-0.22); G.shake(14); FX.dust(x, 16, 1.3); AU.play('land', 1.3); for (let i = 0; i < 4; i++) setTimeout(() => G.ring(x, 24, i % 2 ? [1, 1, 1] : f.c.rgb, 0.35 + i * 0.3), i * 45); }
+    } },
+  }),
+  /* the others: PROJ is always 32 ticks with the throw at 10, RUSH always 36 with the hit from 6 to 23 */
+  boetie: P => ({
+    // SLINGSHOT: he loads a stone, draws the rubber to his ear, lets go, and shakes his fist after it
+    PROJ: { seq: [[P.sp5, 4], [P.sp3, 6], [P.sp4, 8], [P.vic1, 8], [P.pR, 6]], fx: (f, t) => {
+      const k = f.c.k, hx = f.x + f.facing * 150 * k, hy = 385 * k;
+      if (t === 4) AU.play('whoosh', 1.4); if (t > 4 && t < 10) FX.emit(FX.s.add, { x: hx, y: hy, z: 40, life: 5, size: 30 + t * 6, r: 1, gr: 0.5, b: 0.3, a: 0.5 });
+      if (t === 10) { AU.play('select', 1.4); FX.swipe(hx, hy, f.facing); }
+    } },
+    // TSOTSI DASH: off the blocks, over the shoulder, under your guard, and up with the foot
+    RUSH: { seq: [[P.swA, 4], [P.roll, 5], [P.swC, 7], [P.jk2, 7], [P.sp6, 6], [P.vic3, 7]], fx: (f, t) => {
+      const k = f.c.k; f.vly = t > 15 && t < 25 ? Math.sin((t - 15) / 10 * Math.PI) * 70 * k : 0;
+      if (t === 2 || t === 9) AU.play('whooshH', 1.4); if (t < 22 && t % 3 === 0) FX.dust(f.x - f.facing * 60, 3, 0.7);
+      if (t > 3 && t < 22) speed(f, 0.9, 0.3, 0.2); if (t === 25) AU.play('land', 0.6);
+    } },
+  }),
+  boet: P => ({
+    // BOEREWORS LASSO: round and round above the hat, then away
+    PROJ: { seq: [[P.up1, 3], [P.sp2, 4], [P.sp3, 3], [P.sp1, 9], [P.pB, 6], [P.pR, 7]], fx: (f, t) => {
+      const k = f.c.k; if (t < 10) puff('wors', { x: f.x + Math.cos(t * 1.3) * 90 * k, y: 640 * k + Math.sin(t * 1.3) * 26, life: 2, size: 120, rot: t * 0.9, fade: 0 }); if (t === 1 || t === 5) AU.play('whoosh', 0.8); if (t === 10) { f.bump(-0.1); AU.play('whooshH', 0.8); }
+    } },
+    // PLAAS CHARGE: he tips the hat, paws the ground, and comes through you like his own bull
+    RUSH: { seq: [[P.sp7, 3], [P.swA, 3], [P.sp5, 8], [P.sman, 9], [P.sp6, 5], [P.sp8, 8]], fx: (f, t) => {
+      const k = f.c.k; if (t === 3 || t === 5) { FX.dust(f.x - f.facing * 90, 6, 1.1); AU.play('land', 0.6); }
+      if (t > 5 && t < 24) { if (t % 2) FX.dust(f.x - f.facing * 90, 3, 1.4); if (t % 6 === 0) { G.shake(7); AU.play('land', 0.9); } speed(f, 0.8, 0.6, 0.3); }
+      if (t === 6) { AU.play('horn', 0.5); for (const s of [-1, 1]) FX.emit(FX.s.alpha, { x: f.x + f.facing * 110 * k, y: 400 * k, vx: f.facing * 5, vy: s * 1.4, life: 26, size: 60, grow: 3, a: 0.6 }); } if (t === 26) G.shake(10);
+    } },
+  }),
+  bra: P => ({
+    // HUBCAP: up over his head, down, off the wrist, and the collar gets popped
+    PROJ: { seq: [[P.sp5, 5], [P.sp4, 5], [P.pB, 8], [P.sp8, 8], [P.pR, 6]], fx: (f, t) => {
+      const k = f.c.k; if (t === 2) FX.flat(FX.starTex, f.x + f.facing * 10, 590 * k, 160, [0.8, 0.9, 1], 9); if (t === 4) AU.play('whoosh', 1.1); if (t === 10) { AU.play('hitL', 1.6); FX.swipe(f.x + f.facing * 150 * k, 340 * k, f.facing); }
+    } },
+    // TAXI RUSH: he hoots, puts his head down, does not brake, and shows you which way is out
+    RUSH: { seq: [[P.sp1, 4], [P.sp2, 5], [P.sp3, 5], [P.sp2, 4], [P.sp6, 8], [P.sp7, 6], [P.pR, 4]], fx: (f, t) => {
+      const k = f.c.k; if (t === 1) AU.play('horn', 1.2);
+      if (t > 3 && t < 22) { for (const y of [120, 190]) FX.emit(FX.s.add, { x: f.x + f.facing * 170 * k, y: y * k, z: 50, vx: f.facing * 24, life: 5, size: 120, grow: 10, r: 1, gr: 0.95, b: 0.65, a: 0.45 }); if (t % 3 === 0) FX.smoke(f.x - f.facing * 90, 30, 1, [0.6, 0.6, 0.62], 110); speed(f, 0.3, 0.6, 1); }
+      if (t === 18) AU.play('whooshH', 1);
+    } },
+  }),
+  babes: P => ({
+    // HEARTBREAKER: a flick of the braids, a kiss in the palm, and she pushes it at you
+    PROJ: { seq: [[P.introA, 4], [P.introB, 6], [P.sp6, 8], [P.vic1, 8], [P.pR, 6]], fx: (f, t) => {
+      const k = f.c.k, hx = f.x + f.facing * 110 * k, hy = 420 * k; if (t === 4) AU.play('select', 1.2);
+      if (t > 3 && t < 10) FX.emit(FX.s.heart, { x: hx + rnd(-50, 50), y: hy + rnd(-50, 50), vx: 0, vy: rnd(0, 2), life: 12, size: rnd(20, 38) }); if (t === 10) { G.ring(hx, hy, f.c.rgb, 0.4); AU.play('whoosh', 1.3); }
+    } },
+    // STILETTO STORM: knee, heel, heel, and the last one from the air
+    RUSH: { seq: [[P.sp4, 4], [P.sp5, 5], [P.sp4, 3], [P.kA, 5], [P.jk2, 7], [P.vic2, 6], [P.vic3, 6]], fx: (f, t) => {
+      const k = f.c.k; f.vly = t > 16 && t < 27 ? Math.sin((t - 16) / 11 * Math.PI) * 90 * k : 0;
+      if ([4, 12, 17].includes(t)) { AU.play('whooshH', 1.3); FX.swipe(f.x + f.facing * 180 * k, (300 + t * 3) * k, f.facing); for (let i = 0; i < 4; i++) FX.emit(FX.s.heart, { x: f.x + f.facing * 190 * k, y: 330 * k, vx: f.facing * rnd(1, 7), vy: rnd(-4, 7), g: 0.3, life: 26, size: rnd(20, 40) }); }
+      if (t > 4 && t < 22) speed(f, 1, 0.3, 0.7); if (t === 27) AU.play('land', 0.6);
+    } },
+  }),
+  officer: P => ({
+    // TEARGAS: a hand up to warn you, pin out, over the arm, and the hand goes up again
+    PROJ: { seq: [[P.sp1, 4], [P.up1, 3], [P.hpW, 3], [P.pB, 8], [P.introB, 8], [P.pR, 6]], fx: (f, t) => {
+      const k = f.c.k; if (t === 5) { AU.play('select', 1.6); FX.emit(FX.s.add, { x: f.x + f.facing * 60, y: 500 * k, life: 8, size: 70, r: 1, gr: 0.9, b: 0.5 }); } if (t > 5 && t < 10) FX.smoke(f.x + f.facing * 50, 510 * k, 1, [0.78, 0.86, 0.72], 70); if (t === 10) AU.play('gas', 0.6);
+    } },
+    // BATON BLITZ: out comes the baton, and it does not stop until he says so
+    RUSH: { seq: [[P.sp2, 5], [P.sp3, 4], [P.sp4, 4], [P.sp3, 4], [P.sp4, 3], [P.sp3, 5], [P.vic2, 6], [P.pR, 5]], fx: (f, t) => {
+      const k = f.c.k; if ([5, 13, 20].includes(t)) { AU.play('whooshH', 1.2); FX.swipe(f.x + f.facing * 190 * k, 400 * k, f.facing); }
+      if (t < 26) { const red = t % 8 < 4; FX.emit(FX.s.add, { x: f.x, y: 540 * k, z: 20, life: 4, size: 280, r: red ? 1 : 0.1, gr: 0.1, b: red ? 0.1 : 1, a: 0.35 }); }
+    } },
+  }),
+  tannie: P => ({
+    // ROLLING PIN: off the shoulder, two hands, and she folds her arms before it lands
+    PROJ: { seq: [[P.sp1, 4], [P.sp2, 6], [P.sp6, 7], [P.sp8, 9], [P.pR, 6]], fx: (f, t) => {
+      if (t === 5) AU.play('whoosh', 0.7); if (t === 10) { AU.play('whooshH', 0.8); f.bump(-0.12); flour(f.x + f.facing * 120 * f.c.k, 400 * f.c.k, 6); }
+    } },
+    // APRON EXPRESS: she turns her back, and that is when you should have run
+    RUSH: { seq: [[P.sp7, 5], [P.sp3, 4], [P.sp4, 4], [P.sp3, 4], [P.sp4, 5], [P.sp5, 7], [P.sp8, 7]], fx: (f, t) => {
+      const k = f.c.k; if ([5, 13].includes(t)) AU.play('whooshH', 0.9); if (t > 4 && t < 23) { FX.dust(f.x, 1, 0.8); if (t % 4 === 1) { FX.swipe(f.x + f.facing * 150 * k, 330 * k, t % 8 === 1 ? f.facing : -f.facing); flour(f.x, 300 * k, 3); } speed(f, 1, 0.5, 0.8); } if (t === 23) AU.play('hitL', 1.2);
+    } },
+  }),
+  sangoma: P => ({
+    // SPIRIT FIRE: she calls it, it comes into her hands, and she lets it go
+    PROJ: { seq: [[P.sp3, 4], [P.sp6, 6], [P.sp7, 8], [P.introB, 8], [P.pR, 6]], fx: (f, t) => {
+      const k = f.c.k, hx = f.x + f.facing * 60 * k, hy = 380 * k; if (t === 1) AU.play('gas', 0.5);
+      if (t < 10) for (let i = 0; i < 3; i++) { const a = rnd(0, 6.28), r = rnd(120, 220) * k; FX.emit(FX.s.add, { x: hx + Math.cos(a) * r, y: hy + Math.sin(a) * r, z: 40, vx: -Math.cos(a) * r / 10, vy: -Math.sin(a) * r / 10, drag: 1, life: 10, size: 50, grow: -2, r: 0.3, gr: 1, b: 0.5, a: 0.8 }); } if (t === 10) { AU.play('whooshH', 0.7); G.ring(hx + f.facing * 90, hy, f.c.rgb, 0.5); }
+    } },
+    // ANCESTOR STEP: she is not there, and then she is
+    RUSH: { seq: [[P.sp8, 4], [P.sman, 7], [P.sp5, 8], [P.sp4, 7], [P.vic3, 6], [P.pR, 4]], fx: (f, t) => {
+      const k = f.c.k, a = t < 3 ? 1 : t < 11 ? 0.28 : 1; f.ghost = a < 1; f.vis.uni('alpha', a);
+      if (t === 3 || t === 11) { AU.play('whooshH', 0.6); for (let i = 0; i < 14; i++) FX.emit(FX.s.add, { x: f.x + rnd(-80, 80), y: rnd(20, 480) * k, z: 40, vx: -f.facing * rnd(1, 6), vy: rnd(1, 5), life: 26, size: rnd(50, 110), grow: -2, r: 0.3, gr: 1, b: 0.55, a: 0.7 }); }
+      if (t > 3 && t < 22) speed(f, 0.3, 1, 0.5); if (t === 12) FX.swipe(f.x + f.facing * 200 * k, 360 * k, f.facing);
+    } },
+  }),
+  baas: P => ({
+    // GOLD RUSH: he shows you the money, throws it at you, and laughs
+    PROJ: { seq: [[P.introB, 6], [P.hpW, 4], [P.pB, 8], [P.vic2, 9], [P.vic1, 5]], fx: (f, t) => {
+      const k = f.c.k; if (t === 2) AU.play('confirm', 1.1); if (t < 10 && t % 2) FX.emit(FX.s.coin, { x: f.x + f.facing * 130 * k, y: 400 * k, vx: rnd(-2, 2), vy: rnd(5, 9), g: 0.7, life: 30, size: 30, vr: 0.2 }); if (t === 10) { AU.play('whooshH', 0.7); G.shake(6); }
+    } },
+    // HOSTILE TAKEOVER: one phone call, then a shoulder the size of a door, then he checks his watch
+    RUSH: { seq: [[P.sp1, 5], [P.swA, 3], [P.sman, 9], [P.pB, 6], [P.swC, 5], [P.vic1, 8]], fx: (f, t) => {
+      const k = f.c.k; if (t === 1) AU.play('select', 0.7); if (t > 5 && t < 24) { if (t % 4 === 0) { G.shake(9); FX.dust(f.x - f.facing * 90, 5, 1.5); AU.play('land', 1); } speed(f, 1, 0.8, 0.2); if (t % 3 === 0) FX.emit(FX.s.coin, { x: f.x, y: 300 * k, vx: -f.facing * rnd(2, 9), vy: rnd(3, 9), g: 0.7, life: 40, size: 30, vr: 0.2 }); }
+    } },
+  }),
+};
+/* every finisher a fighter has: the first is ↓ ↘ → + SUPER, the second ↓ ↙ ← + SUPER */
+const FINISH2 = { bru: ['repeat', 'ON REPEAT'], boetie: ['ball', 'FULL TIME'], boet: ['planted', 'PLANTED'], bra: ['sign', 'WRONG TURN'], babes: ['disco', 'LIGHTS OUT'], officer: ['cell', 'LOCKED UP'], tannie: ['koek', 'KOEKSISTER'], sangoma: ['hoender', 'HOENDER'], baas: ['fired', 'YOU ARE FIRED'] };
+/* little helpers for the signature moves */
+const speed = (f, r, gr, b) => FX.emit(FX.s.add, { x: f.x - f.facing * rnd(40, 130), y: rnd(60, 440) * f.c.k, z: 20, vx: -f.facing * rnd(2, 7), life: 12, size: rnd(20, 60), grow: -1, r, gr, b, a: 0.5 });
+const puff = (kind, o) => { if (!FX.s[kind]) FX.mk(kind, THREE.NormalBlending, PROJ_TEX[kind].t, 9); FX.emit(FX.s[kind], Object.assign({ z: 40 }, o)); };
+const flour = (x, y, n) => FX.smoke(x, y, n, [1, 0.97, 0.9], 110);
+/* where a drawing's head is: the widest solid run near the top of it, in drawing pixels from the fighter's middle */
+const HEADS = {};
+function headOf(l) {
+  const fi = l.pose(), id = l.key + fi, A = ATLAS[l.key], f = A.meta.frames[fi], S = l.c.S * (f.s || 1);
+  if (!HEADS[id]) {
+    const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(A.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); let best = { n: 0, m: f.ax };
+    for (const q of [0.07, 0.1, 0.13]) { const d = x.getImageData(0, Math.floor(f.h * q), f.w, 1).data; for (let i = 0, n = 0; i <= f.w; i++) { if (i < f.w && d[i * 4 + 3] > 90) n++; else { if (n > best.n) best = { n, m: i - n / 2 }; n = 0; } } }
+    HEADS[id] = { dx: best.m - f.ax, h: f.h, w: best.n };
+  }
+  const o = HEADS[id]; return { x: l.x + l.facing * o.dx * S, y: l.y + o.h * S * 0.9, top: l.y + o.h * S, w: o.w * S };
+}
+/* ── the second Dalas. start: set the scene, tick: play it. Nobody is torn apart in these: each one is a joke at the loser's expense ── */
+const card = (F, w, h, draw, x, y, order = 9, tw = w, th = h) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: canvasTex(tw, th, draw), transparent: true, depthTest: false, depthWrite: false })); m.position.set(x, y, 70); m.renderOrder = order; if (order < 8) { scene.add(m); F.objs.push(m); return m; } const g = new THREE.Group(); g.renderOrder = order + 2; g.add(m); scene.add(g); F.objs.push(g); return m; };   // fighters are groups 5 and 6: only a group with a higher order is drawn in front of them
+const bang = (x, y, col = [1, 0.8, 0.4], s = 30) => { G.shake(s); AU.play('crash'); FX.burst(x, y, { n: 60, col, speed: 26, flare: 800 }); FX.dust(x, 16, 1.6); };
+const taxiTex = () => canvasTex(1024, 440, (c) => {
+        c.lineJoin = 'round'; c.strokeStyle = '#000'; c.lineWidth = 12;
+        c.fillStyle = '#f4f4f0'; c.beginPath(); c.moveTo(60, 120); c.lineTo(170, 40); c.lineTo(900, 40); c.quadraticCurveTo(990, 44, 1000, 160); c.lineTo(1004, 330); c.lineTo(30, 330); c.lineTo(28, 170); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#5fb8ff'; [[200, 70], [360, 70], [520, 70], [680, 70]].forEach(([x, y]) => { c.fillRect(x, y, 140, 100); c.strokeRect(x, y, 140, 100); });
+        c.beginPath(); c.moveTo(850, 70); c.lineTo(950, 70); c.lineTo(975, 170); c.lineTo(850, 170); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#e8302a'; c.fillRect(30, 220, 974, 26); c.fillStyle = '#ffc21a'; c.fillRect(30, 250, 974, 14);
+        c.fillStyle = '#111'; [230, 820].forEach(x => { c.beginPath(); c.arc(x, 335, 70, 0, 7); c.fill(); c.fillStyle = '#9aa'; c.beginPath(); c.arc(x, 335, 30, 0, 7); c.fill(); c.fillStyle = '#111'; });
+        c.fillStyle = '#fff6a0'; c.fillRect(980, 200, 22, 40); c.fillStyle = '#000'; c.font = 'bold 44px sans-serif'; c.fillText('SHORT LEFT', 420, 310);
+      });
+const koekArt = c => { c.lineCap = 'round'; for (const pass of [0, 1, 2]) for (let y = 40; y < 480; y += 6) for (const s of [0, 2.094, 4.189]) { const a = y / 34 + s, z = Math.cos(a); if ((z > 0.2 ? 2 : z > -0.5 ? 1 : 0) !== pass) continue; const x = 110 + Math.sin(a) * 46, e = Math.min(1, Math.min(y - 20, 500 - y) / 70); c.fillStyle = '#3a1600'; c.beginPath(); c.arc(x, y, 34 * e + 4, 0, 7); c.fill(); } for (const pass of [0, 1, 2]) for (let y = 40; y < 480; y += 3) for (const s of [0, 2.094, 4.189]) { const a = y / 34 + s, z = Math.cos(a); if ((z > 0.2 ? 2 : z > -0.5 ? 1 : 0) !== pass) continue; const x = 110 + Math.sin(a) * 46, e = Math.min(1, Math.min(y - 20, 500 - y) / 70); c.fillStyle = ['#8f4a0c', '#c8761a', '#eb9d2c'][pass]; c.beginPath(); c.arc(x, y, 31 * e, 0, 7); c.fill(); if (pass === 2) { c.fillStyle = 'rgba(255,244,190,.55)'; c.beginPath(); c.arc(x - 9, y - 6, 7 * e, 0, 7); c.fill(); } } };
+const DALA2 = {
+  /* FULL TIME: he keeps the ball up off the loser's head, then puts ball and loser in the back of the net */
+  ball: {
+    start(F) { const { w, l } = F; F.ball = card(F, 110, 110, c => c.drawImage(SUPFX.tex.ball.image, 0, 0, 110, 110), w.x + F.dir * 90, 60, 9);
+      F.goal = clamp(l.x + F.dir * 520, -ARENA + 160, ARENA - 160); F.net = card(F, 460, 480, c => { c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; for (let i = 20; i < 460; i += 30) { c.beginPath(); c.moveTo(i, 14); c.lineTo(i, 480); c.stroke(); c.beginPath(); c.moveTo(14, i); c.lineTo(446, i); c.stroke(); } c.strokeStyle = '#111'; c.lineWidth = 24; c.strokeRect(14, 14, 432, 490); c.strokeStyle = '#fff'; c.lineWidth = 15; c.strokeRect(14, 14, 432, 490); }, F.goal, 1500, 4); F.shot = { t0: 1e9 }; w.poseOv = w.c.pose.sp6; },
+    tick(F, G, t) { const { w, l, ball } = F, W = w.c.pose, L = l.c.pose, h = headOf(l), kicks = [24, 50, 72, 90];
+      if (t > 60) F.net.position.y = Math.max(240, 1500 - (t - 60) ** 2 * 1.6); if (t === 90) { FX.dust(F.goal, 14, 1.4); AU.play('land'); }
+      const k = kicks.findLast(q => q <= t); if (k === t) { w.poseOv = W.kA; AU.play('hitL', 1.3); F.from = w.x + F.dir * 130; }
+      if (k && t < 112) { const u = t - k; if (u <= 7) ball.position.set(lerp(F.from, h.x, u / 7), lerp(150, h.y, u / 7), 70); else { const v = clamp((u - 7) / 14, 0, 1); ball.position.set(lerp(h.x, w.x + F.dir * 110, v), lerp(h.y, 90, v) + Math.sin(v * Math.PI) * 180, 70); } if (u === 7) { l.poseOv = [L.hurt, L.dzA ?? L.hurt][kicks.indexOf(k) % 2]; l.bump(-0.2); G.shake(10); AU.play('hitH'); FX.impact(h.x, h.y, F.dir, false); } if (u === 10) w.poseOv = W.sp6; ball.rotation.z -= F.dir * 0.4; }
+      if (t === 104) { w.poseOv = W.sp6; G.slow = 0.5; } if (t === 112) { G.slow = 1; w.poseOv = W.jk2; AU.play('super'); F.x0 = l.x; }
+      if (t >= 112 && t < 134) { const u = (t - 112) / 21, x = lerp(w.x + F.dir * 100, F.goal, u); ball.position.set(x, 220 + Math.sin(u * 3.14) * 90, 70); FX.flame(x, ball.position.y - 40, 3, 0.7); if (Math.abs(x - F.x0) < 90 || F.hit) { if (!F.hit) { F.hit = 1; G.shake(30); AU.play('hitH'); FX.impact(F.x0, 260, F.dir, true); } l.poseOv = L.airHit ?? L.launch; l.x = Math.abs(x - F.x0) > 20 ? x : l.x; l.y = 60 + Math.sin(u * 3.14) * 120; } }
+      if (t === 134) { l.x = F.goal; l.y = 0; l.poseOv = L.down ?? L.launch; ball.position.set(F.goal - F.dir * 60, 55, 70); bang(F.goal, 200, [1, 1, 1]); UI.announce('GOAL!'); CROWD.cheer(1); w.poseOv = W.sp8; F.net.scale.set(1.12, 0.96, 1); } if (t > 134) F.net.scale.x += (1 - F.net.scale.x) * 0.12; if (t === 149) UI.hideAnn(); if (t === 200) w.poseOv = W.vic2; },
+  },
+  /* PLANTED: into the ground up to the waist, a little water, and a mielie grows */
+  planted: {
+    start(F) { const { w } = F; w.poseOv = w.c.pose.sp1;
+      F.soil = card(F, 420, 130, c => { c.fillStyle = '#4a2a12'; c.strokeStyle = '#000'; c.lineWidth = 6; c.beginPath(); c.moveTo(6, 128); c.quadraticCurveTo(60, 40, 130, 46); c.quadraticCurveTo(210, 10, 290, 44); c.quadraticCurveTo(370, 48, 414, 128); c.fill(); c.stroke(); c.fillStyle = '#6d4220'; for (let i = 0; i < 16; i++) { c.beginPath(); c.ellipse(50 + i * 21, 92 + (i * 37 % 30), 11, 7, i, 0, 7); c.fill(); } }, F.l.x, 52, 9); F.soil.visible = false;
+      F.plants = [-150, 160].map((dx, i) => { const m = card(F, 200, 460, c => { c.strokeStyle = '#000'; c.lineJoin = 'round'; c.lineWidth = 20; c.lineCap = 'round'; const stem = () => { c.beginPath(); c.moveTo(100, 455); c.lineTo(100, 60); c.stroke(); }; stem(); c.strokeStyle = '#4f9a34'; c.lineWidth = 12; stem(); c.lineWidth = 5; for (const [y, s] of [[380, 1], [310, -1], [230, 1], [150, -1]]) { c.fillStyle = '#5cb83c'; c.strokeStyle = '#0d2a08'; c.beginPath(); c.moveTo(100, y); c.quadraticCurveTo(100 + s * 60, y - 90, 100 + s * 94, y - 10); c.quadraticCurveTo(100 + s * 50, y - 40, 100, y + 22); c.fill(); c.stroke(); } c.fillStyle = '#ffd23c'; c.strokeStyle = '#3a2a00'; c.beginPath(); c.ellipse(100, 78, 30, 66, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#c98f10'; for (let y = 30; y < 130; y += 14) for (let x = 82; x < 124; x += 12) { c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); } }, F.l.x + dx, 0, 8 - i * 5); m.scale.y = 0.001; return m; }); },
+    tick(F, G, t) { const { w, l } = F, W = w.c.pose, L = l.c.pose, H = l.c.height, hold = w.x + F.dir * 60;
+      if (t < 18) l.x = lerp(l.x, w.x + F.dir * 170, 0.2);
+      if (t >= 18 && t < 50) { if (t === 18) AU.play('whooshH', 0.7); const u = clamp((t - 18) / 12, 0, 1); w.poseOv = t < 30 ? W.sp2 : (t >> 3) % 2 ? W.sp3 : W.sp4; l.poseOv = L.airHit ?? L.launch; l.x = lerp(l.x, hold, 0.3); l.y = u * 420 * w.c.k; }
+      if (t >= 50 && t < 58) { w.poseOv = W.sp5; l.poseOv = L.jmp ?? L.crouch; const u = (t - 50) / 8; l.x = lerp(hold, w.x + F.dir * 300, u); l.y = lerp(420 * w.c.k, -H * 0.36, u); l.vis.uni('sink', clamp(-l.y / H, 0, 1)); }
+      if (t === 58) { l.poseOv = L.dzA ?? L.hurt; l.y = -H * 0.4; l.vis.uni('sink', 0.4); F.soil.visible = true; F.soil.position.x = l.x; F.plants[0].position.x = l.x - 150; F.plants[1].position.x = l.x + 160; bang(l.x, 60, [0.8, 0.6, 0.3], 40); for (let i = 0; i < 24; i++) FX.emit(FX.s.stone, { x: l.x + rnd(-120, 120), y: 40, vx: rnd(-12, 12), vy: rnd(8, 24), g: 0.9, life: 60, size: rnd(16, 36), vr: 0.2 }); }
+      if (t > 58) l.sx = 1 + Math.sin(t * 0.5) * 0.02;
+      if (t === 74) w.poseOv = W.sp7; if (t > 74 && t < 104) for (let i = 0; i < 3; i++) FX.emit(FX.s.add, { x: l.x + rnd(-130, 130), y: 620, vy: -rnd(9, 14), g: 0.4, life: 34, size: 16, r: 0.4, gr: 0.7, b: 1 }); if (t === 76) AU.play('gas', 0.5);
+      if (t > 96) F.plants.forEach((m, i) => { const u = clamp((t - 96 - i * 12) / 30, 0, 1), s = u < 1 ? 1 - (1 - u) ** 3 + Math.sin(u * 3.14) * 0.12 : 1 + Math.sin(t * 0.05 + i) * 0.01; m.scale.y = Math.max(0.001, s); m.position.y = 230 * m.scale.y; m.rotation.z = Math.sin(t * 0.04 + i * 2) * 0.03; if (u > 0 && u < 0.1) AU.play('select', 0.8 + i * 0.2); }); if (t === 136) { w.poseOv = W.sp8; CROWD.cheer(1); } if (t === 200) w.poseOv = W.vic3; },
+  },
+  /* WRONG TURN: the road sign comes down, and down, and down, until the loser is part of the road */
+  sign: {
+    start(F) { F.w.poseOv = F.w.c.pose.sp1; F.sign = card(F, 420, 500, c => { c.fillStyle = '#8d949c'; c.strokeStyle = '#000'; c.lineWidth = 8; c.fillRect(192, 300, 36, 196); c.strokeRect(192, 300, 36, 196); c.fillStyle = '#ffc21a'; c.beginPath(); c.roundRect(8, 8, 404, 310, 30); c.fill(); c.stroke(); c.lineWidth = 6; c.beginPath(); c.roundRect(24, 24, 372, 278, 20); c.stroke(); c.fillStyle = '#000'; c.font = '900 62px Impact,sans-serif'; c.textAlign = 'center'; c.fillText('SHORT LEFT', 210, 98); c.lineWidth = 34; c.beginPath(); c.moveTo(310, 272); c.lineTo(310, 190); c.lineTo(160, 190); c.stroke(); c.beginPath(); c.moveTo(70, 190); c.lineTo(168, 128); c.lineTo(168, 252); c.fill(); }, F.l.x, 1900); },
+    tick(F, G, t) { const { w, l, sign } = F, W = w.c.pose, L = l.c.pose, falls = [[24, 44, 0.62], [62, 76, 0.34], [94, 108, 0.1]]; if (t === 14) AU.play('horn', 1.2);
+      falls.forEach(([a, b, sq], i) => { const top = l.c.height * [1, 0.62, 0.34][i], y0 = i ? 560 + top : 1900; if (t >= a && t < b) { const u = (t - a) / (b - a); sign.position.y = lerp(y0, 250 + top * 0.96, u * u); w.poseOv = W.sp7; }
+        if (t === b) { l.sy = sq; l.sx = 1 + (1 - sq) * 0.45; l.poseOv = L.dzA ?? L.hurt; bang(l.x, top, [1, 0.8, 0.2], 26 + i * 8); sign.rotation.z = 0.07 * (i % 2 ? 1 : -1); w.poseOv = [W.vic1, W.sp6, W.sp8][i]; } if (t > b && i < 2 && t < falls[i + 1][0]) { const u = (t - b) / (falls[i + 1][0] - b); sign.position.y = lerp(250 + l.c.height * sq, 560 + l.c.height * sq, 1 - (1 - u) ** 2); } });
+      if (t >= 108) { sign.position.y = 250 + l.c.height * 0.06; sign.rotation.z = Math.sin((t - 108) * 0.7) * 0.12 * Math.exp(-(t - 108) / 16); } if (t === 130) AU.play('horn', 0.8); if (t === 200) w.poseOv = W.vic2; },
+  },
+  /* LIGHTS OUT: the glitter ball over the dance floor, one selfie, and then the wire goes */
+  disco: {
+    start(F) { F.w.poseOv = F.w.c.pose.introB; F.wire = card(F, 8, 1000, c => { c.fillStyle = '#999'; c.fillRect(0, 0, 8, 1000); }, F.l.x, 2600, 9); F.ball = card(F, 380, 380, c => { c.save(); c.beginPath(); c.arc(190, 190, 184, 0, 7); c.clip(); for (let y = 0; y < 19; y++) for (let x = 0; x < 19; x++) { const v = 90 + ((x * 53 + y * 97) % 130) + (x + y < 16 ? 40 : -20); c.fillStyle = (x * 7 + y * 3) % 11 === 0 ? '#ff9fdc' : (x * 5 + y) % 13 === 0 ? '#9fe0ff' : `rgb(${v},${v},${v + 12})`; c.fillRect(x * 20 + 1, y * 20 + 1, 18, 18); } const g = c.createRadialGradient(130, 120, 20, 190, 190, 190); g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.65)'); c.fillStyle = g; c.fillRect(0, 0, 380, 380); c.restore(); c.strokeStyle = '#000'; c.lineWidth = 8; c.beginPath(); c.arc(190, 190, 184, 0, 7); c.stroke(); }, F.l.x, 1900, 9); },
+    tick(F, G, t) { const { w, l, ball, wire } = F, W = w.c.pose, L = l.c.pose, up = l.c.height + 330; if (t < 112) { const u = clamp((t - 14) / 40, 0, 1); ball.position.y = lerp(1900, up, 1 - (1 - u) ** 3); post.darkT = 0.6; }
+      if (t > 40 && t < 112) { for (let i = 0; i < 6; i++) { const a = t * 0.05 + i * 1.047, r = 300 + 260 * Math.sin(t * 0.03 + i); FX.emit(FX.s.add, { x: l.x + Math.cos(a) * r * 1.6, y: 330 + Math.sin(a) * 300, z: 50, life: 6, size: 90, r: [1, 0.3, 1][i % 3], gr: [0.3, 0.8, 0.9][i % 3], b: [0.8, 1, 0.3][i % 3], a: 0.8 }); } if (t % 15 === 0) { AU.play('hitL', 0.8); w.poseOv = [W.vic1, W.vic2, W.introA, W.sp6][(t / 15) % 4]; l.facing *= -1; l.bump(0.1); G.ring(l.x, up, w.c.rgb, 0.8); } }
+      if (t === 100) { w.poseOv = W.sp7; post.flash = 0.6; AU.play('select', 1.5); l.poseOv = L.dzA ?? L.hurt; } wire.position.y = ball.position.y + 680;
+      if (t >= 112 && t < 122) { const u = (t - 112) / 10; ball.position.y = lerp(up, 170, u * u); wire.visible = false; if (t === 112) AU.play('whooshH', 0.6); }
+      if (t === 122) { l.poseOv = L.down ?? L.launch; l.sy = 0.55; bang(l.x, 170, [1, 0.7, 0.95], 44); post.flash = 0.35; for (let i = 0; i < 60; i++) FX.emit(FX.s.add, { x: l.x, y: 190, vx: rnd(-24, 24), vy: rnd(2, 28), g: 0.8, life: rnd(40, 90), size: rnd(10, 24), r: rnd(0.6, 1), gr: rnd(0.5, 1), b: 1 }); w.poseOv = W.sp8; post.darkT = 0.45; }
+      if (t > 122) { ball.position.x = l.x + F.dir * Math.min(250, (t - 122) * 3.2); ball.rotation.z = -(ball.position.x - l.x) / 190; } if (t === 200) w.poseOv = W.vic3; },
+  },
+  /* LOCKED UP: four walls of bars, a ticket for the trouble, and off it goes */
+  cell: {
+    start(F) { F.w.poseOv = F.w.c.pose.sp1; F.cell = card(F, 460, 760, c => { const bar = (x, y, w, h) => { const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#30353c'); g.addColorStop(0.4, '#c3cbd4'); g.addColorStop(1, '#3c434c'); c.fillStyle = g; c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h); }; c.strokeStyle = '#000'; c.lineWidth = 5; for (let i = 0; i < 7; i++) bar(20 + i * 67, 20, 20, 720); bar(4, 10, 452, 34); bar(4, 360, 452, 26); bar(4, 716, 452, 38); c.fillStyle = '#ffc21a'; c.beginPath(); c.roundRect(196, 390, 68, 60, 10); c.fill(); c.stroke(); c.fillStyle = '#000'; c.beginPath(); c.arc(230, 415, 9, 0, 7); c.fill(); c.fillRect(226, 415, 8, 20); }, F.l.x, 2000, 8); F.chain = card(F, 40, 1200, c => { c.strokeStyle = '#9aa4b0'; c.lineWidth = 7; for (let y = 10; y < 1200; y += 34) { c.beginPath(); c.ellipse(20, y + 12, y % 68 < 34 ? 13 : 5, 21, 0, 0, 7); c.stroke(); } }, F.l.x, 2960, 8); },
+    tick(F, G, t) { const { w, l, cell } = F, W = w.c.pose, L = l.c.pose; if (t < 200) { const red = t % 24 < 12; FX.emit(FX.s.add, { x: red ? cam.x - 700 : cam.x + 700, y: 600, z: 40, life: 6, size: 700, r: red ? 1 : 0, gr: 0, b: red ? 0 : 1, a: 0.13 }); }
+      if (t === 10) AU.play('horn', 1.8); if (t >= 26 && t < 40) cell.position.y = lerp(2000, 380, ((t - 26) / 14) ** 2); if (t === 40) { cell.position.y = 380; bang(l.x, 30, [0.7, 0.8, 1], 34); w.poseOv = W.sp5; } if (t === 60) { AU.play('hitH', 1.7); FX.emit(FX.s.add, { x: l.x, y: 330, life: 10, size: 260, r: 1, gr: 0.9, b: 0.4 }); w.poseOv = W.sp7; }
+      if (t > 62 && t < 112) { const n = t - 62; if (n % 10 === 0) { l.poseOv = [L.pB, L.up1 ?? L.guard, L.hurt, L.kC][(n / 10) % 4]; l.facing *= n % 20 ? 1 : -1; AU.play('hitL', 1.5); F.rat = 14; } F.rat = (F.rat || 0) * 0.8; cell.position.x = l.x + Math.sin(t * 2) * F.rat; }
+      if (t === 104) { w.poseOv = W.sp8; AU.play('whoosh', 1.4); } if (t === 112) { AU.play('land', 0.6); l.poseOv = L.dzB ?? L.hurt; F.x0 = l.x; }
+      if (t > 112) { const n = t - 112; l.y = n * n * 0.62; l.rot = cell.rotation.z = Math.sin(n * 0.12) * 0.05; cell.position.set(F.x0, 380 + l.y, 70); if (n % 8 === 0 && n < 50) AU.play('tick', 0.6); if (l.y > 1500) l.hidden = true; } F.chain.position.set(cell.position.x, cell.position.y + 975, 69); if (t === 146) w.poseOv = W.vic3; },
+  },
+  /* KOEKSISTER: wrung like dough, plaited, and straight into the syrup */
+  koek: {
+    start(F) { F.w.poseOv = F.w.c.pose.sp1;
+      F.plate = card(F, 660, 110, c => { c.strokeStyle = '#000'; c.lineWidth = 6; c.fillStyle = '#f7f7ff'; c.beginPath(); c.ellipse(330, 55, 322, 48, 0, 0, 7); c.fill(); c.stroke(); c.strokeStyle = '#3f74d8'; c.lineWidth = 7; c.beginPath(); c.ellipse(330, 52, 270, 35, 0, 0, 7); c.stroke(); }, F.l.x, 34, 8); F.plate.visible = false; F.koek = card(F, 220, 520, koekArt, F.l.x, 270, 9); F.koek.visible = false; },
+    tick(F, G, t) { const { w, l, koek } = F, W = w.c.pose; if (t > 16 && t < 80) { const u = (t - 16) / 64; F.a = (F.a || 0) + 0.12 + u * 0.75; l.sx = Math.cos(F.a) * (1 - u * 0.5); l.sy = 1 + u * 0.22; w.poseOv = Math.floor(F.a / 1.57) % 2 ? W.sp3 : W.sp4; if (t % 6 === 0) { flour(l.x, 280, 3); AU.play('whoosh', 0.8 + u); } }
+      if (t === 80) { l.hidden = true; koek.visible = true; flour(l.x, 280, 26); post.flash = 0.2; AU.play('hitH', 0.8); w.poseOv = W.sp5; } if (t > 80 && t < 128) { koek.position.x = l.x; koek.scale.set(1 + Math.sin(t * 0.6) * 0.05 * Math.exp(-(t - 80) / 20), 1, 1); for (let i = 0; i < 5; i++) FX.emit(FX.s.add, { x: l.x + rnd(-34, 34), y: 900 - i * 26, vy: -13, g: 0.3, drag: 1, life: 44, size: rnd(26, 46), r: 1, gr: 0.62, b: 0.08, a: 0.8, floor: rnd(0, 40) }); if (t === 84) AU.play('gas', 0.5); if (t === 100) w.poseOv = W.sp6; }
+      if (t >= 128 && t < 140) { const u = (t - 128) / 12; F.plate.visible = true; F.plate.position.x = l.x; koek.rotation.z = F.dir * u * 1.57; koek.position.set(l.x, lerp(270, 100, u) + Math.sin(u * 3.14) * 130, 70); } if (t === 140) { koek.rotation.z = F.dir * 1.57; koek.position.y = 100; AU.play('land'); G.shake(16); FX.burst(l.x, 110, { n: 40, col: [1, 0.7, 0.2], speed: 14, flare: 500 }); w.poseOv = W.sp8; CROWD.cheer(1); } if (t > 140 && t % 9 === 0) FX.emit(FX.s.add, { x: l.x + rnd(-200, 200), y: 120, life: 16, size: 40, r: 1, gr: 0.95, b: 0.6 }); if (t === 200) w.poseOv = W.vic2; },
+  },
+  /* HOENDER: she throws the bones, the smoke clears, and there is a chicken */
+  hoender: {
+    start(F) { F.w.poseOv = F.w.c.pose.sp1; F.bird = card(F, 210, 200, c => { c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = '#000'; c.lineWidth = 7; c.fillStyle = '#e09a1a'; for (const x of [92, 122]) { c.beginPath(); c.moveTo(x, 150); c.lineTo(x, 190); c.lineTo(x + 18, 192); c.moveTo(x, 190); c.lineTo(x - 10, 193); c.stroke(); } c.fillStyle = '#fff6e6'; c.beginPath(); c.moveTo(14, 58); c.quadraticCurveTo(36, 96, 76, 88); c.quadraticCurveTo(116, 92, 128, 48); c.quadraticCurveTo(134, 20, 160, 24); c.quadraticCurveTo(184, 32, 176, 72); c.quadraticCurveTo(182, 150, 112, 160); c.quadraticCurveTo(30, 160, 14, 58); c.fill(); c.stroke(); c.fillStyle = '#e8d3ae'; c.beginPath(); c.moveTo(62, 104); c.quadraticCurveTo(104, 88, 130, 112); c.quadraticCurveTo(100, 146, 62, 104); c.fill(); c.stroke(); c.fillStyle = '#e02a2a'; c.beginPath(); c.moveTo(136, 28); c.quadraticCurveTo(132, 2, 148, 12); c.quadraticCurveTo(154, -4, 162, 12); c.quadraticCurveTo(178, 4, 172, 30); c.fill(); c.stroke(); c.beginPath(); c.ellipse(178, 72, 7, 13, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#ffb21a'; c.beginPath(); c.moveTo(176, 42); c.lineTo(204, 52); c.lineTo(176, 60); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#000'; c.beginPath(); c.arc(162, 42, 6, 0, 7); c.fill(); }, F.l.x, 90, 9); F.bird.visible = false; F.bird.scale.x = F.dir; if (!FX.s.bone) FX.mk('bone', THREE.NormalBlending, canvasTex(64, 64, c => { c.strokeStyle = '#000'; c.fillStyle = '#f3ead2'; c.lineWidth = 3; c.translate(32, 32); c.rotate(0.7); c.beginPath(); c.roundRect(-20, -5, 40, 10, 3); for (const [x, y] of [[-21, -6], [-21, 6], [21, -6], [21, 6]]) { c.moveTo(x + 7, y); c.arc(x, y, 7, 0, 7); } c.stroke(); c.fill(); }), 9); },
+    tick(F, G, t) { const { w, l, bird } = F, W = w.c.pose, L = l.c.pose; if (t === 18) { w.poseOv = W.sp2; AU.play('tick'); for (let i = 0; i < 14; i++) FX.emit(FX.s.bone, { x: w.x + F.dir * 110, y: 130, vx: F.dir * rnd(4, 20), vy: rnd(4, 13), g: 0.7, life: 300, size: rnd(34, 54), rot: rnd(0, 6), vr: rnd(-0.3, 0.3), floor: rnd(4, 30), fade: 0 }); }
+      if (t === 40) { w.poseOv = W.sp3; AU.play('gas', 0.7); } if (t > 40 && t < 92) { const u = (t - 40) / 52; l.y = u * u * 150; l.rot = Math.sin(t * 0.7) * 0.05 * u; l.poseOv = t % 14 < 7 ? L.hurt : L.dzA ?? L.hurt; l.vis.uni('tint', new THREE.Color(1 - u * 0.6, 1, 1 - u * 0.4)); for (let i = 0; i < 4; i++) { const a = t * 0.22 + i * 1.57; FX.emit(FX.s.add, { x: l.x + Math.cos(a) * 190, y: 60 + ((t * 9 + i * 120) % 520), z: Math.sin(a) * 60, life: 14, size: 80, grow: -3, r: 0.25, gr: 1, b: 0.5, a: 0.8 }); } }
+      if (t === 92) { G.bolt(l.x); l.hidden = true; w.poseOv = W.sp7; post.flash = 0.5; G.shake(36); AU.play('crash'); FX.smoke(l.x, 260, 26, [0.7, 1, 0.8], 260); bird.visible = true; for (let i = 0; i < 26; i++) FX.emit(FX.s.petal, { x: l.x, y: 260, vx: rnd(-12, 12), vy: rnd(0, 14), g: 0.12, drag: 0.93, life: 120, size: rnd(20, 34), vr: 0.1, r: 9, gr: 9, b: 9 }); }
+      if (t >= 92) { const n = t - 92; bird.position.y = n < 26 ? 90 + Math.sin(n / 26 * 3.14) * 210 : 92 + Math.abs(Math.sin(n * 0.4)) * 10; bird.rotation.z = n < 26 ? Math.sin(n) * 0.25 : n % 50 < 14 ? -F.dir * Math.sin((n % 50) / 14 * 3.14) * 0.5 : 0; if (n > 30 && n % 50 >= 14) bird.position.x += F.dir * 1.3; if ([4, 34, 84, 134].includes(n)) { AU.play('select', 2.1); AU.play('tick', 1.8); } } if (t === 124) w.poseOv = W.sp8; if (t === 200) w.poseOv = W.vic3; },
+  },
+  /* YOU ARE FIRED: the biggest rubber stamp in Johannesburg, and a cardboard box */
+  fired: {
+    start(F) { F.w.poseOv = F.w.c.pose.introA; F.mark = card(F, 560, 180, c => { c.strokeStyle = c.fillStyle = '#e0201c'; c.lineWidth = 14; c.strokeRect(12, 12, 536, 156); c.font = '900 128px Impact,sans-serif'; c.textAlign = 'center'; c.fillText('FIRED', 280, 138); }, F.l.x, 60, 8); F.mark.visible = false;
+      F.stamp = card(F, 520, 620, c => { c.strokeStyle = '#000'; c.lineWidth = 8; const g = c.createLinearGradient(150, 0, 370, 0); g.addColorStop(0, '#5a2a0a'); g.addColorStop(0.4, '#c77a35'); g.addColorStop(1, '#3d1a04'); c.fillStyle = g; c.beginPath(); c.arc(260, 110, 102, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(214, 196); c.lineTo(306, 196); c.quadraticCurveTo(300, 380, 400, 440); c.lineTo(120, 440); c.quadraticCurveTo(220, 380, 214, 196); c.fill(); c.stroke(); c.fillStyle = '#ffc21a'; c.fillRect(20, 440, 480, 70); c.strokeRect(20, 440, 480, 70); c.fillStyle = '#b01713'; c.fillRect(8, 510, 504, 100); c.strokeRect(8, 510, 504, 100); }, F.l.x, 2100, 9);
+      F.box = card(F, 230, 220, c => { c.strokeStyle = '#000'; c.lineWidth = 7; c.fillStyle = '#4faa3a'; for (const a of [-0.7, -0.2, 0.35]) { c.save(); c.translate(80, 86); c.rotate(a); c.beginPath(); c.ellipse(0, -38, 13, 40, 0, 0, 7); c.fill(); c.stroke(); c.restore(); } c.fillStyle = '#eee'; c.fillRect(130, 34, 56, 60); c.strokeRect(130, 34, 56, 60); c.fillStyle = '#c28a4c'; c.fillRect(14, 80, 202, 134); c.strokeRect(14, 80, 202, 134); c.fillStyle = '#8d5f2c'; c.beginPath(); c.roundRect(84, 116, 62, 22, 11); c.fill(); }, F.l.x + F.dir * 330, 1900, 9); },
+    tick(F, G, t) { const { w, l, stamp, box } = F, W = w.c.pose, L = l.c.pose; if (t === 22) { w.poseOv = W.sp1; AU.play('select', 0.7); } if (t === 46) w.poseOv = W.up1;
+      if (t > 30 && t < 64) stamp.position.set(l.x, lerp(2100, 1150, clamp((t - 30) / 24, 0, 1)), 70); if (t >= 64 && t < 72) { stamp.position.y = lerp(1150, 330, ((t - 64) / 8) ** 2); w.poseOv = W.pB; l.poseOv = L.crouch; }
+      if (t === 72) { stamp.position.y = 330; l.poseOv = L.down ?? L.launch; l.sy = 0.3; l.sx = 1.15; bang(l.x, 40, [1, 0.3, 0.2], 60); post.flash = 0.35; F.mark.visible = true; F.mark.position.set(l.x, 74, 71); F.mark.rotation.z = 0.06; F.mark.scale.set(0.85, 0.75, 1); } if (t > 88) { stamp.position.y += (t - 88) * 1.8; stamp.rotation.z = (t - 88) * 0.004; } if (t === 92) w.poseOv = W.vic1;
+      if (t > 108 && t < 126) { const u = (t - 108) / 17; box.position.set(l.x + F.dir * 330, lerp(1300, 110, u * u), 70); } if (t === 125) { AU.play('land', 0.8); FX.dust(box.position.x, 10, 1.1); G.shake(12); w.poseOv = W.vic2; } if (t === 200) w.poseOv = W.vic3; },
+  },
+};
 const CHARS = {};
 function buildChar(key) {
   const d = CDEF[key], A = ATLAS[key], P = Object.assign({}, d.pose, A.meta.extra || {}), idleH = A.meta.frames[P.idle[0]].h;
@@ -1262,8 +1495,9 @@ function buildChar(key) {
     SUP: { seq: [[P.win, 8], [P.pA, 7], [P.pB, 6], [P.pA, 7], [P.kC, 8], [P.kB, 16], [P.kR, 14]], hits: [H(8, 14, B(60, 280, 330, 430), D(55), { hs: 30, bpush: 2 }), H(15, 20, B(60, 280, 330, 430), D(55), { hs: 30, bpush: 2 }), H(21, 27, B(60, 280, 330, 430), D(55), { hs: 30, bpush: 2 }), H(28, 44, B(50, 200, 390, 420), D(150), { heavy: true, kb: [17, 24], bs: 12, bpush: 3 })], vel: [[8, 44, 13]], name: d.sup, power: true },
   };
   const us = buildSuper(key, P, B, D, d.sup); if (us) moves.SUP = us;
+  if (SIGNATURE[key]) for (const [n, o] of Object.entries(SIGNATURE[key](P))) Object.assign(moves[n], o);
   const rgb = [1, 3, 5].map(i => parseInt(d.color.slice(i, i + 2), 16) / 255);
-  CHARS[key] = Object.assign({}, d, { key, S, k, moves, pose: P, hurtW: 72 * kx, kx, rgb, jumpV: d.jumpV * 1.27, jumpX: d.jumpX * 1.45, walkF: d.walkF * 1.25, walkB: d.walkB * 1.25, stepPx: d.height * 0.84 / P.walk.length, anim: { idle: P.idle.map(f => [f, 9]), walk: P.walk.map(f => [f, 7]) } });
+  CHARS[key] = Object.assign({}, d, { finishers: FINISH2[key] ? [d.fatal, FINISH2[key]] : [d.fatal], key, S, k, moves, pose: P, hurtW: 72 * kx, kx, rgb, jumpV: d.jumpV * 1.27, jumpX: d.jumpX * 1.45, walkF: d.walkF * 1.25, walkB: d.walkB * 1.25, stepPx: d.height * 0.84 / P.walk.length, anim: { idle: P.idle.map(f => [f, 9]), walk: P.walk.map(f => [f, 7]) } });
 }
 const ATLAS = {};
 async function loadAtlases() {
@@ -1323,11 +1557,11 @@ const BAAS_CALL = [['baas', "You've climbed far. Everyone has a price. I'll find
 /* ─────────────────────────── SPRITE VISUAL ─────────────────────────── */
 const SPRITE_VS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 const SPRITE_FS = `
-uniform sampler2D map; uniform vec4 rect; uniform float flipX, flash, alpha, rimAmt, reflect, wet, time, dissolve; uniform vec3 rimL, rimR, tint, flashCol, dissolveCol; uniform vec2 texel;
+uniform sampler2D map; uniform vec4 rect; uniform float flipX, flash, alpha, rimAmt, reflect, wet, time, dissolve, sink; uniform vec3 rimL, rimR, tint, flashCol, dissolveCol; uniform vec2 texel;
 varying vec2 vUv;
 float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 void main(){
-  vec2 q=vUv;
+  vec2 q=vUv; if(q.y<sink) discard;
   if(reflect>0.5){ q.x+=sin(q.y*90.+time*5.)*0.004; }
   float u=flipX>0.5?1.-q.x:q.x;
   vec2 uv=vec2(mix(rect.x,rect.z,u),mix(rect.y,rect.w,q.y));
@@ -1349,7 +1583,7 @@ class SpriteVis {
     const mk = (reflect) => new THREE.ShaderMaterial({
       uniforms: { map: { value: this.A.tex }, rect: { value: new THREE.Vector4() }, flipX: { value: 0 }, flash: { value: 0 }, flashCol: { value: new THREE.Color(1, 1, 1) }, alpha: { value: 1 },
         rimAmt: { value: 1.1 }, rimL: { value: new THREE.Color(0.25, 0.4, 1) }, rimR: { value: new THREE.Color(1, 0.2, 0.25) }, tint: { value: new THREE.Color(0.95, 0.95, 1) },
-        texel: { value: new THREE.Vector2(1 / this.A.meta.w, 1 / this.A.meta.h) }, reflect: { value: reflect }, wet: { value: 0 }, time: { value: 0 }, dissolve: { value: 0 }, dissolveCol: { value: new THREE.Color(1, 0.6, 0.2) } },
+        texel: { value: new THREE.Vector2(1 / this.A.meta.w, 1 / this.A.meta.h) }, reflect: { value: reflect }, wet: { value: 0 }, time: { value: 0 }, dissolve: { value: 0 }, sink: { value: 0 }, dissolveCol: { value: new THREE.Color(1, 0.6, 0.2) } },
       vertexShader: SPRITE_VS, fragmentShader: SPRITE_FS, transparent: true, depthWrite: false, depthTest: false,
     });
     this.root = new THREE.Group(); this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mk(0)); this.root.add(this.mesh);
@@ -1446,9 +1680,15 @@ class Fighter {
     this.x = this.side === 0 ? -380 : 380; this.y = 0; this.vx = 0; this.vy = 0; this.facing = this.side === 0 ? 1 : -1;
     this.hp = 1000; this.state = 'idle'; this.st = 0; this.move = null; this.mname = ''; this.mt = 0; this.hitsDone = new Set();
     this.stun = 0; this.juggle = 0; this.flash = 0; this.dirs = []; this.buf = {}; this.connected = false; this.jumpAtk = false; this.rot = 0;
-    this.comboTaken = 0; this.comboDmg = 0; this.hidden = false; this.sx = 1; this.sy = 1; this.invuln = 0; this.aiCmd = null; this.lunge = 0; this.dizzyNext = false; this.ko = false; this.sq = 0; this.sqv = 0; this.sqA = 0; this.sqT = 0; this.vlx = 0; this.daze = 0; this.dazeQuiet = 0; this.dazeImmune = 0; this.dizzyT = 0; this.dazePending = false; this.poseOv = null; this._finHit = false; this._landed = false;
-    this.vis.uni('dissolve', 0); this.vis.uni('tint', this.tintCol || new THREE.Color(0.95, 0.95, 1)); this.vis.uni('alpha', 1);
+    this.comboTaken = 0; this.comboDmg = 0; this.hidden = false; this.sx = 1; this.sy = 1; this.invuln = 0; this.aiCmd = null; this.lunge = 0; this.dizzyNext = false; this.ko = false; this.sq = 0; this.sqv = 0; this.sqA = 0; this.sqT = 0; this.vlx = 0; this.vly = 0; this.daze = 0; this.dazeQuiet = 0; this.dazeImmune = 0; this.dizzyT = 0; this.dazePending = false; this.poseOv = null; this._finHit = false; this._landed = false;
+    this.vis.uni('sink', 0); this.vis.uni('dissolve', 0); this.vis.uni('tint', this.tintCol || new THREE.Color(0.95, 0.95, 1)); this.vis.uni('alpha', 1);
   }
+  spring() {
+    if (this.sqA) {   // keyframed pulse: 3-tick ease-out to the key, 11-tick ease-in-out back to rest
+      const t = ++this.sqT, eo = u => 1 - Math.pow(1 - u, 3), eio = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      this.sq = t <= 3 ? this.sqA * eo(t / 3) : t < 14 ? this.sqA * (1 - eio((t - 3) / 11)) : 0;
+      if (t >= 14) this.sqA = 0;
+    }  }
   addDaze(v) {   // too many hits in a short time -> dizzy once they recover
     if (this.dazeImmune > 0 || G.phase !== 'fight') return;
     this.daze += v; this.dazeQuiet = 70;
@@ -1505,12 +1745,9 @@ class Fighter {
     const o = this.opp;
     this.st++; if (this.flash > 0) this.flash -= 0.16; if (this.invuln > 0) this.invuln--;
     if (this.dazeQuiet > 0) this.dazeQuiet--; else this.daze = Math.max(0, this.daze - 1.6); if (this.dazeImmune > 0) this.dazeImmune--;
-    if (this.sqA) {   // keyframed pulse: 3-tick ease-out to the key, 11-tick ease-in-out back to rest
-      const t = ++this.sqT, eo = u => 1 - Math.pow(1 - u, 3), eio = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-      this.sq = t <= 3 ? this.sqA * eo(t / 3) : t < 14 ? this.sqA * (1 - eio((t - 3) / 11)) : 0;
-      if (t >= 14) this.sqA = 0;
-    }
-    if (this.state !== 'move') this.vlx *= 0.6;
+    this.spring();
+
+    if (this.state !== 'move') { this.vlx *= 0.6; this.vly = 0; if (this.ghost) { this.ghost = false; this.vis.uni('alpha', 1); } }
     const prevTok = this.dirs.length ? this.dirs[this.dirs.length - 1].d : 'N', tok = this.sense(inp, 0);
     const fresh = {}; for (const b of BTN) fresh[b] = this.buf[b] !== undefined && G.tick - this.buf[b] <= 6;
     const consume = () => { for (const b of BTN) delete this.buf[b]; };
@@ -1562,6 +1799,7 @@ class Fighter {
         if (m.smear && this.mt === m.smear[0]) { const low = m.smear[1] === 'low'; FX.swipe(this.x + this.facing * (low ? 170 : 150) * this.c.k, (low ? 50 : 200) * this.c.k, this.facing, low); }
         if (m.spawn && this.mt === m.spawn) G.projs.push(new Projectile(this));
         if (m.steps) SUPFX.tick(this, m);
+        if (m.fx) m.fx(this, this.mt);
         if (this.connected && m.cancel) {
           const cmd = this.aiCmd; this.aiCmd = null;
           const nx = cmd || this.pickMove(fresh, inp, false);
@@ -1653,7 +1891,7 @@ class Fighter {
   }
   draw(time) {
     if (this.hidden) { this.vis.visible(false); return; } this.vis.visible(true);
-    let rot = this.rot, x = this.x + (this.lunge + this.vlx) * this.facing, y = this.y, sx = this.sx * (1 - this.sq * 0.55), sy = this.sy * (1 + this.sq);
+    let rot = this.rot, x = this.x + (this.lunge + this.vlx) * this.facing, y = this.y + (this.vly || 0), sx = this.sx * (1 - this.sq * 0.55), sy = this.sy * (1 + this.sq);
     const hr = this.c.pose.hurtRot;
     if (this.state === 'hit') rot = this.facing * (hr ? 0.16 : 0.07 * Math.max(0, 1 - this.st / 8));
     if (this.state === 'dizzy') { rot = Math.sin(time * 4) * (this.c.pose.dzA != null ? 0.03 : 0.09) + (hr ? this.facing * 0.1 : 0); x += Math.sin(time * 4) * 8; }
@@ -1834,12 +2072,12 @@ const OVL = {
     if (!e.dataset.ok) { e.dataset.ok = 1; e.innerHTML = `<div style="position:absolute;right:250px;top:34px;white-space:nowrap;font:400 76px/1 var(--display),Impact,sans-serif;color:#ffd34d;-webkit-text-stroke:3px #000;text-shadow:0 5px 0 #000,0 0 18px rgba(255,180,0,.55);transform:rotate(-6deg)">YOOOH!</div>` + (window.__IAN ? `<img src="${window.__IAN}" style="display:block;height:300px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))">` : ''); }
     e.style.animation = 'none'; void e.offsetWidth; e.style.animation = 'toasty 1.25s cubic-bezier(.25,.9,.3,1) forwards';
   },
-  mutHint(on, frac, far) {   // Mutilate chosen: the player must now perform the Mutality input before the bar runs out
+  mutHint(on, frac, far, list = []) {   // Mutilate chosen: the player must now perform the Mutality input before the bar runs out
     this.styleOnce(); const e = this.el('mh', 'position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:none;white-space:nowrap');
     if (!on) { e.style.display = 'none'; return; }
-    if (e.style.display !== 'block') e.innerHTML = `<div style="font:400 130px/1 var(--display);letter-spacing:8px;color:#ff2a2a;-webkit-text-stroke:3px #000;text-shadow:0 6px 0 #000,0 0 30px rgba(255,0,0,.6)">MUTALITY!</div><div class="mh-in" style="margin-top:14px;font:800 48px/1 var(--ui);letter-spacing:3px;color:#fff;text-shadow:0 3px 0 #000">↓ ↘ → + SUPER</div><div style="margin:18px auto 0;width:700px;height:16px;border:3px solid #000;background:#220"><div class="mh-bar" style="height:100%;background:linear-gradient(90deg,#ff2a2a,#ffc21a)"></div></div>`;
+    if (e.style.display !== 'block') e.innerHTML = `<div style="font:400 130px/1 var(--display);letter-spacing:8px;color:#ff2a2a;-webkit-text-stroke:3px #000;text-shadow:0 6px 0 #000,0 0 30px rgba(255,0,0,.6)">DALA!</div><div class="mh-in" style="margin-top:14px;font:800 48px/1 var(--ui);letter-spacing:3px;color:#fff;text-shadow:0 3px 0 #000">↓ ↘ → + SUPER</div><div style="margin:18px auto 0;width:700px;height:16px;border:3px solid #000;background:#220"><div class="mh-bar" style="height:100%;background:linear-gradient(90deg,#ff2a2a,#ffc21a)"></div></div>`;
     e.style.display = 'block'; e.querySelector('.mh-bar').style.width = (frac * 100).toFixed(1) + '%';
-    e.querySelector('.mh-in').textContent = far ? 'GET CLOSER · ↓ ↘ → + SUPER' : '↓ ↘ → + SUPER';
+    e.querySelector('.mh-in').textContent = (far ? 'GET CLOSER · ' : '') + (list.length > 1 ? `↓ ↘ → + SUPER: ${list[0][1]}   ·   ↓ ↙ ← + SUPER: ${list[1][1]}` : '↓ ↘ → + SUPER');
   },
   chooser(on, sel) {
     this.styleOnce(); const e = this.el('mm', 'position:absolute;left:50%;top:72%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:auto;white-space:nowrap');
@@ -1951,8 +2189,9 @@ const G = {
       if (this.mutWin > 0 && l.state === 'dizzy') {   // MUTILATE chosen: the loser stays dizzy, the winner has to pull off the Mutality
         const isCpu = this.ai && w === this.ai.f, inp = INP[w.side ? 'p2' : 'p1'], d = Math.abs(w.x - l.x), MAXT = 360;
         this.mutWin--; const used = MAXT - this.mutWin;
-        if (!isCpu) OVL.mutHint(true, this.mutWin / MAXT, d > 900);
-        if (isCpu ? used === 45 : (inp.e.SUP && w.motion([["D"], ["DF", "F"]], 30) && d < 900)) { OVL.mutHint(false); this.mutWin = 0; return this.fatality(w); }
+        if (!isCpu) OVL.mutHint(true, this.mutWin / MAXT, d > 900, w.c.finishers);
+        const fwd = w.motion([["D"], ["DF", "F"]], 30), two = !fwd && w.c.finishers.length > 1 && w.motion([["D"], ["DB", "B"]], 30);
+        if (isCpu ? used === 45 : (inp.e.SUP && (fwd || two) && d < 900)) { OVL.mutHint(false); this.mutWin = 0; return this.fatality(w, isCpu ? this.tick % w.c.finishers.length : +two); }
         if (this.mutWin === 0) { OVL.mutHint(false); UI.announce('TOO SLOW!'); AU.say('too slow', 0.35, 0.7); l.setState('launch'); l.vy = 10; l.vx = -l.facing * 4; }
       }
       else if (l.state === 'dizzy' && w.state !== 'move') {
@@ -2000,12 +2239,19 @@ const G = {
     setTimeout(() => { if (this.mutWin > 0) UI.hideAnn(); }, 900);
   },
   /* ── fatalities: one per fighter ── */
-  fatality(w) {
-    const l = w.opp; OVL.mutHint(false); OVL.chooser(false); this.mutWin = 0; this.phase = 'fatality'; this.phaseT = 0; this.fat = { w, l, kind: w.c.fatal[0], name: w.c.fatal[1], objs: [] };
+  fatality(w, which = 0) {
+    const l = w.opp; OVL.mutHint(false); OVL.chooser(false); this.mutWin = 0; this.phase = 'fatality'; this.phaseT = 0; this.fat = { w, l, kind: w.c.finishers[which][0], name: w.c.finishers[which][1], objs: [] };
     if (!this.mutMusic) AU.playTrack('mutality', { random: true }); this.mutMusic = false; post.darkT = 0.45; w.setState('win'); cam.focus = l; cam.tZoom = 1.12; UI.hideAnn(); AU.play('super');
     const F = this.fat; CINE.mutStart(F);
     if (['hearts', 'spirit', 'fire', 'stones', 'coins', 'pin'].includes(F.kind)) { l.state = 'gone'; l.vy = 0; }
     if (F.kind === 'drop') { F.dir = l.x > w.x ? 1 : -1; w.poseOv = w.c.pose.introA != null ? w.c.pose.introA : null; }
+    if (F.kind === 'repeat') {   // ON REPEAT: his headphones go on the loser, who cannot stop dancing
+      F.dir = l.x > w.x ? 1 : -1; w.poseOv = w.c.pose.mercyW; l.state = 'gone'; l.vy = 0; l.rot = 0; l.poseOv = l.c.pose.dzA != null ? l.c.pose.dzA : l.c.pose.hurt;
+      const cans = canvasTex(160, 160, c => { c.lineCap = 'round'; c.strokeStyle = '#0a0a0c'; c.lineWidth = 20; c.beginPath(); c.arc(80, 84, 56, Math.PI, 0); c.stroke(); c.strokeStyle = '#3a3b44'; c.lineWidth = 7; c.beginPath(); c.arc(80, 82, 57, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); for (const x of [24, 136]) { c.fillStyle = '#0a0a0c'; c.beginPath(); c.roundRect(x - 19, 72, 38, 62, 15); c.fill(); c.strokeStyle = '#ffc845'; c.lineWidth = 6; c.beginPath(); c.arc(x, 103, 11, 0, 7); c.stroke(); } });
+      const m = card(F, 160, 160, c => c.drawImage(cans.image, 0, 0), 0, 0); m.visible = false; F.cans = m;
+      if (!FX.s.beat) FX.mk('beat', THREE.NormalBlending, canvasTex(64, 64, c => { c.fillStyle = '#ffc845'; c.strokeStyle = '#1a1000'; c.lineWidth = 4; c.beginPath(); c.ellipse(22, 48, 13, 9, -0.4, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.roundRect(31, 8, 6, 42, 2); c.fill(); c.stroke(); c.beginPath(); c.moveTo(36, 9); c.quadraticCurveTo(56, 18, 48, 34); c.quadraticCurveTo(48, 22, 36, 22); c.closePath(); c.fill(); c.stroke(); }), 9);
+    }
+    if (DALA2[F.kind]) { F.dir = l.x > w.x ? 1 : -1; l.state = 'gone'; l.vy = 0; l.rot = 0; l.poseOv = l.c.pose.dzA != null ? l.c.pose.dzA : l.c.pose.hurt; DALA2[F.kind].start(F); }
     if (F.kind === 'pin') {
       const wood = new THREE.MeshBasicMaterial({ map: canvasTex(64, 256, (c) => { const g = c.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, '#7a4416'); g.addColorStop(0.35, '#d9a066'); g.addColorStop(0.55, '#c48a4a'); g.addColorStop(1, '#4a250a'); c.fillStyle = g; c.fillRect(0, 0, 64, 256); }), transparent: true, depthTest: false });
       const pin = new THREE.Group(), body = new THREE.Mesh(new THREE.CylinderGeometry(120, 120, 900, 32), wood); body.rotation.z = Math.PI / 2;
@@ -2013,15 +2259,7 @@ const G = {
       pin.add(body, h1, h2); pin.position.set(l.x, 2200, 60); pin.rotation.y = 0.35; pin.traverse(m => m.renderOrder = 9); scene.add(pin); F.objs.push(pin); F.pin = pin;
     }
     if (F.kind === 'taxi') {
-      const t = canvasTex(1024, 440, (c) => {
-        c.lineJoin = 'round'; c.strokeStyle = '#000'; c.lineWidth = 12;
-        c.fillStyle = '#f4f4f0'; c.beginPath(); c.moveTo(60, 120); c.lineTo(170, 40); c.lineTo(900, 40); c.quadraticCurveTo(990, 44, 1000, 160); c.lineTo(1004, 330); c.lineTo(30, 330); c.lineTo(28, 170); c.closePath(); c.fill(); c.stroke();
-        c.fillStyle = '#5fb8ff'; [[200, 70], [360, 70], [520, 70], [680, 70]].forEach(([x, y]) => { c.fillRect(x, y, 140, 100); c.strokeRect(x, y, 140, 100); });
-        c.beginPath(); c.moveTo(850, 70); c.lineTo(950, 70); c.lineTo(975, 170); c.lineTo(850, 170); c.closePath(); c.fill(); c.stroke();
-        c.fillStyle = '#e8302a'; c.fillRect(30, 220, 974, 26); c.fillStyle = '#ffc21a'; c.fillRect(30, 250, 974, 14);
-        c.fillStyle = '#111'; [230, 820].forEach(x => { c.beginPath(); c.arc(x, 335, 70, 0, 7); c.fill(); c.fillStyle = '#9aa'; c.beginPath(); c.arc(x, 335, 30, 0, 7); c.fill(); c.fillStyle = '#111'; });
-        c.fillStyle = '#fff6a0'; c.fillRect(980, 200, 22, 40); c.fillStyle = '#000'; c.font = 'bold 44px sans-serif'; c.fillText('SHORT LEFT', 420, 310);
-      });
+      const t = taxiTex();
       const taxi = new THREE.Mesh(new THREE.PlaneGeometry(1240, 533), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false }));
       const dir = l.x > w.x ? 1 : -1; taxi.scale.x = dir; taxi.position.set(cam.x - dir * 2000, 250, 80); taxi.renderOrder = 9; scene.add(taxi); F.objs.push(taxi); F.taxi = taxi; F.dir = dir;
     }
@@ -2080,14 +2318,32 @@ const G = {
         if (t === 145) { l.hidden = true; w.poseOv = P.vic3 != null ? P.vic3 : null; }
         break;
       }
+      case 'repeat': {   // ON REPEAT: on go the headphones, the beat gets faster and faster, and down goes the dancer, one foot still tapping
+        const P = l.c.pose, W = w.c.pose, home = l.x, head = () => headOf(l);
+        const DANCE = [P.win, P.crouch, P.introB, P.kC, P.vic2, P.walk[2], P.up1, P.crouch, P.vic1, P.walk[6 % P.walk.length], P.introA, P.kA].filter(i => i != null);
+        if (t < 30) break;
+        if (t < 46) { const u = (t - 30) / 16, hx = w.x + F.dir * 60; F.cans.visible = true; w.poseOv = W.proj; F.cans.position.set(lerp(hx, head().x, u), lerp(260, head().y, u) + Math.sin(u * Math.PI) * 220, 70); F.cans.rotation.z = -F.dir * u * Math.PI * 4; if (t === 30) AU.play('whooshH', 1.2); break; }
+        if (t === 46) { F.cans.rotation.z = 0; F.beat = 0; F.next = 46; AU.play('select'); this.shake(8); post.flash = 0.15; w.poseOv = W.sp2; }
+        if (t < 172) {
+          const gap = Math.max(5, Math.round(15 - (t - 46) / 12)), k = clamp((t - 46) / 120, 0, 1);
+          if (t >= F.next) { F.next = t + gap; l.poseOv = DANCE[F.beat++ % DANCE.length]; if (F.beat % 3 === 0) l.facing *= -1; l.bump(F.beat % 2 ? -0.16 : 0.14); w.poseOv = [W.sp2, W.sp9][F.beat % 2]; this.ring(l.x, head().y, w.c.rgb, 0.25 + k * 0.5); this.shake(3 + k * 9); AU.play('hitL', 0.7); for (let i = 0; i < 3; i++) FX.emit(FX.s.beat, { x: l.x + rnd(-90, 90), y: head().y, z: 60, vx: rnd(-5, 5), vy: rnd(4, 9), g: 0.12, life: 60, size: rnd(40, 64), rot: rnd(-0.3, 0.3), vr: rnd(-0.05, 0.05) }); }
+          l.y = Math.abs(Math.sin((t - F.next) / gap * Math.PI)) * (14 + k * 46);
+          if (k > 0.55) { l.vis.uni('tint', new THREE.Color(1, 1 - (k - 0.55) * 0.9, 1 - (k - 0.55) * 1.2)); if (t % 5 === 0) FX.smoke(l.x, head().y, 2, [0.8, 0.8, 0.82], 120); }
+          F.cans.position.set(head().x, head().y, 70); F.cans.scale.setScalar(clamp(head().w / 100, 0.75, 1.15)); break;
+        }
+        if (t === 172) { l.y = 0; l.vis.uni('tint', new THREE.Color(1, 1, 1)); l.poseOv = P.down != null ? P.down : P.launch; w.poseOv = W.vic3; AU.play('fall'); this.shake(24); FX.dust(home, 20, 1.6); FX.burst(home, head().y, { n: 50, col: [1, 0.8, 0.3], speed: 18, flare: 600 }); }
+        { const u = clamp((t - 172) / 22, 0, 1); F.cans.position.set(home - F.dir * u * 150, lerp(300, 46, u * u) + Math.sin(u * Math.PI) * 90, 70); F.cans.rotation.z = F.dir * u * 5.6; if (t > 194 && t % 24 === 0) { l.bump(0.07); this.ring(F.cans.position.x, 50, w.c.rgb, 0.18); FX.emit(FX.s.beat, { x: F.cans.position.x, y: 90, z: 60, vx: rnd(-2, 2), vy: 4, life: 60, size: 40 }); } }
+        break;
+      }
       case 'coins':
         if (t > 15 && t < 120) for (let i = 0; i < 5; i++) FX.emit(FX.s.coin, { x: l.x + rnd(-180, 180), y: rnd(900, 1400), z: rnd(-10, 60), vy: -rnd(8, 18), g: 0.9, drag: 1, life: 400, size: rnd(34, 54), rot: rnd(0, 6), vr: rnd(-0.3, 0.3), floor: rnd(0, 140) * clamp((t - 15) / 100, 0, 1), fade: 0 });
         if (t % 5 === 0 && t > 20 && t < 120) AU.play('select');
         if (t === 120) { l.hidden = true; this.shake(14); }
         break;
     }
+    if (DALA2[F.kind]) DALA2[F.kind].tick(F, this, t);
     if (t === 150) { this.stamp(F.name); AU.play('crash'); this.shake(16); }
-    if (t === 200) { UI.announce('MUTALITY', 'HAMBA KAHLE!'); AU.say('mutality. hamba kahle', 0.3, 0.65); }
+    if (t === 200) { UI.announce('DALA', 'HAMBA KAHLE!'); AU.say(AU.vbuf.dala ? 'dala. hamba kahle' : 'hamba kahle', 0.3, 0.65); }
     if (t === 340) { this.phase = 'over'; this.matchOver(w, true); }
   },
   ring(x, y, col, scale = 1) {   // expanding additive shockwave ring (bass pulses)
@@ -2109,7 +2365,7 @@ const G = {
     this.phase = 'over'; w.poseOv = null; w._landed = false; w.y = 0; w.setState('victory'); if (w.opp.state === 'dizzy') w.opp.setState('down'); else if (w.opp.grounded && !['down', 'launch', 'gone'].includes(w.opp.state) && w.opp.c.pose.lose != null) w.opp.setState('lose'); cam.focus = w; cam.tZoom = 1.15; post.darkT = 0;
     setTimeout(() => { if (this.phase === 'over' && G.p.includes(w)) { if (!this.mercyDone) SPEECH.line(w, 'win', 110); const c = w.c.rgb; for (let i = 0; i < 40; i++) FX.emit(FX.s.add, { x: w.x + rnd(-300, 300), y: rnd(600, 1000), z: rnd(0, 80), vy: -rnd(2, 6), vx: rnd(-2, 2), life: 70, size: rnd(18, 34), r: c[0], gr: c[1], b: c[2], a: 0.9 }); } }, 650);
     const flawless = w.hp >= 1000;
-    UI.announce(`${w.c.name} WINS`, flawless ? 'FLAWLESS VICTORY' : fatal ? 'MUTALITY' : mercy ? 'MERCY' : '');
+    UI.announce(`${w.c.name} WINS`, flawless ? 'FLAWLESS VICTORY' : fatal ? 'DALA' : mercy ? 'MERCY' : '');
     if (this.arcade && w.side === 0) { const S = this.arcade.stats; S.wins++; if (flawless) S.flawless++; if (fatal) S.mutality++; } AU.say(`${w.c.name.toLowerCase()} wins${flawless ? '. flawless victory' : ''}`);
     const t0 = performance.now(), hold = fatal || mercy ? 6500 : 3200;   // Mutality / Mercy endings linger
     const leave = () => {
@@ -2244,6 +2500,132 @@ const G = {
 };
 
 /* ─────────────────────────── ARCADE ─────────────────────────── */
+/* ─────────────── FILM: the story, played out by the fighters on their own stages ───────────────
+   A film is a list of beats. A beat: { stage, cast: { fighter: [x, facing, pose] }, who, text, key, min, cam: [x, y, zoom, zoomEnd], start(S), tick(S, t) }
+   S(name) is the actor. Words come up by themselves, a recording with the beat's key is played when there is one, and it moves on alone;
+   a button shows all the words, then goes on; ESC skips. */
+const sentences = txt => (txt.match(/[^.!?]+[.!?]+/g) || [txt]).map(x => x.trim());
+const FILM = {
+  on: false, run: 0, i: -1, t: 0, beats: [], objs: [], cast: {}, hold: false, full: false, done: null,
+  play(beats, { tag = '', boss = false, music, done }) {
+    this.close(); this.on = true; this.beats = beats; this.i = -1; this.done = done; this.run++;
+    G.phase = 'scene'; UI.show('scene'); $('hud').hidden = true; $('scene').classList.add('film'); $('sc-tag').textContent = tag; $('sc-tag').className = boss ? 'boss' : ''; ARC.typing = false;
+    if (music) AU.startMusic(music); this.next();
+  },
+  actor(k) { return this.cast[k]; },
+  async next() {
+    const run = this.run, b = this.beats[++this.i]; this.clear(); AU.hush();
+    if (!b) return this.end();
+    this.hold = true; this.t = 0; this.full = !b.text; this.caption(b, 0);
+    if (b.stage && b.stage !== STAGE.key) { $('film-cut').style.opacity = 1; await new Promise(r => setTimeout(r, this.i ? 260 : 0)); if (run !== this.run) return; await setStage(b.stage); if (run !== this.run) return; }
+    if (b.cast) {
+      const want = Object.keys(b.cast); for (const k of Object.keys(this.cast)) if (!want.includes(k)) { this.cast[k].vis.dispose(); delete this.cast[k]; }
+      want.forEach((k, i) => { const [x, face, pose] = b.cast[k]; let f = this.cast[k]; if (!f) f = this.cast[k] = new Fighter(k, i % 2); else f.reset(); f.x = x; f.y = 0; f.facing = face; f.state = 'idle'; f.poseOv = pose ? f.c.pose[pose] ?? null : null; f.vis.uni('wet', STAGE.cfg.wet); });
+      G.p = want.map(k => this.cast[k]); G.p.forEach((f, i) => { f.opp = G.p[(i + 1) % G.p.length]; });
+    }
+    const [x = 0, y = 400, z = 1, z2 = z] = b.cam || []; CINE.set({ x: () => x, y: () => y, zoom: () => lerp(z, z2, clamp(this.t / 240, 0, 1)), roll: 0, k: 0.07 });
+    if (b.stage || b.cut) Object.assign(cam, { x, y, zoom: z });
+    if (b.start) b.start(this); this.hold = false; $('film-cut').style.opacity = 0;
+    if (b.text && (b.who ? AU.vbuf[b.key] && AU.vbuf[b.key] !== 'loading' : true)) AU.say(b.text, 0.6, 0.95, b.who ? { character: true, key: b.key } : { key: b.key });
+  },
+  caption(b, n) {
+    const box = $('sc-bub'); box.hidden = !b.text; if (!b.text) return; $('sc-who').textContent = b.who ? CDEF[b.who].name : ''; $('sc-who').style.color = b.who ? CDEF[b.who].color : '';
+    box.style.borderColor = b.who ? CDEF[b.who].color : '#ffc845'; $('sc-txt').textContent = this.full ? b.text : b.text.slice(0, n);
+  },
+  tick() {
+    if (!this.on || this.hold) return; const b = this.beats[this.i], t = ++this.t;
+    for (const f of G.p) { f.st++; f.spring(); }
+    if (b.text && !this.full) { const n = Math.floor(t * 0.8); if (n >= b.text.length) this.full = true; this.caption(b, n); }
+    if (b.who && this.cast[b.who]) this.talk(this.cast[b.who], t); if (b.tick) b.tick(this, t);
+    const read = b.text ? b.text.length / 0.8 + 70 + b.text.length * 1.1 : 0; if (t >= Math.max(b.min || 0, read) && (!AU.busy() || t > 1500)) this.next();
+  },
+  talk(f, t) { const P = f.c.pose, G4 = [P.introB, P.vic1, P.introA, P.guard].filter(i => i != null); if (t % 40 === 1 && (!this.full || AU.busy() || t < 45)) { f.poseOv = G4[Math.floor(t / 40) % G4.length]; f.bump(0.05); } if (t % 40 === 1 && f.poseOv == null) f.poseOv = G4[0]; },
+  walk(f, to, sp = 5) { const d = to - f.x; if (Math.abs(d) <= sp) { f.x = to; if (f._walking) { f._walking = false; f.poseOv = null; } return true; } f._walking = true; f.x += Math.sign(d) * sp; f.poseOv = f.c.pose.walk[Math.floor(this.t / 7) % f.c.pose.walk.length]; return false; },
+  press() { if (this.hold) return; const b = this.beats[this.i]; if (!this.full) { this.full = true; this.caption(b, 0); } else { AU.play('select'); this.next(); } },
+  clear() { this.objs.forEach(o => scene.remove(o)); this.objs = []; FX.clear(); post.darkT = 0; },
+  close() { this.run++; this.on = false; this.hold = false; this.clear(); Object.values(this.cast).forEach(f => f.vis.dispose()); if (Object.keys(this.cast).length) G.p = []; else { G.p.forEach(f => f.vis.dispose()); G.p = []; } this.cast = {}; CINE.end(); $('scene').classList.remove('film'); $('film-cut').style.opacity = 0; },
+  end() { const d = this.done; this.done = null; AU.hush(); this.close(); if (d) d(); },
+};
+/* the rival's talk, the truth, the face-off and the call: the words are SCENES and BAAS_CALL, untouched */
+function talkFilm(kind, me, them, lines) {
+  const boss = kind === 'face' || kind === 'call', stage = boss ? 'baas' : kind === 'reveal' ? them : them, two = kind !== 'call', tall = k => CDEF[k].height;
+  const shot = k => { const s = k === me ? -1 : 1, z = CDEF[k].boss ? 0.92 : 0.8; return [two ? s * 230 : 60, tall(k) * 0.66, z, z - 0.07]; };
+  const open = {
+    rival: { min: 95, cast: { [me]: [-1000, 1], [them]: [1000, -1] }, cam: [0, 400, 1.08, 1], tick: S => { S.walk(S.actor(me), -300, 9); S.walk(S.actor(them), 300, 9); } },
+    reveal: { min: 95, cast: { [me]: [-300, 1], [them]: [300, -1, 'lose'] }, cam: [0, 380, 1, 0.94], tick: (S, t) => { if (t === 60) { S.actor(them).poseOv = null; S.actor(them).bump(0.1); } } },
+    face: { min: 110, cast: { [me]: [-1050, 1], baas: [320, 1, 'mercyW'] }, cam: [40, 430, 1.1, 1.02], tick: (S, t) => { S.walk(S.actor(me), -320, 9); if (t === 84) { const b = S.actor('baas'); b.facing = -1; b.poseOv = b.c.pose.vic3; b.bump(0.08); G.shake(8); AU.play('land', 0.6); } } },
+    call: { min: 90, cast: { baas: [60, -1, 'mercyW'] }, cam: [0, 430, 1.08, 1], tick: (S, t) => { if (t === 60) { S.actor('baas').poseOv = S.actor('baas').c.pose.sp1; AU.play('select', 0.7); } } },
+  }[kind];
+  const close = {
+    rival: { min: 80, cam: [0, 360, 0.95, 0.86], tick: (S, t) => { const a = S.actor(me), b = S.actor(them); if (t < 24) { S.walk(a, -170, 7); S.walk(b, 170, 7); } if (t === 24) { a.poseOv = a.c.pose.pB; b.poseOv = b.c.pose.pB; a.bump(-0.15); b.bump(-0.15); post.flash = 0.6; G.shake(24); AU.play('hitH'); FX.impact(0, 330, 1, true); } if (t > 24 && t < 50) { a.x -= (50 - t) * 0.5; b.x += (50 - t) * 0.5; } if (t === 44) { a.poseOv = a.c.pose.guard; b.poseOv = b.c.pose.guard; } } },
+    reveal: { min: 110, cam: [60, 400, 1, 1.12], tick: (S, t) => { const a = S.actor(me), b = S.actor(them); if (t === 1) { a.poseOv = a.c.pose.vic1; b.poseOv = b.c.pose.vic1; a.bump(0.06); b.bump(0.06); } if (t > 34) { a.facing = b.facing = 1; S.walk(a, 1500, 7); S.walk(b, 1900, 7); } } },
+    face: { min: 80, cam: [40, 400, 1.02, 0.88], tick: (S, t) => { const a = S.actor(me), b = S.actor('baas'); if (t === 1) { b.poseOv = b.c.pose.vic2; AU.play('confirm', 0.6); } if (t < 40 && t % 2) FX.emit(FX.s.coin, { x: b.x + rnd(-160, 160), y: 820, vy: -rnd(2, 7), g: 0.6, life: 90, size: rnd(26, 40), vr: 0.2 }); if (t === 40) { a.poseOv = a.c.pose.guard; b.poseOv = b.c.pose.guard; a.bump(-0.14); b.bump(-0.14); post.flash = 0.5; G.shake(26); AU.play('super'); } } },
+    call: { min: 70, cam: [40, 470, 0.9, 0.8], tick: (S, t) => { if (t === 1) { const b = S.actor('baas'); b.poseOv = b.c.pose.vic2; b.bump(0.1); G.shake(16); AU.play('crash', 0.6); } } },
+  }[kind];
+  return [{ stage, ...open }, ...lines.map(([w, text], i) => { const k = w === 'me' ? me : w === 'baas' ? 'baas' : them; return { who: k, text, key: kind === 'call' ? 'story_baas_call_1' : `story_${me}_${kind}_${i + 1}`, cam: shot(k), start: S => { for (const f of G.p) if (f.key !== k) f.poseOv = null; } }; }), close];
+}
+/* before the first fight: the fighter at home, and the man in the tower when the words turn to him */
+function introFilm(k) {
+  const H = CDEF[k].height, looks = ['introA', 'introB', 'vic1', 'guard'];
+  return sentences(STORY[k].intro).map((text, i) => {
+    if (/Die Baas|tower/.test(text)) return { stage: 'baas', cut: 1, text, key: `intro_${k}_${i + 1}`, cast: { baas: [120, -1, ['mercyW', 'vic1', 'introB'][i % 3]] }, cam: [60, 430, 1.05, 0.9], tick: (S, t) => { const b = S.actor('baas'); if (t === 110) { b.poseOv = b.c.pose.sp2; b.bump(0.08); AU.play('confirm', 0.6); } if (t > 110 && t < 170 && t % 3 === 0) FX.emit(FX.s.coin, { x: b.x + rnd(-200, 200), y: 860, vy: -rnd(2, 6), g: 0.5, life: 100, size: 32, vr: 0.2 }); } };
+    return { stage: k, cut: 1, text, key: `intro_${k}_${i + 1}`, cast: { [k]: [i % 2 ? 160 : -900, i % 2 ? -1 : 1] }, cam: [[-60, 410, 1.08, 0.95], [120, H * 0.66, 0.86, 0.76], [0, 420, 1.05, 0.9]][i % 3], tick: (S, t) => { const f = S.actor(k), P = f.c.pose; if (i % 2 === 0 && !f.home) { if (S.walk(f, -60, 8)) f.home = 1; return; } if (t % 70 === 30) { f.poseOv = P[looks[Math.floor(t / 70 + i) % 4]] ?? null; f.bump(0.05); } } };
+  });
+}
+/* the endings: the words are STORY[k].end, one sentence to a beat */
+const party = (S, keys, t) => keys.forEach((k, i) => { const f = S.actor(k), P = f.c.pose, L = [P.vic1, P.vic2, P.introB, P.win, P.vic3, P.up1].filter(x => x != null); if ((t + i * 5) % 16 === 1) { f.poseOv = L[(Math.floor((t + i * 5) / 16) + i) % L.length]; f.bump(0.1); } f.y = Math.abs(Math.sin((t + i * 5) / 16 * Math.PI)) * 26; });
+const plateOf = (S, x, y, w = 300) => card(S, w, w / 6, c => { c.strokeStyle = '#000'; c.lineWidth = 6; c.fillStyle = '#f7f7ff'; c.beginPath(); c.ellipse(150, 25, 144, 21, 0, 0, 7); c.fill(); c.stroke(); c.strokeStyle = '#3f74d8'; c.lineWidth = 4; c.beginPath(); c.ellipse(150, 24, 112, 13, 0, 0, 7); c.stroke(); }, x, y, 9, 300, 50);
+const goalOf = (S, x) => card(S, 460, 480, c => { c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3; for (let i = 20; i < 460; i += 30) { c.beginPath(); c.moveTo(i, 14); c.lineTo(i, 480); c.stroke(); c.beginPath(); c.moveTo(14, i); c.lineTo(446, i); c.stroke(); } c.strokeStyle = '#111'; c.lineWidth = 24; c.strokeRect(14, 14, 432, 490); c.strokeStyle = '#fff'; c.lineWidth = 15; c.strokeRect(14, 14, 432, 490); }, x, 240, 4);
+const board = (S, x, y, w, h, lines, bg = '#f6e7c1', ink = '#2a1400') => card(S, w, h, c => { c.fillStyle = '#5a2f10'; c.fillRect(0, 0, w, h); c.fillStyle = bg; c.fillRect(14, 14, w - 28, h - 28); c.fillStyle = ink; c.textAlign = 'center'; const s = Math.min(h / (lines.length + 1), 64); c.font = `900 ${s}px Impact,sans-serif`; lines.forEach((q, i) => c.fillText(q, w / 2, h / 2 + (i - (lines.length - 1) / 2) * s * 1.15 + s * 0.35, w - 60)); }, x, y, 3);
+const disco = (S, t, x, y) => { for (let i = 0; i < 5; i++) { const a = t * 0.04 + i * 1.26; FX.emit(FX.s.add, { x: x + Math.cos(a) * (500 + 120 * Math.sin(t * 0.02 + i)), y: y + Math.sin(a * 1.4) * 320, z: 40, life: 6, size: 110, r: [1, 0.3, 1][i % 3], gr: [0.3, 0.8, 0.9][i % 3], b: [0.8, 1, 0.3][i % 3], a: 0.6 }); } };
+const ENDING = {
+  boetie: [
+    { stage: 'baas', cast: { boetie: [-420, 1, 'sp5'], baas: [380, -1, 'vic3'] }, cam: [0, 420, 1.06, 0.98], tick: (S, t) => { const a = S.actor('boetie'), b = S.actor('baas'), P = a.c.pose; if (t === 24) { a.poseOv = P.sp3; AU.play('whoosh', 1.4); } if (t === 62) { a.poseOv = P.sp4; AU.play('proj'); } if (t > 62 && t < 76) puff('stone', { x: lerp(-300, 330, (t - 62) / 14), y: 400 + (t - 62) * 16, life: 2, size: 50, rot: t, fade: 0 }); if (t === 76) { post.flash = 0.8; G.shake(40); AU.play('crash'); b.poseOv = b.c.pose.hurt; for (let i = 0; i < 90; i++) FX.emit(FX.s.add, { x: rnd(100, 700), y: rnd(420, 1000), vx: rnd(-8, 8), vy: rnd(-4, 8), g: 0.7, life: rnd(50, 110), size: rnd(12, 34), r: 0.7, gr: 0.9, b: 1 }); } if (t === 110) a.poseOv = P.vic2; } },
+    { stage: 'boetie', cast: { boetie: [-200, 1, 'sp1'], officer: [560, -1] }, cam: [80, 420, 1.1, 1.02], start: S => { goalOf(S, 700); }, tick: (S, t) => { const a = S.actor('boetie'); a.poseOv = a.c.pose.sp1; a.y = Math.abs(Math.sin(t * 0.12)) * 10; } },
+    { cast: { boetie: [-200, 1, 'sp1'], officer: [560, -1, 'guard'] }, cam: [180, 400, 1.04, 0.98], start: S => { goalOf(S, 700); board(S, 700, 540, 420, 90, ['BOETIE'], '#fff', '#c01818'); S.ball = card(S, 90, 90, c => c.drawImage(SUPFX.tex.ball.image, 0, 0, 90, 90), -100, 45); S.ball.visible = false; }, tick: (S, t) => { const a = S.actor('boetie'), o = S.actor('officer'); if (t === 50) { a.poseOv = a.c.pose.kA; AU.play('hitH', 1.2); S.ball.visible = true; } if (t > 50 && t < 70) { const u = (t - 50) / 20; S.ball.position.set(lerp(-60, 760, u), 150 + Math.sin(u * 2.4) * 220, 70); S.ball.rotation.z -= 0.5; } if (t === 60) { o.poseOv = o.c.pose.sman; o.y = 60; } if (t === 70) { AU.play('land'); CROWD.cheer(1.5); G.shake(12); UI.announce('GOAL!'); S.ball.position.set(740, 45, 70); } if (t === 84) { o.y = 0; o.poseOv = o.c.pose.down; a.poseOv = a.c.pose.sp8; } if (t === 130) UI.hideAnn(); } },
+    { cast: { boetie: [0, 1, 'vic3'] }, cam: [30, 320, 0.8, 0.72], min: 130, tick: (S, t) => { if (t === 1) CROWD.cheer(1); } },
+  ],
+  boet: [
+    { stage: 'baas', cast: { boet: [-300, 1, 'sp1'], baas: [460, -1, 'lose'] }, cam: [20, 410, 1.06, 0.98], tick: (S, t) => { const a = S.actor('boet'), P = a.c.pose; if (t === 30) { a.poseOv = P.sp3; AU.play('gas', 1.4); for (let i = 0; i < 40; i++) FX.emit(FX.s.alpha, { x: -300 + rnd(-60, 60), y: 620, vx: rnd(-7, 7), vy: rnd(-1, 7), g: 0.12, life: rnd(80, 140), size: rnd(18, 34), vr: 0.1, a: 1 }); } if (t === 80) { a.poseOv = P.sp5; AU.play('proj', 0.6); } if (t > 84) { FX.flame(40, 0, 2, 0.9); if (t % 16 === 0) FX.smoke(40, 200, 1, [0.5, 0.5, 0.5], 160); } if (t === 120) a.poseOv = P.sp8; } },
+    { stage: 'boet', cast: { boet: [-240, 1, 'vic1'] }, cam: [-60, 460, 1.14, 1.04], min: 150, tick: (S, t) => { for (let i = 0; i < 2; i++) FX.emit(FX.s.add, { x: 240 + rnd(-8, 8), y: 30, vx: rnd(-3, 3), vy: rnd(9, 15), g: 0.45, life: 50, size: 20, r: 0.4, gr: 0.75, b: 1, a: 0.8 }); } },
+    { cast: { boetie: [-660, 1], tannie: [-340, 1], boet: [0, 1], bra: [360, -1], babes: [660, -1] }, cam: [0, 420, 1.12, 1.02], start: S => { [-500, -170, 190, 510].forEach(x => plateOf(S, x, 210, 190)); }, tick: (S, t) => { party(S, ['boetie', 'tannie', 'bra', 'babes'], t); const a = S.actor('boet'); a.poseOv = a.c.pose[Math.floor(t / 50) % 2 ? 'sp8' : 'introB']; if (t % 6 === 0) FX.smoke(0, 120, 1, [0.75, 0.72, 0.7], 170); if (t === 1) CROWD.cheer(1.5); } },
+    { cast: { boet: [0, 1, 'vic3'] }, cam: [20, 385, 0.82, 0.74], min: 130 },
+  ],
+  bra: [
+    { stage: 'bra', cast: { bra: [-330, 1, 'sp1'], baas: [240, -1, 'dzB'] }, cam: [0, 420, 1.1, 1.04], start: S => { S.taxi = new THREE.Mesh(new THREE.PlaneGeometry(1240, 533), new THREE.MeshBasicMaterial({ map: taxiTex(), transparent: true, depthTest: false })); S.taxi.renderOrder = 9; S.taxi.position.set(-2300, 250, 80); scene.add(S.taxi); S.objs.push(S.taxi); }, tick: (S, t) => { const a = S.actor('bra'), b = S.actor('baas'); if (t === 10) AU.play('horn'); if (t < 60) S.taxi.position.x = lerp(-2300, 240, 1 - (1 - t / 60) ** 3); if (t === 62) { AU.play('hitL', 0.7); G.shake(10); b.hidden = true; } if (t === 84) { a.hidden = true; AU.play('hitL', 0.8); } if (t > 104) { S.taxi.position.x += (t - 104) * 0.7; if (t % 3 === 0 && t < 180) FX.smoke(S.taxi.position.x - 560, 50, 1, [0.6, 0.6, 0.62], 170); } if (t === 104) { AU.play('horn', 1.1); AU.play('whooshH', 0.6); } } },
+    { cast: { boetie: [-620, 1], babes: [-320, 1], bra: [0, 1], officer: [330, -1], sangoma: [640, -1] }, cam: [0, 420, 1.12, 1.02], tick: (S, t) => { party(S, ['boetie', 'babes', 'officer', 'sangoma'], t); const a = S.actor('bra'); a.poseOv = a.c.pose[Math.floor(t / 46) % 2 ? 'sp7' : 'vic2']; if (t === 1) { CROWD.cheer(1.5); AU.play('horn', 1.3); } } },
+    { cast: { bra: [0, 1, 'sp8'] }, cam: [20, 375, 0.8, 0.72], min: 140, tick: (S, t) => { if (t === 40) { S.actor('bra').poseOv = S.actor('bra').c.pose.vic3; S.actor('bra').bump(0.06); } } },
+  ],
+  babes: [
+    { stage: 'baas', cast: { babes: [0, 1, 'vic2'], bra: [-480, 1], sangoma: [480, -1] }, cam: [0, 430, 1.1, 1], start: S => board(S, 0, 860, 520, 130, ['V I P'], '#1a0416', '#ff4fb0'), tick: (S, t) => { party(S, ['babes', 'bra', 'sangoma'], t); disco(S, t, 0, 520); if (t % 32 === 0) AU.play('hitL', 0.6); } },
+    { stage: 'babes', cast: { babes: [-420, 1, 'introB'] }, cam: [-60, 460, 1.04, 0.96], start: S => ['ROOFTOP', 'SHEBEEN', 'JAZZ BAR', 'WAREHOUSE'].forEach((n, i) => board(S, -90 + (i % 2) * 330, 690 - Math.floor(i / 2) * 230, 300, 200, ['DEED', n])), tick: (S, t) => { if (t === 70) { S.actor('babes').poseOv = S.actor('babes').c.pose.sp6; S.actor('babes').bump(0.06); } } },
+    { cast: { bru: [-430, 1, 'sp2'], babes: [120, 1], boetie: [470, -1] }, cam: [0, 420, 1.1, 1], min: 200, tick: (S, t) => { party(S, ['babes', 'boetie'], t); const b = S.actor('bru'); b.poseOv = b.c.pose[Math.floor(t / 16) % 2 ? 'sp2' : 'sp9']; disco(S, t, 0, 480); if (t % 16 === 0) { G.ring(-430, 330, b.c.rgb, 0.7); AU.play('hitL', 0.6); } } },
+    { cast: { babes: [0, 1, 'vic1'] }, cam: [20, 360, 0.8, 0.72], min: 140, tick: (S, t) => { const a = S.actor('babes'); if (t === 40) a.poseOv = a.c.pose.sp7; if (t === 56) { post.flash = 0.8; AU.play('select', 1.5); } if (t === 84) a.poseOv = a.c.pose.vic3; } },
+  ],
+  officer: [
+    { stage: 'officer', cast: { officer: [-260, 1, 'sp5'], baas: [300, -1, 'dzB'] }, cam: [0, 420, 1.08, 1], tick: (S, t) => { const a = S.actor('officer'); if (t === 40) a.poseOv = a.c.pose.sp7; if (t % 5 === 0) FX.emit(FX.s.alpha, { x: rnd(-700, 700), y: 1050, vx: rnd(-1, 1), vy: -rnd(2, 4), life: 220, size: rnd(26, 44), vr: rnd(-0.06, 0.06), a: 1, drag: 1 }); if (t === 90) a.poseOv = a.c.pose.sp8; } },
+    { stage: 'baas', cast: { officer: [0, 1, 'vic3'], boetie: [560, -1, 'vic1'] }, cam: [60, 420, 1.08, 0.98], start: S => board(S, -40, 800, 560, 130, ['THE LAW'], '#0c1a3a', '#ffd34d'), tick: (S, t) => { const a = S.actor('officer'); if (t === 70) { a.poseOv = a.c.pose.vic1; a.bump(0.05); } if (t === 130) S.actor('boetie').poseOv = S.actor('boetie').c.pose.sp5; } },
+    { cast: { officer: [0, 1, 'sp7'] }, cam: [40, 375, 0.8, 0.72], min: 140, tick: (S, t) => { if (t === 24) { const a = S.actor('officer'); a.poseOv = a.c.pose.sp1; a.bump(-0.12); G.shake(10); AU.play('confirm', 0.8); } } },
+  ],
+  tannie: [
+    { stage: 'tannie', cast: { tannie: [-260, 1, 'sp8'], baas: [330, -1, 'swA'] }, cam: [40, 400, 1.04, 0.96], start: S => { S.pile = Array.from({ length: 9 }, (_, i) => plateOf(S, 40 + (i % 3) * 5, 24 + i * 24, 210)); card(S, 300, 150, c => { c.strokeStyle = '#000'; c.lineWidth = 7; c.fillStyle = '#9fb4c8'; c.beginPath(); c.moveTo(6, 20); c.lineTo(294, 20); c.lineTo(262, 146); c.lineTo(38, 146); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#dff3ff'; for (let i = 0; i < 11; i++) { c.beginPath(); c.arc(24 + i * 25, 22, 19, 0, 7); c.fill(); c.lineWidth = 3; c.stroke(); } }, 190, 75); }, tick: (S, t) => { const b = S.actor('baas'); if (t % 14 === 0) b.bump(0.05); b.x = 330 + Math.sin(t * 0.3) * 5; if (t % 8 === 0) FX.emit(FX.s.add, { x: 190 + rnd(-90, 90), y: 150, vy: rnd(1, 3), life: 60, size: rnd(14, 34), r: 0.7, gr: 0.9, b: 1, a: 0.7 }); if (t === 90) { S.actor('tannie').poseOv = S.actor('tannie').c.pose.sp5; S.actor('tannie').bump(0.08); AU.play('hitL', 1.4); } } },
+    { cast: { tannie: [0, 1, 'vic1'] }, cam: [-40, 470, 1.14, 1.02], min: 140 },
+    { cast: { tannie: [0, 1, 'introA'], boet: [-420, 1], boetie: [400, -1] }, cam: [0, 380, 1.02, 0.94], start: S => { plateOf(S, 0, 60, 640); [-110, 0, 110].forEach((x, i) => { const m = card(S, 110, 260, koekArt, x, 100 + (i % 2) * 24, 9, 220, 520); m.rotation.z = 1.57 + (i - 1) * 0.12; }); }, tick: (S, t) => { party(S, ['boet', 'boetie'], t); if (t % 10 === 0) FX.emit(FX.s.add, { x: rnd(-200, 200), y: rnd(90, 160), life: 16, size: 50, r: 1, gr: 0.95, b: 0.6 }); } },
+    { cast: { tannie: [0, 1, 'vic2'], boet: [-420, 1, 'crouch'], boetie: [400, -1, 'crouch'] }, cam: [0, 380, 0.98, 0.9], min: 90, start: () => { G.shake(18); AU.play('land'); } },
+    { cast: { tannie: [0, 1, 'vic3'] }, cam: [20, 345, 0.8, 0.72], min: 140 },
+  ],
+  sangoma: [
+    { stage: 'baas', cast: { sangoma: [-280, 1, 'sp3'], baas: [440, -1, 'lose'] }, cam: [0, 430, 1.1, 1], tick: (S, t) => { for (let i = 0; i < 3; i++) FX.emit(FX.s.coin, { x: rnd(-1000, 1000), y: 1150, vy: -rnd(4, 10), g: 0.5, drag: 1, life: 90, size: rnd(26, 44), vr: 0.2, floor: -200 }); if (t % 4 === 0) FX.emit(FX.s.add, { x: rnd(-900, 900), y: 0, vy: rnd(2, 6), life: 60, size: rnd(60, 120), r: 0.3, gr: 1, b: 0.5, a: 0.4 }); if (t === 1) AU.play('gas', 0.5); if (t % 40 === 0) G.shake(8); } },
+    { stage: 'sangoma', cast: { sangoma: [0, 1, 'vic3'], bra: [-440, 1, 'vic3'], tannie: [430, -1, 'vic3'] }, cam: [0, 460, 1.12, 1.04], min: 170, tick: (S, t) => { for (let i = 0; i < 2; i++) FX.emit(FX.s.add, { x: rnd(-900, 900), y: rnd(0, 200), vx: rnd(-0.5, 0.5), vy: rnd(1.5, 4), drag: 1, life: 130, size: rnd(30, 90), r: 0.35, gr: 1, b: 0.6, a: 0.5 }); } },
+    { cast: { sangoma: [-150, 1, 'sp6'] }, cam: [0, 370, 0.94, 0.82], min: 190, tick: (S, t) => { const a = S.actor('sangoma'); if (t === 40) { a.poseOv = a.c.pose.sp7; AU.play('gas', 0.7); } if (t > 44) FX.flame(170, 0, 2, 1); if (t === 100) { a.poseOv = a.c.pose.vic3; a.bump(0.05); } } },
+  ],
+  bru: [
+    { stage: 'baas', cast: { bru: [-300, 1, 'sp2'], baas: [430, -1, 'dzA'] }, cam: [0, 420, 1.08, 1], tick: (S, t) => { const a = S.actor('bru'), b = S.actor('baas'); if (t % 16 === 0) { a.poseOv = a.c.pose[(t / 16) % 2 ? 'sp2' : 'sp9']; a.bump(0.08); G.ring(-300, 330, a.c.rgb, 1 + (t % 64) / 40); G.shake(9); AU.play('hitL', 0.6); b.x += 5; b.poseOv = b.c.pose[(t / 16) % 2 ? 'dzB' : 'dzA']; for (let i = 0; i < 3; i++) FX.emit(FX.s.add, { x: rnd(-700, 700), y: rnd(300, 900), life: 14, size: 120, r: 1, gr: 0.75, b: 0.3, a: 0.6 }); } } },
+    { stage: 'babes', cast: { babes: [-620, 1], bra: [-320, 1], bru: [0, 1, 'sp2'], officer: [330, -1], sangoma: [640, -1] }, cam: [0, 430, 1.12, 1.02], tick: (S, t) => { party(S, ['babes', 'bra', 'officer', 'sangoma'], t); disco(S, t, 0, 500); const a = S.actor('bru'); if (t % 16 === 0) { a.poseOv = a.c.pose[(t / 16) % 2 ? 'sp2' : 'sp9']; G.ring(0, 330, a.c.rgb, 1); AU.play('hitL', 0.6); } if (t === 1) CROWD.cheer(1.5); } },
+    { cast: { bru: [0, 1, 'introA'] }, cam: [20, 375, 0.8, 0.72], min: 160, tick: (S, t) => { if (t === 24) { const a = S.actor('bru'); a.poseOv = a.c.pose.vic2; a.bump(-0.14); post.flash = 0.5; G.shake(24); for (let i = 0; i < 3; i++) setTimeout(() => G.ring(0, 330, a.c.rgb, 1 + i), i * 80); } } },
+  ],
+};
+const endFilm = k => { const say = sentences(STORY[k].end); return ENDING[k].map((b, i) => ({ cut: 1, ...b, text: i === ENDING[k].length - 1 ? say.slice(i).join(' ') : say[i], key: `end_${k}_${i + 1}` })); };
 const ARC = {
   start(pk) {
     const riv = RIVAL[pk], rest = shuffle(ROSTER.filter(k => k !== pk && k !== riv));
@@ -2252,16 +2634,10 @@ const ARC = {
     this.story(pk, 'intro');
   },
   levelFor(i, n) { const base = { easy: 0, normal: 1, hard: 2 }[G.level], L = ['easy', 'normal', 'hard'], A = G.arcade; let t = Math.min(2, base + Math.floor(i / (n / 2.5))); if (A && i === A.rivalIdx) t = Math.min(2, t + 1); return L[t]; },   // the rival fight is one step harder
-  story(k, kind) {
-    G.phase = 'story'; UI.show('story');
-    const d = CDEF[k], cv = $('st-art'), art = frameCanvas(k, d.pose.card, 820);
-    cv.width = art.width; cv.height = 820; cv.getContext('2d').drawImage(art, 0, 0);
-    $('st-name').textContent = d.name; $('st-name').style.color = d.color; $('st-title').textContent = kind === 'end' ? 'ENDING' : d.title;
-    const txt = STORY[k][kind === 'end' ? 'end' : 'intro'], el = $('st-text'); el.textContent = ''; let i = 0;
-    clearInterval(this.tw); this.typing = true; this.twDone = () => { clearInterval(this.tw); this.typing = false; el.textContent = txt; };
-    this.tw = setInterval(() => { if (G.phase !== 'story' || i >= txt.length) return this.twDone(); el.textContent += txt[i++]; }, 22);
-    this.next = kind === 'end' ? () => this.credits() : () => this.ladder();
-    if (kind === 'end') AU.say(txt, 0.8, 0.95);
+  story(k, kind) {   // the opening and the ending, played as scenes (see FILM)
+    const next = kind === 'end' ? () => this.credits() : () => this.ladder();
+    if (!STORY[k][kind] || (kind === 'end' && !ENDING[k])) return next();
+    FILM.play(kind === 'end' ? endFilm(k) : introFilm(k), { tag: CDEF[k].name, music: kind === 'end' ? 'finale' : k, done: next });
   },
   ladder() {
     G.phase = 'ladder'; UI.show('ladder');
@@ -2288,33 +2664,11 @@ const ARC = {
   },
   scene(kind, then) {
     const A = G.arcade, me = A.pk, them = RIVAL[me], S = SCENES[me]; A.seen[kind] = true;
-    const lines = kind === 'call' ? BAAS_CALL : S && S[kind];
-    if (!lines || !lines.length) return then();
-    const other = kind === 'face' || kind === 'call' ? 'baas' : them;
-    G.phase = 'scene'; UI.show('scene');
-    $('sc-tag').textContent = { rival: 'RIVAL', reveal: 'THE TRUTH', face: 'FACE-OFF', call: 'TOP FLOOR' }[kind]; $('sc-tag').className = other === 'baas' ? 'boss' : '';
-    const draw = (cv, k, flip) => { const art = frameCanvas(k, CDEF[k].pose.card, 760, flip); cv.width = art.width; cv.height = 760; cv.getContext('2d').drawImage(art, 0, 0); };
-    draw($('sc-a'), me, false); draw($('sc-b'), other, true);
-    $('sc-na').textContent = CDEF[me].name; $('sc-nb').textContent = CDEF[other].name;
-    $('sc-L').classList.toggle('empty', kind === 'call');   // the top-floor call is Die Baas alone
-    this.sc = { kind, lines, i: -1, me, other, then }; this.scLine();
+    const lines = kind === 'call' ? BAAS_CALL : S && S[kind]; if (!lines || !lines.length) return then();
+    const boss = kind === 'face' || kind === 'call';
+    FILM.play(talkFilm(kind, me, them, lines), { tag: { rival: 'RIVAL', reveal: 'THE TRUTH', face: 'FACE-OFF', call: 'TOP FLOOR' }[kind], boss, music: boss ? 'baas' : them, done: then });
   },
-  scLine() {
-    const c = this.sc; c.i++;
-    if (c.i >= c.lines.length) { this.sc = null; return c.then(); }
-    const [who, text] = c.lines[c.i], left = who === 'me', k = left ? c.me : c.other;
-    $('sc-L').classList.toggle('talk', left); $('sc-L').classList.toggle('quiet', !left);
-    $('sc-R').classList.toggle('talk', !left); $('sc-R').classList.toggle('quiet', left);
-    $('sc-bub').className = 'sc-bub ' + (left ? 'L' : 'R'); $('sc-who').textContent = CDEF[k].name; $('sc-who').style.color = CDEF[k].color;
-    const el = $('sc-txt'); el.textContent = ''; let n = 0;
-    clearInterval(this.tw); this.typing = true; this.twDone = () => { clearInterval(this.tw); this.typing = false; el.textContent = text; };
-    this.tw = setInterval(() => { if (G.phase !== 'scene' || n >= text.length) return this.twDone(); el.textContent += text[n++]; }, 24);
-    const key = c.kind === 'call' ? 'story_baas_call_1' : `story_${c.me}_${c.kind}_${c.i + 1}`;   // voiced once Ian records the storyline lines
-    if (AU.vbuf[key] && AU.vbuf[key] !== 'loading') AU.say(text, 0.5, 1, { character: true, key });
-    AU.play('select');
-    this.next = () => this.scLine();
-  },
-  skipScene() { if (G.phase !== 'scene' || !this.sc) return; const c = this.sc; this.sc = null; clearInterval(this.tw); this.typing = false; AU.hush(); c.then(); },
+  skipScene() { if (FILM.on) FILM.end(); },
   fight() { const A = G.arcade; A.level = this.levelFor(A.idx, A.order.length); G.picks = [A.pk, A.order[A.idx]]; G.start('arcade'); },
   result(won) {
     const A = G.arcade;
@@ -2342,7 +2696,7 @@ const ARC = {
     e.innerHTML = `<canvas id="fin-fx" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
       <div style="position:absolute;left:50%;top:44%;width:2200px;height:2200px;background:repeating-conic-gradient(rgba(255,200,60,.16) 0 8deg,transparent 8deg 18deg);animation:rays 24s linear infinite;transform:translate(-50%,-50%)"></div>
       <div id="fin-champ" style="position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);text-align:center;opacity:0">
-        <div style="font:700 44px/1 var(--ui);letter-spacing:.5em;color:#ffe9a8;text-shadow:0 3px 0 #000">KASI KOMBAT</div>
+        <div style="font:700 44px/1 var(--ui);letter-spacing:.5em;color:#ffe9a8;text-shadow:0 3px 0 #000">KASI FIGHTER</div>
         <div class="yo-word" style="font-size:230px;animation:yo-shine 1.4s linear infinite,champ-pulse 1.6s ease-in-out infinite">CHAMPION</div></div>
       <canvas id="fin-hero" style="position:absolute;left:50%;bottom:6%;transform:translateX(-50%);height:62%;filter:drop-shadow(0 0 40px ${d.color}) drop-shadow(0 20px 0 rgba(0,0,0,.6));opacity:0;transition:opacity .6s,transform 1s cubic-bezier(.2,1.4,.4,1)"></canvas>
       <div id="fin-stats" style="position:absolute;right:5%;top:40%;font:800 34px/1.55 var(--ui);color:#fff;text-shadow:0 3px 0 #000;opacity:0;transition:opacity .8s;text-align:right"></div>
@@ -2350,7 +2704,7 @@ const ARC = {
       <div id="fin-yo" style="position:absolute;left:50%;top:50%;opacity:0"></div>
       <div id="fin-press" style="position:absolute;left:50%;bottom:3%;transform:translateX(-50%);font:800 30px/1 var(--ui);color:#ffd34d;text-shadow:0 2px 0 #000;opacity:0;transition:opacity .6s">PRESS ANY BUTTON</div>`;
     const hero = $('fin-hero'), art = frameCanvas(A.pk, d.pose.vic3 != null ? d.pose.vic3 : d.pose.win, 900); hero.width = art.width; hero.height = 900; hero.getContext('2d').drawImage(art, 0, 0);
-    $('fin-stats').innerHTML = [`FIGHTS WON <b style="color:#ffd34d">${S.wins}</b>`, `CONTINUES <b style="color:#ffd34d">${S.conts}</b>`, `FLAWLESS <b style="color:#ffd34d">${S.flawless}</b>`, `MUTALITIES <b style="color:#ff5050">${S.mutality}</b>`, `MERCIES <b style="color:#7fd1ff">${S.mercy}</b>`, `YOOOHS <b style="color:#ffd34d">${S.yooh}</b>`, `TIME <b style="color:#ffd34d">${mm}:${ss}</b>`].join('<br>');
+    $('fin-stats').innerHTML = [`FIGHTS WON <b style="color:#ffd34d">${S.wins}</b>`, `CONTINUES <b style="color:#ffd34d">${S.conts}</b>`, `FLAWLESS <b style="color:#ffd34d">${S.flawless}</b>`, `DALAS <b style="color:#ff5050">${S.mutality}</b>`, `MERCIES <b style="color:#7fd1ff">${S.mercy}</b>`, `YOOOHS <b style="color:#ffd34d">${S.yooh}</b>`, `TIME <b style="color:#ffd34d">${mm}:${ss}</b>`].join('<br>');
     // fireworks + gold confetti on a 2D canvas over everything
     const cv = $('fin-fx'), cx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight; const parts = [];
     const boom = (x, y, col) => { for (let i = 0; i < 90; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 9; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 60 + Math.random() * 40, col, s: 2 + Math.random() * 3 }); } AU.play('hitH', 0.6); };
@@ -2376,11 +2730,11 @@ const ARC = {
   },
   credits() {
     clearInterval(this.tw); this.typing = false;
-    G.phase = 'story'; UI.show('story'); $('st-name').textContent = 'KASI KOMBAT'; $('st-name').style.color = 'var(--gold)'; $('st-title').textContent = 'THANKS FOR PLAYING';
+    G.phase = 'story'; UI.show('story'); $('st-name').textContent = 'KASI FIGHTER'; $('st-name').style.color = 'var(--gold)'; $('st-title').textContent = 'THANKS FOR PLAYING';
     $('st-text').textContent = 'Created by Ian Morrison. Built with Claude. Every fighter, every stage, every gqom beat: for the kasi. Streets don\'t sleep.';
     this.next = () => toTitle();
   },
-  go() { if ((G.phase === 'story' || G.phase === 'scene') && this.typing) { this.twDone(); return; } const fn = this.next; this.next = null; clearTimeout(this.auto); if (fn) { AU.play('confirm'); fn(); } },
+  go() { if (FILM.on) return FILM.press(); if ((G.phase === 'story' || G.phase === 'scene') && this.typing) { this.twDone(); return; } const fn = this.next; this.next = null; clearTimeout(this.auto); if (fn) { AU.play('confirm'); fn(); } },
 };
 
 
@@ -2598,7 +2952,7 @@ function menuAct(act) {
 async function toTitle() {
   clearInterval(ARC.ci); clearInterval(ARC.tw); clearTimeout(ARC.auto); G.arcade = null; G.cleanupFatal();
   G.p.forEach(f => f.vis.dispose()); G.p = []; G.projs.forEach(p => p.kill(false)); G.projs = []; FX.clear(); AU.stopMusic();
-  $('hud').hidden = true; SPEECH.hideAll(); UI.hideAnn(); $('stamp').className = ''; UI.comboHide(0); UI.comboHide(1); post.dark = post.darkT = 0; $('cont-n').style.fontSize = '';
+  if (FILM.on) { FILM.done = null; FILM.close(); } $('hud').hidden = true; SPEECH.hideAll(); UI.hideAnn(); $('stamp').className = ''; UI.comboHide(0); UI.comboHide(1); post.dark = post.darkT = 0; $('cont-n').style.fontSize = '';
   G.phase = 'title'; UI.show('title'); await attract();
 }
 document.querySelectorAll('.menu').forEach(m => m.addEventListener('click', e => { const b = e.target.closest('.btn'); if (b) menuAct(b.dataset.act); }));
@@ -2743,14 +3097,14 @@ function frameBody(now) {
   let steps = 0;
   while (acc >= 1 / 60 && steps < 4) {
     acc -= 1 / 60; steps++;
-    if (['title', 'story', 'scene', 'ladder', 'cont', 'select', 'vs', 'result', 'gameover', 'finale'].includes(G.phase)) G.tick++;
+    if (['title', 'story', 'scene', 'ladder', 'cont', 'select', 'vs', 'result', 'gameover', 'finale'].includes(G.phase)) { G.tick++; FILM.tick(); }
     else if (G.phase !== 'pause' && G.phase !== 'loading') { if (NET.on) { if (!NET.step()) { steps--; acc = Math.min(acc, 2 / 60); break; } } else G.step(); }   // online: a tick runs only when both players' inputs are in
     if (G.phase !== 'pause') { tickStage(G.tick); FX.tick(); }
     post.flash *= 0.82; post.ca *= 0.86; post.dark = lerp(post.dark, post.darkT, 0.12);
   }
   INP._carry = steps === 0;
   AU.tickMusic();
-  if (AU.ctx && ['title', 'story', 'scene', 'ladder', 'select', 'vs'].includes(G.phase) && (AU.trackName !== MUSIC_MAP.title || (AU.track && AU.track.paused))) AU.startMusic('title');   // Ian's theme on the menus; the stage track takes over when the fight intro starts
+  if (AU.ctx && !FILM.on && ['title', 'story', 'scene', 'ladder', 'select', 'vs'].includes(G.phase) && (AU.trackName !== MUSIC_MAP.title || (AU.track && AU.track.paused))) AU.startMusic('title');   // Ian's theme on the menus; the stage track takes over when the fight intro starts
   G.p.forEach(f => { f.draw(G.time); f.vis.order(f.state === 'move' ? 1 : 0); });
   updateCamera(); TITLES.tick();
   renderFrame(G.time);
@@ -2763,7 +3117,7 @@ async function boot() {
   } catch (e) { $('loading').firstElementChild.textContent = 'FAILED TO LOAD: ' + e.message; console.error(e); }
   requestAnimationFrame(frame);
 }
-window.KK = { TITLES, AU, SPEECH, CINE, GORE, SUPFX, CHARS, CROWD, cam, ARC, NET: null, G, cam, post, FX, CHARS, CDEF, INP, menuAct, SEL, ARC, AI, Fighter, setStage, STAGE };
+window.KK = { FILM, SCENES, STORY, CALL: BAAS_CALL, TITLES, AU, SPEECH, CINE, GORE, SUPFX, CHARS, CROWD, cam, ARC, NET: null, G, cam, post, FX, CHARS, CDEF, INP, menuAct, SEL, ARC, AI, Fighter, setStage, STAGE };
 boot();
 /* phones can drop the WebGL context (memory pressure, app switch): say so instead of a black screen, reload when it's back */
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); const w = $('netwait'); w.hidden = false; w.textContent = 'GRAPHICS RESET… ONE MOMENT'; if (NET.on) NET.send({ t: 'away', v: true }); });
@@ -2777,7 +3131,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { la
    so both sims see identical inputs on identical ticks. PeerJS brokers the connection; play is peer to peer. */
 const NET = {
   on: false, peer: null, conn: null, side: 0, code: '', DELAY: 4,
-  loc: {}, rem: {}, n: 0, picks: [null, null], ready: [false, false], sums: {}, desync: 0, stall: 0, VER: 'kk12',
+  loc: {}, rem: {}, n: 0, picks: [null, null], ready: [false, false], sums: {}, desync: 0, stall: 0, VER: 'kk13',
   BITS: ['up', 'down', 'left', 'right', 'LP', 'HP', 'LK', 'HK', 'SUP'],
   enc(i) { let b = 0; this.BITS.forEach((k, j) => { if (i[k]) b |= 1 << j; if (i.e[k]) b |= 1 << (j + 9); }); return b; },
   dec(b) { const o = makeInput(); this.BITS.forEach((k, j) => { o[k] = (b >> j) & 1; if ((b >> (j + 9)) & 1) o.e[k] = 1; }); return o; },
