@@ -71,32 +71,32 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
 /* combo counters */
 .combo{position:absolute;top:300px;font-family:var(--display);font-style:italic;line-height:.9;opacity:0;transition:opacity .25s}
 .combo.show{opacity:1}
-.combo b{display:block;font-size:150px;color:var(--gold);text-shadow:6px 6px 0 #000,-2px -2px 0 #000}
-.combo span{display:block;font-size:48px;letter-spacing:4px;text-shadow:4px 4px 0 #000}
-.combo em{display:block;font-family:var(--ui);font-weight:800;font-size:28px;letter-spacing:3px;color:#ffd9d9;text-shadow:2px 2px 0 #000;font-style:normal}
-#combo1{left:70px}#combo2{right:70px;text-align:right}
+.combo b{display:block;font-size:92px;color:var(--gold);text-shadow:6px 6px 0 #000,-2px -2px 0 #000}
+.combo span{display:block;font-size:34px;letter-spacing:3px;text-shadow:4px 4px 0 #000}
+.combo em{display:block;font-family:var(--ui);font-weight:800;font-size:32px;letter-spacing:2px;color:var(--gold);text-shadow:2px 2px 0 #000;font-style:normal}
+#combo1{left:60px}#combo2{right:60px;text-align:right}
 
 /* announcer */
-#ann{position:absolute;left:0;right:0;top:330px;text-align:center;font-family:var(--display);font-size:200px;line-height:1;letter-spacing:6px;color:var(--bone);text-shadow:0 8px 0 #000,0 0 60px rgba(0,0,0,.8);-webkit-text-stroke:4px #000;opacity:0;pointer-events:none}
+#ann{position:absolute;left:0;right:0;top:200px;text-align:center;font-family:var(--display);font-size:112px;line-height:1;letter-spacing:6px;color:var(--bone);text-shadow:0 8px 0 #000,0 0 60px rgba(0,0,0,.8);-webkit-text-stroke:4px #000;opacity:0;pointer-events:none}
 #stage.titles3d #ann,#stage.titles3d .combo{visibility:hidden}
 #ann.go{animation:annIn .45s cubic-bezier(.2,1.6,.4,1) forwards}
 #ann.out{animation:annOut .3s ease-in forwards}
-#ann small{display:block;font-family:var(--ui);font-weight:800;font-size:46px;letter-spacing:14px;-webkit-text-stroke:0;color:var(--gold);margin-top:10px}
+#ann small{display:block;font-family:var(--ui);font-weight:800;font-size:32px;letter-spacing:8px;-webkit-text-stroke:0;color:var(--gold);margin-top:10px}
 @keyframes annIn{0%{opacity:0;transform:scale(2.6) skewX(-10deg)}100%{opacity:1;transform:scale(1) skewX(-6deg)}}
 @keyframes annOut{to{opacity:0;transform:scale(.7) skewX(-6deg)}}
-#stamp{position:absolute;left:50%;top:24%;font-family:var(--display);font-size:120px;mix-blend-mode:screen;letter-spacing:10px;color:var(--blood);border:14px solid var(--blood);padding:0 40px;transform:translate(-50%,-50%) rotate(-12deg);opacity:0;mix-blend-mode:screen;text-shadow:none}
+#stamp{position:absolute;left:50%;top:22%;font-family:var(--display);font-size:80px;mix-blend-mode:screen;letter-spacing:6px;color:var(--blood);border:9px solid var(--blood);padding:0 26px;transform:translate(-50%,-50%) rotate(-7deg);opacity:0;mix-blend-mode:screen;text-shadow:none}
 #stamp.go{animation:stamp .35s cubic-bezier(.3,1.8,.5,1) forwards}
-@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-12deg) scale(3)}100%{opacity:.95;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}}
+@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(3)}100%{opacity:.95;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}}
 
 /* super cut-in */
-#cutin{position:absolute;left:-10%;right:-10%;top:150px;height:200px;transform:skewY(-6deg);background:linear-gradient(90deg,transparent,rgba(0,0,0,.92) 18%,rgba(0,0,0,.92) 82%,transparent);display:flex;align-items:center;justify-content:center;gap:40px;opacity:0;pointer-events:none}
+#cutin{position:absolute;left:-10%;right:-10%;top:150px;height:112px;transform:skewY(-3deg);background:linear-gradient(90deg,transparent,rgba(0,0,0,.92) 18%,rgba(0,0,0,.92) 82%,transparent);display:flex;align-items:center;justify-content:center;gap:40px;opacity:0;pointer-events:none}
 #cutin.go{animation:cut 1s ease forwards}
 #insert{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .08s;background:#000;overflow:hidden}#insert.on{opacity:1}#insert img{width:100%;height:100%;object-fit:cover;transform:scale(1.04)}#insert.slam img{animation:slamZ .55s cubic-bezier(.2,1.6,.4,1)}@keyframes slamZ{0%{transform:scale(1.25) rotate(-1.5deg)}100%{transform:scale(1.04)}}
 #splat{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #cineBars{position:absolute;inset:0;pointer-events:none;--cb:0}#cineBars i{position:absolute;left:0;right:0;height:120px;background:#000;transform:scaleY(var(--cb))}#cineBars i:first-child{top:0;transform-origin:top}#cineBars i:last-child{bottom:0;transform-origin:bottom}
-#cutin canvas{width:220px;height:220px}
-#cutin div{font-family:var(--display);font-size:120px;letter-spacing:6px;color:var(--gold);text-shadow:6px 6px 0 var(--blood)}
-@keyframes cut{0%{opacity:0;transform:skewY(-6deg) translateX(40%)}18%{opacity:1;transform:skewY(-6deg) translateX(0)}80%{opacity:1;transform:skewY(-6deg) translateX(-2%)}100%{opacity:0;transform:skewY(-6deg) translateX(-40%)}}
+#cutin canvas{width:112px;height:112px}
+#cutin div{font-family:var(--display);font-size:68px;letter-spacing:4px;color:var(--gold);text-shadow:3px 3px 0 #000}
+@keyframes cut{0%{opacity:0;transform:skewY(-3deg) translateX(12%)}18%{opacity:1;transform:skewY(-3deg) translateX(0)}80%{opacity:1;transform:skewY(-3deg) translateX(-2%)}100%{opacity:0;transform:skewY(-3deg) translateX(-12%)}}
 
 /* ── MENUS ── */
 .logo{font-family:var(--display);font-size:250px;line-height:.82;letter-spacing:4px;text-align:center;color:var(--gold);-webkit-text-stroke:5px #000;text-shadow:0 12px 0 #8a1a10,0 18px 0 #000,0 0 120px rgba(255,120,0,.45);transform:skewX(-7deg)}
@@ -203,10 +203,10 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
 .sc-bub{position:relative;flex:1;align-self:center;background:#f6f0e2;color:#111;border:6px solid #000;border-radius:34px;padding:34px 44px;box-shadow:10px 10px 0 #000;min-height:260px}
 .sc-bub::after{content:"";position:absolute;bottom:40px;width:0;height:0;border:26px solid transparent}
 .sc-bub.L::after{left:-46px;border-right:26px solid #000}.sc-bub.R::after{right:-46px;border-left:26px solid #000}
-#scene.film{background:none;align-items:center;justify-content:flex-end;padding-bottom:26px}#scene.film::before,#scene.film .sc-side{display:none}
-#scene.film #sc-tag{position:absolute;left:70px;top:22px;font-size:52px;margin:0}
-#scene.film .sc-row{height:auto;justify-content:center;width:1500px}#scene.film .sc-bub{flex:1;min-height:0;padding:20px 46px 24px;border-radius:14px;background:rgba(8,6,14,.88);color:#fff;border-width:5px}#scene.film .sc-bub::after{display:none}
-#scene.film #sc-txt{font-size:42px;min-height:52px;text-align:center}#scene.film #sc-who{text-align:center;margin:0 0 4px}#scene.film #sc-who:empty{display:none}#scene.film .sc-bub[hidden]{display:none}#scene.film .press{font-size:20px;opacity:.6;margin-top:10px;position:relative}
+#scene.film{background:none;align-items:center;justify-content:flex-end;padding-bottom:12px}#scene.film::before,#scene.film .sc-side{display:none}
+#scene.film #sc-tag{position:absolute;left:60px;top:26px;font-size:38px;margin:0}
+#scene.film .sc-row{height:auto;justify-content:center;width:1500px}#scene.film .sc-bub{flex:1;min-height:0;padding:10px 34px 12px;border-radius:10px;background:rgba(8,6,14,.82);color:#fff;border-width:2px;box-shadow:none}#scene.film .sc-bub::after{display:none}
+#scene.film #sc-txt{font-size:38px;min-height:44px;text-align:center}#scene.film #sc-who{text-align:center;margin:0 0 4px}#scene.film #sc-who:empty{display:none}#scene.film .sc-bub[hidden]{display:none}#scene.film .press{font-size:20px;opacity:.6;margin-top:10px;position:relative}
 #film-cut{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .25s;pointer-events:none}
 #sc-who{display:block;font-family:var(--display);font-size:32px;letter-spacing:4px;margin-bottom:10px}
 #sc-txt{font-weight:700;font-size:46px;line-height:1.25;margin:0;min-height:120px}
@@ -1752,7 +1752,7 @@ class Fighter {
     if (this.daze >= 320 && this.hp > 0) { this.daze = 0; this.dazePending = true; }
   }
   goNeutral() {
-    if (this.dazePending && G.phase === 'fight') { this.dazePending = false; this.setState('dizzy'); this.dizzyT = 120; AU.say('dizzy', 0.4, 0.8); G.callout(this.opp, 'SEEING STARS!'); UI.announcePraise('DIZZY!'); AU.say('dizzy', 0.6, 1.1); return; }
+    if (this.dazePending && G.phase === 'fight') { this.dazePending = false; this.setState('dizzy'); this.dizzyT = 120; AU.say('dizzy', 0.4, 0.8); UI.announcePraise('DIZZY!'); AU.say('dizzy', 0.6, 1.1); return; }
     this.setState('idle');
   }
   get grounded() { return this.y <= 0 && this.vy <= 0; }
@@ -1777,7 +1777,7 @@ class Fighter {
     this.moveSerial = (this.moveSerial || 0) + 1;
     this.move = m; this.mname = name; this.mt = 0; this.hitsDone.clear(); this.connected = false; this.setState('move'); this.lunge = 0;
     this.total = m.seq.reduce((a, s) => a + s[1], 0);
-    if (m.name && name !== 'THROW') G.callout(this, m.name);
+    if (m.name && name !== 'THROW' && name !== 'SUP') G.callout(this, m.name);   // a super already has its banner
     if (name !== 'THROW') {
       const heavy = (m.hits && m.hits[0] && m.hits[0].heavy) || name === 'SUP' || m.power;
       AU.play(heavy ? 'whooshH' : 'whoosh', heavy ? 1.2 : 1);
@@ -2107,15 +2107,15 @@ const SPEECH = {
 /* big DOM overlays: the creator's YOOOH toast, the MERCY / MUTILATE choice, the grand finale */
 const OVL = {
   el(id, css) { let e = document.getElementById(id); if (!e) { e = document.createElement('div'); e.id = id; e.style.cssText = css; $('ui').appendChild(e); } return e; },
-  css: `@keyframes toasty{0%{transform:translate(115%,45%) rotate(-32deg)}11%{transform:translate(0,0) rotate(-12deg)}16%{transform:translate(2%,1%) rotate(-15deg)}78%{transform:translate(0,0) rotate(-13deg)}100%{transform:translate(115%,45%) rotate(-32deg)}}
+  css: `@keyframes toasty{0%{transform:translate(115%,45%) rotate(-32deg)}11%{transform:translate(0,0) rotate(-7deg)}16%{transform:translate(2%,1%) rotate(-15deg)}78%{transform:translate(0,0) rotate(-13deg)}100%{transform:translate(115%,45%) rotate(-32deg)}}
 @keyframes yo-pop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-14deg);opacity:0}18%{transform:translate(-50%,-50%) scale(1.25) rotate(4deg);opacity:1}30%{transform:translate(-50%,-50%) scale(.95) rotate(-2deg)}42%{transform:translate(-50%,-50%) scale(1.05) rotate(0)}80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
 @keyframes yo-shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
 @keyframes champ-in{0%{transform:translate(-50%,-50%) scale(3);opacity:0;filter:blur(20px)}60%{transform:translate(-50%,-50%) scale(.92);opacity:1;filter:blur(0)}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
 @keyframes champ-pulse{0%,100%{text-shadow:0 0 30px #ffd34d,0 0 80px #ff9d00,0 10px 0 #5a2d00}50%{text-shadow:0 0 60px #fff4b8,0 0 140px #ffb300,0 10px 0 #5a2d00}}
 @keyframes rays{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .yo-word{font:900 260px/0.9 var(--display),Impact,sans-serif;letter-spacing:.02em;background:linear-gradient(100deg,#fff6c9 0%,#ffd34d 30%,#ff8a00 50%,#ffd34d 70%,#fff6c9 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:6px #2a1300;animation:yo-shine 1.2s linear infinite;filter:drop-shadow(0 12px 0 #2a1300) drop-shadow(0 0 40px rgba(255,190,0,.8))}
-.mm-opt{display:inline-block;margin:0 26px;padding:22px 54px;border-radius:14px;border:5px solid #333;font:900 64px/1 var(--display),Impact,sans-serif;letter-spacing:.06em;color:#bbb;background:rgba(0,0,0,.72);transition:all .12s}
-.mm-opt.on{color:#111;transform:scale(1.12)}
+.mm-opt{display:inline-block;margin:0 14px;padding:12px 32px;border-radius:10px;border:3px solid #333;font:900 40px/1 var(--display),Impact,sans-serif;letter-spacing:.06em;color:#bbb;background:rgba(0,0,0,.72);transition:all .12s}
+.mm-opt.on{color:#111;transform:scale(1.06)}
 .mm-opt.mercy.on{background:#e8f6ff;border-color:#7fd1ff;box-shadow:0 0 50px #7fd1ff}
 .mm-opt.mut.on{background:#ff2a2a;color:#fff;border-color:#ffd34d;box-shadow:0 0 60px #ff2a2a}`,
   styleOnce() { if (!document.getElementById('ovl-css')) { const st = document.createElement('style'); st.id = 'ovl-css'; st.textContent = this.css; document.head.appendChild(st); } },
@@ -2129,24 +2129,28 @@ const OVL = {
     e.style.animation = 'none'; void e.offsetWidth; e.style.animation = 'toasty 1.25s cubic-bezier(.25,.9,.3,1) forwards';
   },
   mutHint(on, frac, far, list = []) {   // Mutilate chosen: the player must now perform the Mutality input before the bar runs out
-    this.styleOnce(); const e = this.el('mh', 'position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:none;white-space:nowrap');
+    this.styleOnce(); const e = this.el('mh', 'position:absolute;left:50%;top:91.5%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:none;white-space:nowrap');
     if (!on) { e.style.display = 'none'; return; }
-    if (e.style.display !== 'block') e.innerHTML = `<div style="font:400 130px/1 var(--display);letter-spacing:8px;color:#ff2a2a;-webkit-text-stroke:3px #000;text-shadow:0 6px 0 #000,0 0 30px rgba(255,0,0,.6)">DALA!</div><div class="mh-in" style="margin-top:14px;font:800 48px/1 var(--ui);letter-spacing:3px;color:#fff;text-shadow:0 3px 0 #000">↓ ↘ → + SUPER</div><div style="margin:18px auto 0;width:700px;height:16px;border:3px solid #000;background:#220"><div class="mh-bar" style="height:100%;background:linear-gradient(90deg,#ff2a2a,#ffc21a)"></div></div>`;
+    if (e.style.display !== 'block') e.innerHTML = `<div style="font:400 54px/1 var(--display);letter-spacing:5px;color:#ff4034;text-shadow:0 3px 0 #000,0 0 14px #000">DALA!</div><div class="mh-in" style="margin-top:6px;font:800 36px/1 var(--ui);letter-spacing:3px;color:#fff;text-shadow:0 3px 0 #000">↓ ↘ → + SUPER</div><div style="margin:10px auto 0;width:560px;height:10px;border:3px solid #000;background:#220"><div class="mh-bar" style="height:100%;background:linear-gradient(90deg,#ff2a2a,#ffc21a)"></div></div>`;
     e.style.display = 'block'; e.querySelector('.mh-bar').style.width = (frac * 100).toFixed(1) + '%';
     e.querySelector('.mh-in').textContent = (far ? 'GET CLOSER · ' : '') + (list.length > 1 ? `↓ ↘ → + SUPER: ${list[0][1]}   ·   ↓ ↙ ← + SUPER: ${list[1][1]}` : '↓ ↘ → + SUPER');
   },
   chooser(on, sel) {
-    this.styleOnce(); const e = this.el('mm', 'position:absolute;left:50%;top:72%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:auto;white-space:nowrap');
+    this.styleOnce(); const e = this.el('mm', 'position:absolute;left:50%;top:92%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:auto;white-space:nowrap');
     if (!on) { e.style.display = 'none'; return; }
     e.style.display = 'block';
-    e.innerHTML = `<span class="mm-opt mercy${sel === 0 ? ' on' : ''}" data-c="0">◀ MERCY</span><span class="mm-opt mut${sel === 1 ? ' on' : ''}" data-c="1">MUTILATE ▶</span><div style="margin-top:18px;font:700 26px/1 var(--ui);color:#fff;text-shadow:0 2px 0 #000">choose with ◀ ▶ · confirm with any attack</div>`;
+    e.innerHTML = `<span class="mm-opt mercy${sel === 0 ? ' on' : ''}" data-c="0">◀ MERCY</span><span class="mm-opt mut${sel === 1 ? ' on' : ''}" data-c="1">MUTILATE ▶</span><div style="margin-top:10px;font:700 26px/1 var(--ui);color:#fff;text-shadow:0 2px 0 #000">choose with ◀ ▶ · confirm with any attack</div>`;
     e.querySelectorAll('.mm-opt').forEach(o => o.onpointerdown = ev => { ev.preventDefault(); G.mmPick = +o.dataset.c; G.mmConfirm = true; });
   },
 };
 const G = {
   phase: 'loading', tick: 0, time: 0, mode: 'cpu', p: [], projs: [], hitStop: 0, slow: 1, round: 1, timer: 99, freeze: 0, picks: ['officer', 'tannie'], wins: [0, 0], ai: null, level: 'normal', arcade: null, fat: null,
   shake(n) { cam.shake = Math.max(cam.shake, n); },
-  callout(f, text) { const el = f.side === 0 ? $('combo1') : $('combo2'); el.querySelector('b').textContent = ''; el.querySelector('span').textContent = text; el.querySelector('em').textContent = ''; el.classList.add('show'); f._callT = 50; },
+  callout(f, text) {   // beside a running combo it becomes the second line, so the count is not wiped
+    const el = f.side === 0 ? $('combo1') : $('combo2'), run = el.classList.contains('show') && el.querySelector('b').textContent;
+    if (run) { UI.note(f.side, text); return; }
+    el.querySelector('b').textContent = ''; el.querySelector('span').textContent = text; el.querySelector('em').textContent = ''; el.classList.add('show'); f._callT = 50;
+  },
   superFreeze(f) {
     this.freeze = 56; post.darkT = 0.55; cam.focus = null; CINE.superStart(f); CROWD.cheer(1); if (f.c.moves.SUP.unique && SUPFX.insert(f)) this.freeze = 64; AU.play('super'); AU.say(f.c.sup.toLowerCase(), 0.5, 0.9);
     const ci = $('cutin'); ci.querySelector('div').textContent = f.c.sup; const cv = ci.querySelector('canvas'), x = cv.getContext('2d');
@@ -2195,7 +2199,7 @@ const G = {
     this.phase = 'ko'; this.phaseT = 0; this.projs.forEach(p => p.kill(true));
     if (!w) { this.draws = (this.draws || 0) + 1; UI.announce('DRAW', this.round >= 3 ? (this.sudden ? 'DRAW GAME' : 'SUDDEN DEATH NEXT') : 'TIME'); AU.say('draw'); this.koWinner = null; return; }
     this.wins[w.side]++; this.koWinner = w; this.koTime = byTime; l.ko = true;
-    if (!byTime) { if (CINE.sup) CINE.set({ x: () => l.x, y: () => clamp(CINE.chest(l, 0.5), 400, 560), zoom: 0.88, roll: 0, k: 0.05 }); this.slow = 0.25; cam.focus = l; cam.tZoom = 1.18; post.flash = 0.8; AU.play('ko'); UI.announce('K.O.'); AU.say('K.O.', 0.4, 0.7); }
+    if (!byTime) { if (CINE.sup) CINE.set({ x: () => l.x, y: () => clamp(CINE.chest(l, 0.5), 390, 470), zoom: 0.94, roll: 0, k: 0.04 }); this.slow = 0.25; cam.focus = l; cam.tZoom = 1.18; post.flash = 0.8; AU.play('ko'); UI.announce('K.O.'); AU.say('K.O.', 0.4, 0.7); }
     else { UI.announce('TIME'); AU.say('time'); }
     UI.hud();
   },
@@ -2421,7 +2425,7 @@ const G = {
     this.phase = 'over'; w.poseOv = null; w._landed = false; w.y = 0; w.setState('victory'); if (w.opp.state === 'dizzy') w.opp.setState('down'); else if (w.opp.grounded && !['down', 'launch', 'gone'].includes(w.opp.state) && w.opp.c.pose.lose != null) w.opp.setState('lose'); cam.focus = w; cam.tZoom = 1.15; post.darkT = 0;
     setTimeout(() => { if (this.phase === 'over' && G.p.includes(w)) { if (!this.mercyDone) SPEECH.line(w, 'win', 110); const c = w.c.rgb; for (let i = 0; i < 40; i++) FX.emit(FX.s.add, { x: w.x + rnd(-300, 300), y: rnd(600, 1000), z: rnd(0, 80), vy: -rnd(2, 6), vx: rnd(-2, 2), life: 70, size: rnd(18, 34), r: c[0], gr: c[1], b: c[2], a: 0.9 }); } }, 650);
     const flawless = w.hp >= 1000;
-    UI.announce(`${w.c.name} WINS`, flawless ? 'FLAWLESS VICTORY' : fatal ? 'DALA' : mercy ? 'MERCY' : '');
+    $('stamp').className = ''; UI.announce(`${w.c.name} WINS`, flawless ? 'FLAWLESS VICTORY' : fatal ? 'DALA' : mercy ? 'MERCY' : '');
     if (this.arcade && w.side === 0) { const S = this.arcade.stats; S.wins++; if (flawless) S.flawless++; if (fatal) S.mutality++; } AU.say(`${w.c.name.toLowerCase()} wins${flawless ? '. flawless victory' : ''}`);
     const t0 = performance.now(), hold = fatal || mercy ? 6500 : 3200;   // Mutality / Mercy endings linger
     const leave = () => {
@@ -2820,7 +2824,7 @@ const CINE = {
   impactAt: { stones: 110, fire: 165, hearts: 165, spirit: 155, coins: 120, gas: 90, drop: 90 },
   mutStart(F) {   // one slow, steady push toward the pair: no whip pans, no roll
     this.sup = null; this.mut = { F, hit: 0 };
-    const w = F.w, l = F.l; this.set({ x: () => w.x * 0.45 + l.x * 0.55, y: () => VH * GROUND_SCREEN * 0.9 + 30, zoom: 0.9, roll: 0, k: 0.03 });
+    const w = F.w, l = F.l; this.set({ x: () => w.x * 0.45 + l.x * 0.55, y: () => VH * GROUND_SCREEN * 0.9 + 30, zoom: 0.94, roll: 0, k: 0.03 });
   },
   boom(l, col) {   // the kill: with Blood on, the loser's own body tears apart; with it off, the arcade blast
     const c = col || [1, 0.7, 0.3], y = l.y + 280 * (l.c.k || 1), F = this.mut && this.mut.F, delayed = F && ['taxi', 'pin', 'gas'].includes(F.kind);
@@ -2858,7 +2862,7 @@ const CINE = {
   },
   /* camera hook: returns true when a shot owns the camera this frame */
   apply() {
-    const want = this.shot ? 1 : 0; this.bars += (want - this.bars) * 0.12;
+    const want = !this.shot ? 0 : this.mut ? 0.6 : G.phase === 'fight' || this.sup ? 0.36 : 0.8; this.bars += (want - this.bars) * 0.07;   // slim in play, fuller for a Dala or a scene
     const b = document.getElementById('cineBars'); if (b) b.style.setProperty('--cb', this.bars.toFixed(3));
     const s = this.shot, tr = s ? this.val(s.roll) || 0 : 0; this.roll += (tr - this.roll) * 0.1;
     if (!s) return false;
@@ -2940,12 +2944,14 @@ const UI = {
   },
   combo(side, n, dmg) {
     const praise = { 4: 'SHARP SHARP!', 6: 'LEKKER!', 8: 'EISH!!', 10: 'HAIBO!!!' }[n];
-    if (praise) { AU.say(praise.replace(/!/g, '').toLowerCase(), 0.6, 1); UI.announcePraise(praise); }
-    const el = side === 0 ? $('combo1') : $('combo2'); el.querySelector('b').textContent = n; el.querySelector('span').textContent = 'HITS'; el.querySelector('em').textContent = `${dmg} DMG`; el.classList.add('show'); G.p[side]._callT = 80; },
+    if (praise) { AU.say(praise.replace(/!/g, '').toLowerCase(), 0.6, 1); this.note(side, praise); }
+    const el = side === 0 ? $('combo1') : $('combo2'); el.querySelector('b').textContent = n; el.querySelector('span').textContent = 'HITS'; el.querySelector('em').textContent = performance.now() < (this.noteT[side] || 0) ? this.noteS[side] : G.mode === 'train' ? `${dmg} DMG` : ''; el.classList.add('show'); G.p[side]._callT = 70; },
+  noteT: [0, 0], noteS: ['', ''],
+  note(side, t) { this.noteT[side] = performance.now() + 1200; this.noteS[side] = t; (side === 0 ? $('combo1') : $('combo2')).querySelector('em').textContent = t; G.p[side]._callT = Math.max(G.p[side]._callT || 0, 60); },
   comboHide(side) { (side === 0 ? $('combo1') : $('combo2')).classList.remove('show'); },
   announce(t, sub) { const a = $('ann'); a.innerHTML = t + (sub ? `<small>${sub}</small>` : ''); a.className = ''; void a.offsetWidth; a.className = 'go'; },
   hideAnn() { $('ann').className = 'out'; },
-  announcePraise(t) { const a = $('ann'); if (a.className === 'go' && G.phase !== 'fight') return; a.innerHTML = `<span style="font-size:130px;color:var(--gold)">${t}</span>`; a.className = ''; void a.offsetWidth; a.className = 'go'; clearTimeout(this.pt); this.pt = setTimeout(() => { if (G.phase === 'fight') this.hideAnn(); }, 900); },
+  announcePraise(t) { const a = $('ann'); if (a.className === 'go' && G.phase !== 'fight') return; a.innerHTML = `<span class="sm" style="font-size:84px;color:var(--gold)">${t}</span>`; a.className = ''; void a.offsetWidth; a.className = 'go'; clearTimeout(this.pt); this.pt = setTimeout(() => { if (G.phase === 'fight') this.hideAnn(); }, 900); },
 };
 const SEL = {
   cur: [0, 1], locked: [false, false],
@@ -3063,7 +3069,7 @@ const TITLES = {
     this.mesh.renderOrder = 4; this.mesh.frustumCulled = false; scene.add(this.mesh);
     document.getElementById('stage').classList.add('titles3d');
   },
-  combo(el) { return { on: el.classList.contains('show'), b: el.querySelector('b').textContent, s: el.querySelector('span').textContent, e: el.querySelector('em').textContent }; },
+  combo(el) { return { on: el.classList.contains('show'), b: el.querySelector('b').textContent, s: el.querySelector('span').textContent, e: el.querySelector('em').textContent, a: Math.min(1, Math.ceil(((G.p[el.id === 'combo1' ? 0 : 1] || {})._callT || 0) / 3) / 4) }; },   // a: fades out over its last ticks
   tick() {
     if (!this.mesh) return;
     const a = document.getElementById('ann'), cls = a.className, html = a.innerHTML, now = performance.now();
@@ -3071,7 +3077,7 @@ const TITLES = {
     if (cls === 'out' && this.ann.key === 'go') { this.ann.key = 'out'; this.ann.out = now; }
     if (cls === '' && this.ann.key) this.ann = { key: '', t0: 0, out: 0, html: '' };
     const c1 = this.combo(document.getElementById('combo1')), c2 = this.combo(document.getElementById('combo2'));
-    const animating = this.ann.key && (now - this.ann.t0 < 500 || (this.ann.key === 'out' && now - this.ann.out < 350));
+    const animating = this.ann.key && (now - this.ann.t0 < 400 || (this.ann.key === 'out' && now - this.ann.out < 350));
     const sig = JSON.stringify([this.ann.key, this.ann.html, c1, c2]);
     if (animating || sig !== this.sig) { this.sig = sig; this.draw(now, c1, c2); }
     // keep the plane exactly filling the view, just behind the fighters (z = -40)
@@ -3085,23 +3091,28 @@ const TITLES = {
     if (stroke) { c.lineJoin = 'round'; c.lineWidth = stroke; c.strokeStyle = '#000'; c.strokeText(t, x, y); }
     c.fillStyle = fill; c.fillText(t, x, y);
   },
+  shade(x, y, rx, ry, a) {   // a soft dark patch, so small words read on any stage
+    const c = this.cx; c.save(); c.translate(x, y); c.scale(rx, ry); const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, `rgba(6,4,12,${a})`); g.addColorStop(0.55, `rgba(6,4,12,${a * 0.6})`); g.addColorStop(1, 'rgba(6,4,12,0)'); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore();
+  },
   draw(now, c1, c2) {
     const c = this.cx; c.clearRect(0, 0, 1920, 1080);
     if (this.ann.key) {
-      const tmp = document.createElement('div'); tmp.innerHTML = this.ann.html; const sm = tmp.querySelector('small'); const sub = sm ? sm.textContent : ''; if (sm) sm.remove(); const main = tmp.textContent;
-      let k = 1, op = 1; const t = (now - this.ann.t0) / 450;
-      if (t < 1) { const e = 1 - Math.pow(1 - t, 3); k = 2.6 - 1.6 * e + Math.sin(e * Math.PI) * 0.08; op = Math.min(1, t * 2); }
-      if (this.ann.key === 'out') { const u = Math.min(1, (now - this.ann.out) / 300); k *= 1 - 0.3 * u; op *= 1 - u; }
-      c.save(); c.globalAlpha = op; c.translate(960, 480); c.scale(k, k); c.transform(1, 0, -0.105, 1, 0, 0);
-      this.text(main, 0, 0, 200, '#f4efe6', 10, { shadow: 8, spacing: 6 });
-      if (sub) this.text(sub, 0, 70, 46, '#ffc21a', 0, { font: "'Barlow Condensed', 'Arial Narrow', sans-serif", spacing: 14, shadow: 3 });
+      const tmp = document.createElement('div'); tmp.innerHTML = this.ann.html; const sm = tmp.querySelector('small'); const sub = sm ? sm.textContent : ''; if (sm) sm.remove(); const main = tmp.textContent, note = tmp.querySelector('.sm'), end = main === 'K.O.' || main === 'DALA';
+      let k = 1, op = 1; const t = (now - this.ann.t0) / 260;
+      if (t < 1) { const e = 1 - Math.pow(1 - t, 3); k = 1.35 - 0.35 * e; op = Math.min(1, t * 2); }
+      if (this.ann.key === 'out') { const u = Math.min(1, (now - this.ann.out) / 300); k *= 1 - 0.06 * u; op *= 1 - u; }
+      c.save(); c.globalAlpha = op; c.translate(960, 300);   // the free strip between the health bars and the fighters' heads
+      c.scale(k, k); if (sub) this.shade(0, 0, 460, 110, 0.5); c.transform(1, 0, -0.105, 1, 0, 0);
+      this.text(main, 0, 0, note ? 84 : end ? 120 : 112, note ? '#ffc21a' : end ? '#ff4034' : '#f4efe6', 7, { shadow: 4, spacing: 4 });
+      if (sub) this.text(sub, 0, 46, 36, '#ffd45a', 6, { font: "'Barlow Condensed', 'Arial Narrow', sans-serif", spacing: 8 });
       c.restore();
     }
-    [[c1, 70, 'left'], [c2, 1850, 'right']].forEach(([C, x, al]) => {
-      if (!C.on) return;
-      if (C.b) this.text(C.b, x, 420, 150, '#ffc21a', 8, { align: al, italic: true, shadow: 6 });
-      this.text(C.s, x, C.b ? 470 : 360, 48, '#f4efe6', 6, { align: al, italic: true, spacing: 4, shadow: 4 });
-      if (C.e) this.text(C.e, x, C.b ? 505 : 395, 28, '#ffd9d9', 0, { align: al, font: "'Barlow Condensed', 'Arial Narrow', sans-serif", spacing: 3, shadow: 2 });
+    if (!this.ann.key || G.phase === 'fight') [[c1, 60, 'left'], [c2, 1860, 'right']].forEach(([C, x, al]) => {   // each fighter's own lane; quiet while a big call is up
+      if (!C.on) return; const dir = al === 'left' ? 1 : -1, ui = "'Barlow Condensed', 'Arial Narrow', sans-serif"; c.save(); c.globalAlpha = C.a; this.shade(x + dir * 110, 292, 330, 100, 0.6);
+      if (C.b) { this.text(C.b, x, 300, 92, '#ffc21a', 6, { align: al, italic: true, shadow: 3 }); const w = c.measureText(C.b).width; this.text(C.s, x + dir * (w + 16), 300, 34, '#f4efe6', 5, { align: al, italic: true, spacing: 3 }); }
+      else this.text(C.s, x, 300, 40, '#f4efe6', 5, { align: al, italic: true, spacing: 3 });
+      if (C.e) this.text(C.e, x, 348, 38, '#ffd45a', 6, { align: al, italic: true, spacing: 2 });
+      c.restore();
     });
     this.tex.needsUpdate = true;
   },
