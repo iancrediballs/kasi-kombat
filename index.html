@@ -596,10 +596,10 @@ const AU = {
   /* ── music: Ian's tracks (music/ next to the game, list baked in at build) with the synth gqom loop as fallback ── */
   track: null, trackName: '',
   /* music sits under the fight: each track trimmed to one loudness, and ducked while anyone is talking */
-  MUSIC_BASE: 0.55, duck: 1,
+  MUSIC_BASE: 0.85, duck: 1,
   musicVol(name) { return clamp(this.MUSIC_BASE * Math.pow(10, (MUSIC_DB[name] || 0) / 20) * this.duck, 0, 1); },
   duckTick() {
-    const want = this.busy() ? 0.5 : 1; this.duck += (want - this.duck) * (want < this.duck ? 0.35 : 0.08);   // fast down, slow back up
+    const want = this.busy() ? 0.6 : 1; this.duck += (want - this.duck) * (want < this.duck ? 0.35 : 0.08);   // fast down, slow back up
     if (this.track && !this.track.paused && !this.fading) this.track.volume = this.musicVol(this.trackName);
   },
   playTrack(seed, opt = {}) {   // seed: a MUSIC_MAP key (stage / 'finale' / 'mutality') or a number; opt.random: start at a random point; opt.restart: always from the top; opt.once: no loop
@@ -827,7 +827,7 @@ async function setStage(key) {
   const k = (CAM_D + STAGE.zb) / CAM_D, w = STAGE.imgW, h = w * t.image.height / t.image.width;
   const groundY = VH * GROUND_SCREEN - VH * GROUND_SCREEN * k, cy = groundY + (cfg.floor - 0.5) * h;
   bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, depthWrite: false }));
-  bgMesh.position.set(0, cy, -STAGE.zb); bgMesh.renderOrder = 0; scene.add(bgMesh);
+  STAGE.pic = { w, h, cy }; bgMesh.position.set(0, cy, -STAGE.zb); bgMesh.renderOrder = 0; scene.add(bgMesh);
   const img2world = (u, v) => new THREE.Vector3((u - 0.5) * w, cy + (0.5 - v) * h, -STAGE.zb + 2);
   for (const [u, v, size, col, kind] of cfg.lights) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: glowTex(), color: col, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
@@ -1070,22 +1070,42 @@ const GORE = {
 
 /* ── CROWD: background spectators per stage (Kit 5 sheets: 4 people × 2 frames). They idle-swap frames,
    and cheer (frame B + a hop) on heavy hits, supers and KOs. ── */
+/* Where each person stands in the stage picture: [across, down to the feet] as shares of the picture, in sheet order.
+   They are fixed to the picture, so they never slide over the scenery. `art` evens out sheets drawn smaller. */
+const CROWD_AT = {
+  boetie: { at: [[0.355, 0.815], [0.75, 0.83], [0.85, 0.81], [0.64, 0.805]] },
+  boet: { at: [[0.135, 0.833], [0.865, 0.833], [0.7, 0.835], [0.295, 0.833]] },
+  bra: { art: 1.12, at: [[0.3, 0.835], [0.69, 0.835], [0.145, 0.835], [0.85, 0.835]] },
+  babes: { at: [[0.775, 0.8], [0.665, 0.825], [0.87, 0.81], [0.29, 0.825]] },
+  officer: { at: [[0.3, 0.81], [0.15, 0.8], [0.8, 0.815], [0.88, 0.81]] },
+  tannie: { at: [[0.265, 0.815], [0.67, 0.805], [0.765, 0.825], [0.86, 0.81]] },
+  sangoma: { at: [[0.31, 0.835], [0.7, 0.835], [0.83, 0.84], [0.15, 0.84]] },
+  bru: { at: [[0.3, 0.835], [0.13, 0.835], [0.69, 0.82], [0.83, 0.83]] },
+  baas: { at: [[0.16, 0.835], [0.32, 0.83], [0.69, 0.83], [0.85, 0.835]] },
+};
+/* the colour of the picture behind a person: they are tinted towards it, so they sit back in the scene */
+function picColour(img, u, v) {
+  const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'), w = img.width, h = img.height;
+  x.drawImage(img, Math.max(0, u - 0.07) * w, (v - 0.25) * h, 0.14 * w, 0.25 * h, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data;
+  return new THREE.Color().setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace);
+}
 const CROWD = {
   ppl: [], key: null, hype: 0,
   async build(key) {
     this.clear(); this.key = key; const C = (ASSETS.crowds || {})[key]; if (!C) return;
     if (!STAGE.tex['crowd_' + key]) STAGE.tex['crowd_' + key] = await tex(C.img);
     if (STAGE.key !== key) return;
-    const T = STAGE.tex['crowd_' + key], AW = C.meta.w || 2048, AH = C.meta.h, z = -260, sc = (CAM_D + 0) / CAM_D;
+    const T = STAGE.tex['crowd_' + key], AW = C.meta.w || 2048, AH = C.meta.h, W = CROWD_AT[key], pic = STAGE.pic, floor = STAGES[key].floor;
     const frameTex = fr => { const t = T.clone(); t.needsUpdate = true; t.repeat.set(fr.w / AW, fr.h / AH); t.offset.set(fr.x / AW, 1 - (fr.y + fr.h) / AH); return t; };
-    const spots = [-ARENA * 1.05, -ARENA * 0.55, ARENA * 0.55, ARENA * 1.05].sort(() => Math.random() - 0.5);
     for (let n = 0; n < 4; n++) {
       const A = C.meta.frames[n * 2], B = C.meta.frames[n * 2 + 1]; if (!A || !B) continue;
-      const k = 1.0 * sc, w = A.w * k, h = A.h * k, x = spots[n] + rnd(-80, 80), face = x > 0 ? -1 : 1;
+      const [u, v] = W.at[n], deep = (v - 0.5) / (floor - 0.5);   // further up the picture = further away = smaller
+      const k = 680 / 480 * deep * (W.art || 1), w = A.w * k, h = A.h * k, x = (u - 0.5) * pic.w, y = pic.cy + (0.5 - v) * pic.h, face = u > 0.5 ? -1 : 1, air = picColour(STAGE.tex[key].image, u, v), haze = Math.max(air.r, air.g, air.b) < 0.12 ? 0.16 : 0.24;   // dark stages need less
       const mat = new THREE.MeshBasicMaterial({ map: frameTex(A), transparent: true, depthWrite: false, depthTest: false, color: new THREE.Color(0.8, 0.8, 0.84) });
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); m.scale.set(w * face, h, 1); m.position.set(x, h / 2, z); m.renderOrder = 3; scene.add(m);
+      mat.onBeforeCompile = sh => { sh.uniforms.air = { value: air }; sh.uniforms.haze = { value: haze }; sh.fragmentShader = 'uniform vec3 air; uniform float haze;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, air, haze);\n#include <opaque_fragment>'); };
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); m.scale.set(w * face, h, 1); m.position.set(x, y + h / 2, 4 - STAGE.zb); m.renderOrder = 3; scene.add(m);
       const hB = B.h * k;
-      this.ppl.push({ m, tA: mat.map, tB: frameTex(B), h, hB, w, wB: B.w * k, face, b: 0, next: rnd(40, 120), hop: 0, ph: rnd(0, 6) });
+      this.ppl.push({ m, u, v, y, haze, tA: mat.map, tB: frameTex(B), h, hB, w, wB: B.w * k, face, b: 0, next: rnd(40, 120), hop: 0, ph: rnd(0, 6) });
     }
   },
   cheer(p = 1) { this.hype = Math.max(this.hype, 30 * p); for (const q of this.ppl) if (Math.random() < 0.5 + 0.3 * p) q.hop = Math.max(q.hop, rnd(10, 16) * p); },
@@ -1096,7 +1116,7 @@ const CROWD = {
       if (this.hype <= 0 && tk >= q.next) q.next = tk + rnd(40, 140);
       if (want !== q.b) { q.b = want; q.m.material.map = want ? q.tB : q.tA; q.m.material.needsUpdate = true; q.m.scale.set((want ? q.wB : q.w) * q.face, want ? q.hB : q.h, 1); }
       q.hop *= 0.86; const bob = Math.abs(Math.sin(tk * 0.35 + q.ph)) * q.hop;
-      q.m.position.y = (q.b ? q.hB : q.h) / 2 + bob;
+      q.m.position.y = q.y + (q.b ? q.hB : q.h) / 2 + bob;
       const L = STAGE.rimL || 1; q.m.material.color.setScalar(0.62 + 0.22 * Math.min(1, L));
     }
   },
@@ -1242,6 +1262,12 @@ const LINES = {
    opts: v forward speed · reach hit-box length · hold [dx, dy, rot] carries the opponent · pull drags them in ·
    fx: ball | stone | rope | cuffs | siren | bones | spirit | beam | cash | crash | stomp | flash
    Used only when the fighter's atlas has the frames (sp1…); otherwise the generic super plays. ── */
+/* Super drawings that came back from the art tool at the wrong size, matched to the fighter's normal head and body.
+   Take a fighter out of here when their redrawn sheet (Kit 8) goes in. */
+const SIZE_FIX = {
+  bru: { sp2: 1.08, sp3: 1.09, sp4: 1.05, sp5: 1.07, sp6: 1.06, sp7: 1.09, sp8: 1.05, sp9: 1.03, sp10: 1.07, sp11: 1.07, sp12: 1.08, sp13: 1.08, sp14: 1.08, sp15: 1.09, sp16: 1.03 },
+  babes: { sp1: 0.94, sp2: 0.94, sp3: 0.94, sp4: 0.94, sp5: 0.94, sp6: 0.94, sp7: 0.94, sp8: 0.94 },
+};
 const SUPSEQ = {
   boetie: [[1, 8], [2, 8, 'h', { fx: 'ball', reach: 1100 }], [3, 7], [4, 5, 'h', { fx: 'stone', reach: 1100 }], [5, 6], [4, 5, 'h', { fx: 'stone', reach: 1100 }], [6, 6, 0, { v: 12 }], [7, 10, 'H', { v: 10 }], [8, 22]],
   boet: [[1, 7, 'h', { v: 14 }], [2, 8, 0, { hold: [-150, 230, 1.2] }], [3, 12, 0, { hold: [-280, 560, 1.57] }], [4, 12, 0, { hold: [-280, 560, 1.57], v: 6 }], [5, 9, 'H', { box: [-60, 0, 340, 700], kb: [4, 6], slam: 1 }], [6, 8, 'h', { box: [40, 0, 300, 140], kb: [2, 2] }], [7, 12], [8, 20]],
@@ -1535,7 +1561,7 @@ async function loadAtlases() {
   for (const k of [...ROSTER, 'baas']) {
     const t = await tex(ASSETS[k].img);
     t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true;
-    ATLAS[k] = { tex: t, meta: ASSETS[k].meta, img: t.image };
+    ATLAS[k] = { tex: t, meta: ASSETS[k].meta, img: t.image }; for (const [n, v] of Object.entries(SIZE_FIX[k] || {})) { const i = ASSETS[k].meta.extra[n]; if (i != null) ASSETS[k].meta.frames[i].s = v; }
     buildChar(k);
   }
 }
@@ -1937,7 +1963,6 @@ class Fighter {
     if (this.state === 'dash') rot = this.facing * -0.08;
     if (this.state === 'move' && this.move.superman && this.c.pose.sman == null) { rot = -this.facing * 1.45; pc = this.vis.A.meta.frames[this.pose()].h * this.c.S * 0.5; }   // interim superman: arm-up pose laid flat
     if (this.state === 'move' && this.move.upper) { const t = this.mt; y += t > 6 && t < 20 ? Math.sin((t - 6) / 14 * Math.PI) * 70 * this.c.k : 0; }
-    if (this.state === 'move' && this.move.power) { const t = this.mt / this.total, g = 1 + 0.14 * Math.sin(Math.PI * Math.min(1, t * 1.4)); sx *= g; sy *= g; }   // power moves swell
     if (this.state === 'victory' && this._landed) sy *= 1 + Math.sin(time * 5) * 0.012;
     if (G.hitStop > 0 && this.state === 'hit') x += (Math.random() - 0.5) * 12;
     if (this.state === 'idle' || this.state === 'walk') sy *= 1 + Math.sin(time * 3.2 + this.side) * 0.006;
@@ -2781,7 +2806,7 @@ const CINE = {
      projectile it throws)  3) last hit lands: snap wide on the victim, then hand the camera back */
   superStart(f) {   // keep both fighters in frame: a gentle settle, letterbox + dim + cut-in do the drama
     this.mut = null; this.sup = { f, t: 0, stage: 1, end: 0 };
-    const o = f.opp; this.set({ x: () => (f.x + o.x) / 2, y: VH * GROUND_SCREEN, zoom: () => clamp(0.94 + Math.abs(f.x - o.x) / 4200, 0.94, 1.08), roll: 0, k: 0.05 });
+    const o = f.opp; this.set({ x: () => (f.x + o.x) / 2, y: VH * GROUND_SCREEN, zoom: () => fightZoom([f, o]), roll: 0, k: 0.08 });   // same framing as the fight: a zoom here made everyone look as if they changed size
   },
   tickSuper() {
     const S = this.sup; if (!S) return; const f = S.f; S.t++;
@@ -3009,11 +3034,12 @@ async function attract() {
 }
 
 /* ─────────────────────────── CAMERA ─────────────────────────── */
+function fightZoom(ps) { return clamp(1 + (Math.abs(ps[0].x - ps[1].x) - 700) / 2600, 0.92, 1.12) * (ps.some(f => f.c.boss) ? 1.06 : 1); }
 function updateCamera() {
   const ps = G.p.filter(f => !f.hidden);
   let tx = 0, tz = cam.tZoom, ty = VH * GROUND_SCREEN;
   if (ps.length) tx = ps.reduce((a, f) => a + f.x, 0) / ps.length;
-  if (ps.length === 2) { const sep = Math.abs(ps[0].x - ps[1].x); tz = cam.tZoom * clamp(1 + (sep - 700) / 2600, 0.92, 1.12); ty += Math.max(0, Math.max(ps[0].y, ps[1].y) - 260) * 0.45; if (ps.some(f => f.c.boss)) tz *= 1.06; }
+  if (ps.length === 2) { tz = cam.tZoom * fightZoom(ps); ty += Math.max(0, Math.max(ps[0].y, ps[1].y) - 260) * 0.45; }
   if (cam.focus) { tx = cam.focus.x; tz = cam.tZoom * 0.82; ty = VH * GROUND_SCREEN * 0.82 + 40; }
   if (G.phase === 'title') { tx = Math.sin(G.time * 0.12) * 240; tz = 1.02; }
   const halfW = VW / 2 * tz; tx = clamp(tx, -ARENA + halfW * 0.92, ARENA - halfW * 0.92);
