@@ -2034,7 +2034,7 @@ class Fighter {
     const rt = this.state === 'air' ? this.rollT() : null;
     if (rt != null) {   // somersault in the direction of travel, ease in/out so it whips through the middle
       const e = rt < 0.5 ? 4 * rt * rt * rt : 1 - Math.pow(-2 * rt + 2, 3) / 2;
-      rot = -this.facing * this.jdir * e * Math.PI * 2 + this.facing * (ROLL_OFF[this.key] || 0);   // the roll frame's own tilt is cancelled, so the flip starts and ends upright
+      rot = -this.facing * this.jdir * e * Math.PI * 2 + this.facing * (ROLL_BACK.has(this.key) ? -1 : 1) * (ROLL_OFF[this.key] || 0);   // the roll frame's own tilt is cancelled, so the flip starts and ends upright
       const P = this.c.pose, fj = this.vis.A.meta.frames[P.jmp]; pc = fj.h * (fj.s || 1) * this.c.S * 0.5;   // spin about the jump pose's centre: no vertical pop
     }
     if (this.state === 'dash') rot = this.facing * -0.08;
@@ -2043,7 +2043,7 @@ class Fighter {
     if (this.state === 'victory' && this._landed) sy *= 1 + Math.sin(time * 5) * 0.012;
     if (G.hitStop > 0 && this.state === 'hit') x += (Math.random() - 0.5) * 12;
     if (this.state === 'idle' || this.state === 'walk') sy *= 1 + Math.sin(time * 3.2 + this.side) * 0.006;
-    const fc = this.state === 'down' && this.c.pose.downFlip ? -this.facing : this.facing;   // sheets whose lying-down frame was drawn head-first the other way
+    const fc = (this.state === 'down' && this.c.pose.downFlip) || (ROLL_BACK.has(this.key) && this.c.pose.roll != null && this.pose() === this.c.pose.roll) ? -this.facing : this.facing;   // sheets whose lying-down frame was drawn head-first the other way
     this.vis.set(this.pose(), x, y, fc, rot, sx, sy, pc);
     this.vis.uni('flash', Math.max(0, this.flash)); this.vis.uni('time', time);
     const cfg = STAGE.cfg || STAGES.officer, L = STAGE.rimL, R = STAGE.rimR;
@@ -2053,6 +2053,7 @@ class Fighter {
 }
 
 /* how far each sheet's curled somersault frame is already rotated (radians, source facing right): undone during the flip */
+const ROLL_BACK = new Set(['babes', 'bra', 'sangoma', 'baas']);   // their tucked drawing faces the other way, so it is mirrored: without this a forward flip looks like a backward roll
 const ROLL_OFF = { boetie: Math.PI, bra: 2.36, babes: 3.0, sangoma: Math.PI / 2, bru: Math.PI, baas: 2.4 };
 
 /* ─────────────────────────── AI ─────────────────────────── */
