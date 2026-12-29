@@ -1650,7 +1650,7 @@ function buildChar(key) {
     UPPER: { seq: [[P.crouch, 5], [P.up1 != null ? P.up1 : P.crouch, 2], [P.up2 != null ? P.up2 : P.win, 11], [P.pR, 18]], crouch: true, upper: true, lift: true,
       hits: [H(6, 14, B(10, 140, 210, 560), D(120), { heavy: true, kb: [3, 27], hs: 30, bs: 9, push: 4, bpush: 2 })] },
     RUSH: { seq: [[P.kC, 6], [P.rush, 18], [P.kR, 12]], hits: [H(6, 23, B(40, 200, 350, 420), D(115), { heavy: true, kb: [13, 17], bs: 12, push: 16, bpush: 3 })], vel: [[5, 23, 21]], name: d.rush, power: true },
-    THROW: { seq: [[P.pA, 10], [P.pB, 24]], name: 'THROW' },
+    THROW: { seq: [[P.pA, 8], [P.crouch, 5], [P.up1 != null ? P.up1 : P.guard, 6], [P.up2 != null ? P.up2 : P.win, 11], [P.pB, 16], [P.guard, 10]], name: 'THROW' },   // reach, dip, lift, hold and turn, slam
     SUP: { seq: [[P.win, 8], [P.pA, 7], [P.pB, 6], [P.pA, 7], [P.kC, 8], [P.kB, 16], [P.kR, 14]], hits: [H(8, 14, B(60, 280, 330, 430), D(55), { hs: 30, bpush: 2 }), H(15, 20, B(60, 280, 330, 430), D(55), { hs: 30, bpush: 2 }), H(21, 27, B(60, 280, 330, 430), D(55), { hs: 30, bpush: 2 }), H(28, 44, B(50, 200, 390, 420), D(150), { heavy: true, kb: [17, 24], bs: 12, bpush: 3 })], vel: [[8, 44, 13]], name: d.sup, power: true },
   };
   const us = buildSuper(key, P, B, D, d.sup); if (us) moves.SUP = us;
@@ -1839,7 +1839,7 @@ class Fighter {
     this.x = this.side === 0 ? -380 : 380; this.y = 0; this.vx = 0; this.vy = 0; this.facing = this.side === 0 ? 1 : -1;
     this.hp = 1000; this.state = 'idle'; this.st = 0; this.move = null; this.mname = ''; this.mt = 0; this.hitsDone = new Set();
     this.stun = 0; this.juggle = 0; this.flash = 0; this.dirs = []; this.buf = {}; this.connected = false; this.jumpAtk = false; this.rot = 0;
-    this.comboTaken = 0; this.comboDmg = 0; this.hidden = false; this.sx = 1; this.sy = 1; this.invuln = 0; this.aiCmd = null; this.lunge = 0; this.dizzyNext = false; this.ko = false; this.sq = 0; this.sqv = 0; this.sqA = 0; this.sqT = 0; this.vlx = 0; this.vly = 0; this.daze = 0; this.dazeQuiet = 0; this.dazeImmune = 0; this.dizzyT = 0; this.dazePending = false; this.poseOv = null; this._finHit = false; this._landed = false;
+    this.comboTaken = 0; this.comboDmg = 0; this.hidden = false; this.sx = 1; this.sy = 1; this.invuln = 0; this.aiCmd = null; this.lunge = 0; this.dizzyNext = false; this.ko = false; this.sq = 0; this.sqv = 0; this.sqA = 0; this.sqT = 0; this.vlx = 0; this.vly = 0; this.daze = 0; this.dazeQuiet = 0; this.dazeImmune = 0; this.dizzyT = 0; this.dazePending = false; this.poseOv = null; this._throw = null; this.grab = null; this._finHit = false; this._landed = false;
     this.vis.uni('sink', 0); this.vis.uni('dissolve', 0); this.vis.uni('tint', this.tintCol || new THREE.Color(0.95, 0.95, 1)); this.vis.uni('alpha', 1);
   }
   spring() {
@@ -2024,6 +2024,7 @@ class Fighter {
   pose() {
     const P = this.c.pose, s = this.state;
     if (this.poseOv != null) return this.poseOv;
+    if (s === 'grabbed' && this.grab != null) return this.grab;
     if (s === 'victory') return this.st < 10 ? (P.vic1 != null ? P.vic1 : P.crouch) : !this.grounded ? (P.vic2 != null ? P.vic2 : P.jmp != null ? P.jmp : P.jump) : (P.vic3 != null ? P.vic3 : P.win);
     const loop = (seq, spd) => { const n = seq.length, t = Math.floor(G.tick / spd) % n; return seq[t]; };
     if (s === 'move') return this.moveFrame();
@@ -2056,7 +2057,7 @@ class Fighter {
     if (this.state === 'hit') rot = this.facing * (hr ? 0.16 : 0.07 * Math.max(0, 1 - this.st / 8));
     if (this.state === 'dizzy') { rot = Math.sin(time * 4) * (this.c.pose.dzA != null ? 0.03 : 0.09) + (hr ? this.facing * 0.1 : 0); x += Math.sin(time * 4) * 8; }
     if (this.state === 'down') y = this.c.pose.down != null ? 0 : 22 * this.c.k;
-    let pc = false;
+    let pc = this.state === 'grabbed' && this.grab != null;   // held in a throw: turns about the middle of the body, not the feet
     const rt = this.state === 'air' ? this.rollT() : null;
     if (rt != null) {   // somersault in the direction of travel, ease in/out so it whips through the middle
       const e = rt < 0.5 ? 4 * rt * rt * rt : 1 - Math.pow(-2 * rt + 2, 3) / 2;
@@ -2262,7 +2263,12 @@ const G = {
     ci.classList.remove('go'); void ci.offsetWidth; ci.classList.add('go');
     FX.burst(f.x, 300 * f.c.k, { n: 60, col: [1, 0.85, 0.3], speed: 26, flare: 900 });
   },
-  throwStart(f) { const o = f.opp; o.setState('grabbed'); o.vx = o.vy = 0; f._throw = { t: 0, from: o.x, to: clamp(f.x - f.facing * 220, -ARENA + 90, ARENA - 90) }; },
+  /* a throw in five parts: grab (1-8), dip (9-13), lift (14-19), hold overhead and turn (20-30), slam (31-40).
+     The victim goes over to the other side; with a wall behind the thrower there is no room, so then it goes forward */
+  throwStart(f) {
+    const o = f.opp, A = o.vis.A.meta.frames, P = o.c.pose, d = A[P.down != null ? P.down : P.launch], room = 110 * f.c.kx + Math.max(d.ax, d.w - d.ax) * o.vis.S * (d.s || 1) + 20, back = Math.abs(f.x - f.facing * room) <= ARENA - 90;
+    o.setState('grabbed'); o.vx = o.vy = 0; o.rot = 0; o.grab = P.hurt; f.invuln = 41; f._throw = { t: 0, from: o.x - f.x, back, room };
+  },
   async start(mode) {
     this.mode = mode; this.wins = [0, 0]; this.round = 1; this.sudden = false; this.draws = 0;
     this.p.forEach(f => f.vis.dispose());
@@ -2623,12 +2629,22 @@ const G = {
   },
   tickThrow() {
     for (const f of this.p) {
-      if (!f._throw) continue; const T = f._throw, o = f.opp; T.t++;
-      const k = clamp(T.t / 24, 0, 1);
-      o.x = lerp(T.from, T.to, k); o.y = Math.sin(k * Math.PI) * 300; o.rot = -f.facing * k * Math.PI;
-      if (T.t === 24) {
-        f._throw = null; o.y = 0; o.setState('down'); o.rot = o.c.pose.down != null ? 0 : f.facing * Math.PI / 2;   // a drawn lying-down frame is already flat: rotating it stood them on their head o.facing = f.facing; f.facing *= -1;
-        o.hp = Math.max(0, o.hp - Math.round(130 * (o.c.armor || 1))); o.flash = 0.6; this.hitStop = 10; this.shake(22); AU.play('fall'); AU.play('hitH'); FX.slam(o.x); FX.impact(o.x, 60, f.facing, true, false, o);
+      if (!f._throw) continue; const T = f._throw, o = f.opp, P = o.c.pose, t = ++T.t, ez = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); };
+      if (o.state !== 'grabbed' || f.state !== 'move' || f.mname !== 'THROW') { f._throw = null; f.invuln = 0; o.grab = null; o.rot = 0; if (o.state === 'grabbed') { o.vx = o.vy = 0; o.setState(o.y > 0 ? 'launch' : 'idle'); } continue; }
+      const F = f.vis.A.meta.frames, size = i => F[i].h * f.vis.S * (F[i].s || 1), pa = F[f.c.pose.pA], arm = (pa.w - pa.ax) * f.vis.S * (pa.s || 1) * 0.78, top = Math.min(500, size(f.c.pose.up2 != null ? f.c.pose.up2 : f.c.pose.win) * 0.76), D = f.facing;
+      if (t <= 8) { o.x = f.x + lerp(T.from, D * arm, ez(t / 6)); if (t === 6) { AU.play('hitL', 0.7); FX.dust(o.x, 6, 0.5); this.shake(4); } }   // a hand on the collar
+      else if (t <= 13) { const u = ez((t - 8) / 5); o.grab = P.airHit != null ? P.airHit : P.hurt; o.x = f.x + D * lerp(arm, arm * 0.8, u); o.y = lerp(0, 70, u); if (t === 9) f.bump(-0.12); }
+      else if (t <= 19) { const u = ez((t - 13) / 6); if (t > 16 && P.fall != null) o.grab = P.fall; o.x = f.x + D * lerp(arm * 0.8, 30, u); o.y = lerp(70, top, u); if (t === 14) { AU.play('whoosh', 0.9); AU.play(['babes', 'tannie', 'sangoma'].includes(f.key) ? 'gruntF' : f.key === 'boetie' ? 'gruntK' : 'grunt'); f.bump(0.14); } }
+      else if (t <= 30) {
+        if (t === 25 && T.back) { f.facing *= -1; o.facing *= -1; f.bump(-0.08); FX.dust(f.x, 6, 0.5); }
+        o.x = f.x + f.facing * 30; o.y = top + Math.sin((t - 19) / 11 * Math.PI) * 10; if (t === 30) AU.play('whooshH', 1.2);
+      } else {   // over and down: a lying body turns head-first, then flat on the back
+        const u = (t - 30) / 10; o.x = f.x + D * lerp(30, T.room, 1 - (1 - u) * (1 - u)); o.y = Math.max(0, lerp(top, 0, u * u)); o.rot = -D * Math.sin(u * Math.PI) * 0.35;
+      }
+      if (t === 40) {
+        f._throw = null; o.grab = null; o.y = 0; o.vy = 0; o.setState('down'); o.rot = P.down != null ? 0 : D * Math.PI / 2;   // a drawn lying-down frame is already flat: rotating it stood them on their head
+        o.bump(-0.2); o.hp = Math.max(0, o.hp - Math.round(130 * (o.c.armor || 1))); o.flash = 0.6; this.hitStop = 10; this.shake(22); AU.play('fall'); AU.play('hitH'); FX.slam(o.x); FX.impact(o.x, 60, D, true, false, o);
+        if (this.mode === 'train' && o.side === 1) { o.comboTaken = Math.max(1, o.comboTaken); if (o.hp <= 0) o.hp = 1000; }   // the dummy fills up again, as after any hit
         f.meter = Math.min(100, f.meter + 12); UI.hud(); if (o.hp <= 0 && this.phase === 'fight') { this.endRound(f, false); o.ko = true; }
       }
     }
