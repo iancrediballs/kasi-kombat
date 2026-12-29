@@ -207,6 +207,7 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
 #scene.film #sc-tag{position:absolute;left:60px;top:26px;font-size:38px;margin:0}
 #scene.film .sc-row{height:auto;justify-content:center;width:1500px}#scene.film .sc-bub{flex:1;min-height:0;padding:10px 34px 12px;border-radius:10px;background:rgba(8,6,14,.82);color:#fff;border-width:2px;box-shadow:none}#scene.film .sc-bub::after{display:none}
 #scene.film #sc-txt{font-size:38px;min-height:44px;text-align:center}#scene.film #sc-who{text-align:center;margin:0 0 4px}#scene.film #sc-who:empty{display:none}#scene.film .sc-bub[hidden]{display:none}#scene.film .press{font-size:20px;opacity:.6;margin-top:10px;position:relative}
+#comic{display:none;position:absolute;inset:0;width:100%;height:100%}#scene.comic #comic{display:block}#scene.comic .sc-row,#scene.comic #sc-tag{visibility:hidden}#scene.film.comic .press{position:absolute;right:52px;bottom:46px;margin:0;padding:5px 16px;background:rgba(8,6,14,.72);opacity:.75}
 #film-cut{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .25s;pointer-events:none}
 #sc-who{display:block;font-family:var(--display);font-size:32px;letter-spacing:4px;margin-bottom:10px}
 #sc-txt{font-weight:700;font-size:46px;line-height:1.25;margin:0;min-height:120px}
@@ -308,7 +309,7 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
       <p id="on-status"></p>
     </div>
     <div id="netwait" hidden>WAITING FOR OPPONENT…</div>
-    <div class="scr" id="scene" hidden><div id="film-cut"></div><h6 id="sc-tag"></h6><div class="sc-row"><div class="sc-side" id="sc-L"><canvas id="sc-a"></canvas><b id="sc-na"></b></div><div class="sc-bub" id="sc-bub"><span id="sc-who"></span><p id="sc-txt"></p></div><div class="sc-side" id="sc-R"><canvas id="sc-b"></canvas><b id="sc-nb"></b></div></div><div class="press">PRESS J / ENTER / A &nbsp;·&nbsp; ESC TO SKIP</div></div>
+    <div class="scr" id="scene" hidden><div id="film-cut"></div><canvas id="comic" width="1920" height="1080"></canvas><h6 id="sc-tag"></h6><div class="sc-row"><div class="sc-side" id="sc-L"><canvas id="sc-a"></canvas><b id="sc-na"></b></div><div class="sc-bub" id="sc-bub"><span id="sc-who"></span><p id="sc-txt"></p></div><div class="sc-side" id="sc-R"><canvas id="sc-b"></canvas><b id="sc-nb"></b></div></div><div class="press">PRESS J / ENTER / A &nbsp;·&nbsp; ESC TO SKIP</div></div>
     <div class="scr shade" id="cont" hidden><canvas id="cont-art"></canvas><h3 id="cont-h">CONTINUE?</h3><div class="n" id="cont-n">9</div><div class="press">PRESS J / ENTER / A</div></div>
 
     <div class="scr shade" id="pause" hidden>
@@ -2605,10 +2606,10 @@ const G = {
 const sentences = txt => (txt.match(/[^.!?]+[.!?]+/g) || [txt]).map(x => x.trim());
 const FILM = {
   on: false, run: 0, i: -1, t: 0, beats: [], objs: [], cast: {}, hold: false, full: false, done: null,
-  play(beats, { tag = '', boss = false, music, done }) {
+  play(beats, { tag = '', boss = false, music, comic, done }) {
     this.close(); this.on = true; this.beats = beats; this.i = -1; this.done = done; this.run++;
     G.phase = 'scene'; UI.show('scene'); $('hud').hidden = true; $('scene').classList.add('film'); $('sc-tag').textContent = tag; $('sc-tag').className = boss ? 'boss' : ''; ARC.typing = false;
-    if (music) AU.startMusic(music); this.next();
+    if (comic) { COMIC.open(...comic); COMIC.beats = beats.length; } if (music) AU.startMusic(music); this.next();
   },
   actor(k) { return this.cast[k]; },
   async next() {
@@ -2634,15 +2635,105 @@ const FILM = {
     if (!this.on || this.hold) return; const b = this.beats[this.i], t = ++this.t;
     for (const f of G.p) { f.st++; f.spring(); }
     if (b.text && !this.full) { const n = Math.floor(t * 0.8); if (n >= b.text.length) this.full = true; this.caption(b, n); }
-    if (b.who && this.cast[b.who]) this.talk(this.cast[b.who], t); if (b.tick) b.tick(this, t);
+    if (b.who && this.cast[b.who]) this.talk(this.cast[b.who], t); if (b.tick) b.tick(this, t); if (COMIC.on) COMIC.tick(this.i, b, t, this.full ? 1e4 : Math.floor(t * 0.8));
     const read = b.text ? b.text.length / 0.8 + 70 + b.text.length * 1.1 : 0; if (t >= Math.max(b.min || 0, read) && (!AU.busy() || t > 1500)) this.next();
   },
   talk(f, t) { const P = f.c.pose, G4 = [P.introB, P.vic1, P.introA, P.guard].filter(i => i != null); if (t % 40 === 1 && (!this.full || AU.busy() || t < 45)) { f.poseOv = G4[Math.floor(t / 40) % G4.length]; f.bump(0.05); } if (t % 40 === 1 && f.poseOv == null) f.poseOv = G4[0]; },
   walk(f, to, sp = 5) { const d = to - f.x; if (Math.abs(d) <= sp) { f.x = to; if (f._walking) { f._walking = false; f.poseOv = null; } return true; } f._walking = true; f.x += Math.sign(d) * sp; f.poseOv = f.c.pose.walk[Math.floor(this.t / 7) % f.c.pose.walk.length]; return false; },
   press() { if (this.hold) return; const b = this.beats[this.i]; if (!this.full) { this.full = true; this.caption(b, 0); } else { AU.play('select'); this.next(); } },
   clear() { this.objs.forEach(o => scene.remove(o)); this.objs = []; FX.clear(); post.darkT = 0; },
-  close() { this.run++; this.on = false; this.hold = false; this.clear(); Object.values(this.cast).forEach(f => f.vis.dispose()); if (Object.keys(this.cast).length) G.p = []; else { G.p.forEach(f => f.vis.dispose()); G.p = []; } this.cast = {}; CINE.end(); $('scene').classList.remove('film'); $('film-cut').style.opacity = 0; },
+  close() { this.run++; this.on = false; this.hold = false; this.clear(); Object.values(this.cast).forEach(f => f.vis.dispose()); if (Object.keys(this.cast).length) G.p = []; else { G.p.forEach(f => f.vis.dispose()); G.p = []; } this.cast = {}; CINE.end(); COMIC.close(); $('scene').classList.remove('film'); $('film-cut').style.opacity = 0; },
   end() { const d = this.done; this.done = null; AU.hush(); this.close(); if (d) d(); },
+};
+/* ── COMIC: a scene told as a page of comic panels, drawn over the film. The film still runs underneath: it keeps the words, the voices,
+   the timing and the skipping. Each beat is one row of the page and the camera slides down to it. Better art later: only art() has to change. ── */
+const COMIC = {
+  on: false, cv: null, cx: null, me: '', them: '', row: -1, t: 0, y: 0, ages: [], art_: {}, boxes: { bubble: null, heads: [] }, words: '', panels: 0, cost: 0, last: 0, hit: 0,
+  LOOK: { bru: { say: ['vic3', 'guard'], hear: 'guard', strike: 'pB', tint: '#ffb52e', deep: '#2a1206' }, babes: { say: ['introA', 'guard'], hear: 'pR', strike: 'pB', tint: '#ff4fb0', deep: '#2b0630' } },
+  has(a, b) { return !!(this.LOOK[a] && this.LOOK[b]); },
+  open(me, them) { Object.assign(this, { on: true, me, them, row: -1, t: 0, y: 0, ages: [], hit: 0, cost: 0 }); this.cv = $('comic'); this.cx = this.cv.getContext('2d'); this.cx.fillStyle = '#08060c'; this.cx.fillRect(0, 0, 1920, 1080); $('scene').classList.add('comic'); this.calm = matchMedia('(prefers-reduced-motion:reduce)').matches; },
+  close() { this.on = false; this.art_ = {}; $('scene').classList.remove('comic'); },
+  /* a fighter as a printed figure: thick ink outline, a coloured edge light, dots in the shadow side */
+  art(k, pose, h, flip) {
+    const id = [k, pose, h, flip].join(); if (this.art_[id]) return this.art_[id];
+    const P = CDEF[k].pose, C = CHARS[k].pose, fi = C[pose] ?? C.guard ?? P.guard, m = ATLAS[k].meta.frames[fi], src = frameCanvas(k, fi, h, flip), pad = 26, W = src.width + pad * 2, H = h + pad * 2;
+    const make = f => { const c = document.createElement('canvas'); c.width = W; c.height = H; f(c.getContext('2d')); return c; }, flat = col => make(x => { x.drawImage(src, pad, pad); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, W, H); });
+    const ink = flat('#07040a'), edge = flat(this.LOOK[k].tint), body = make(x => {
+      x.drawImage(src, pad, pad); x.globalCompositeOperation = 'source-atop'; const dark = flip ? 1 : 0;
+      x.fillStyle = 'rgba(8,2,20,.5)'; const s = Math.max(9, h / 120); for (let j = 0, y = 0; y < H; y += s * 0.86, j++) for (let i = j % 2 ? s / 2 : 0; i < W; i += s) { const u = dark ? i / W : 1 - i / W, r = s * 0.62 * clamp((u - 0.5) * 1.7 + (y / H - 0.5) * 0.7, 0, 0.9); if (r > 0.8) { x.beginPath(); x.arc(i, y, r, 0, 7); x.fill(); } }
+    });
+    const cv = make(x => { for (let i = 0; i < 16; i++) x.drawImage(ink, Math.cos(i / 16 * 6.283) * 9, Math.sin(i / 16 * 6.283) * 9); x.drawImage(edge, flip ? -5 : 5, 0); x.drawImage(body, 0, 0); });
+    const s = h / m.h; return this.art_[id] = { cv, ink, ax: pad + (flip ? src.width - m.ax * s : m.ax * s), pad, h };
+  },
+  fig(k, pose, h, x, top, right, a = 1) { const A = this.art(k, pose, h, right); this.cx.globalAlpha = a; this.cx.drawImage(A.cv, x - A.ax, top - A.pad); this.cx.globalAlpha = 1; return [x - h * 0.085, top, h * 0.17, h * 0.155]; },
+  path(pts) { const c = this.cx; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); },
+  /* one panel: it slams in from its own side, draws its inside, then gets its ink frame */
+  panel(pts, t, at, from, inside, sound = true) {
+    if (t < at) return; const u = clamp((t - at) / 9, 0, 1), e = this.calm ? 1 : 1 - (1 - u) ** 3, c = this.cx; this.count++;
+    if (t === at && sound && this.live) { AU.play('land', 0.9 + at * 0.004); this.hit = 7; }
+    c.save(); c.translate(from[0] * (1 - e), from[1] * (1 - e)); this.path(pts); c.save(); c.clip(); inside(t - at); c.restore(); this.path(pts); c.lineJoin = 'miter'; c.lineWidth = 16; c.strokeStyle = '#050308'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#f5efe0'; c.stroke(); c.restore();
+  },
+  back(t, x, y, w, h, col, u0 = 0.5, zoom = 1, dim = 0.45) {   // the stage as a printed background: tinted, with dots
+    const im = STAGE.tex[this.them].image, c = this.cx, z = zoom * (1 + t * 0.00035), r = Math.max(w / im.width, h / im.height) * z, sw = w / r, sh = h / r;
+    c.drawImage(im, clamp((im.width - sw) * u0 + t * 0.12, 0, im.width - sw), (im.height - sh) * 0.55, sw, sh, x, y, w, h); c.fillStyle = `rgba(8,4,16,${dim})`; c.fillRect(x, y, w, h); c.globalCompositeOperation = 'soft-light'; c.fillStyle = col; c.fillRect(x, y, w, h); c.globalCompositeOperation = 'source-over';
+    if (!this.dots) this.dots = c.createPattern((() => { const d = document.createElement('canvas'); d.width = d.height = 14; const q = d.getContext('2d'); q.fillStyle = 'rgba(0,0,0,.4)'; for (const [a, b] of [[3.5, 3.5], [10.5, 10.5]]) { q.beginPath(); q.arc(a, b, 2.3, 0, 7); q.fill(); } return d; })(), 'repeat'); c.fillStyle = this.dots; c.fillRect(x, y, w, h);
+  },
+  rays(x, y, t, col, n = 34, inner = 330) { const c = this.cx; c.fillStyle = col; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + Math.sin(i * 7.7) * 0.07, w = 0.012 + 0.02 * Math.abs(Math.sin(i * 3.1)), r = inner * (1 + 0.35 * Math.sin(i * 5.3 + Math.floor(t / 4) * 2)); c.beginPath(); c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.lineTo(x + Math.cos(a - w) * 2300, y + Math.sin(a - w) * 2300); c.lineTo(x + Math.cos(a + w) * 2300, y + Math.sin(a + w) * 2300); c.closePath(); c.fill(); } },
+  wrap(text, max) { const c = this.cx, L = ['']; for (const w of text.split(' ')) { const s = L[L.length - 1], n = s ? s + ' ' + w : w; if (c.measureText(n).width > max && s) L.push(w); else L[L.length - 1] = n; } return L; },
+  /* a speech bubble with its tail pointing at the mouth; the words appear as they are said */
+  bubble(text, n, near, side, cy, mouth, col, t) {   // near: the edge beside the speaker's head; side: which way the bubble grows
+    const c = this.cx; c.font = '800 54px "Barlow Condensed","Arial Narrow",sans-serif'; let L = this.wrap(text, 540); for (let m = 520; m > 260; m -= 20) { const q = this.wrap(text, m); if (q.length > L.length || q.some(s => c.measureText(s).width > m)) break; L = q; } const w = Math.max(...L.map(s => c.measureText(s).width)) / 2 + 74, h = L.length * 31 + 58, cx = near + side * w, k = this.calm ? 1 : t < 10 ? 1 + Math.sin(t / 10 * 3.14) * 0.12 - (1 - t / 10) * 0.7 : 1;
+    this.words = L.join(' '); this.boxes.bubble = [cx - w, cy - h, w * 2, h * 2];
+    c.save(); c.translate(cx, cy); c.scale(k, k); const ax = mouth[0] - cx, ay = mouth[1] - cy, d = Math.hypot(ax, ay), a = Math.atan2(ay, ax), tip = [ax * (1 - 95 / d), ay * (1 - 95 / d)], shape = g => { c.beginPath(); c.moveTo(Math.cos(a - 0.24) * (w + g) * 0.9, Math.sin(a - 0.24) * (h + g) * 0.9); c.quadraticCurveTo(tip[0] * 0.7, tip[1] * 0.62, tip[0] + Math.cos(a) * g, tip[1] + Math.sin(a) * g); c.quadraticCurveTo(tip[0] * 0.62, tip[1] * 0.74, Math.cos(a + 0.24) * (w + g) * 0.9, Math.sin(a + 0.24) * (h + g) * 0.9); c.closePath(); c.fill(); c.beginPath(); for (let i = 0; i <= 60; i++) { const q = i / 60 * 6.283, co = Math.cos(q), si = Math.sin(q); c.lineTo(Math.sign(co) * Math.abs(co) ** 0.72 * (w + g), Math.sign(si) * Math.abs(si) ** 0.72 * (h + g)); } c.fill(); };
+    c.translate(9, 11); c.fillStyle = col; shape(6); c.translate(-9, -11); c.fillStyle = '#07040a'; shape(7); c.fillStyle = '#fffdf4'; shape(0);
+    c.fillStyle = '#0b0710'; c.textAlign = 'left'; c.textBaseline = 'middle'; let left = n; L.forEach((s, i) => { c.fillText(s.slice(0, Math.max(0, left)), -c.measureText(s).width / 2, (i - (L.length - 1) / 2) * 62 + 3); left -= s.length + 1; }); c.restore();
+  },
+  opening(t) {
+    const A = this.LOOK[this.me], B = this.LOOK[this.them];
+    this.panel([[28, 28], [1892, 28], [1892, 540], [28, 628]], t, 1, [0, -700], q => { this.back(q, 0, 0, 1920, 660, '#8a5cff', 0.5, 1.05, 0.22); const s = clamp(q / 90, 0, 1), e = s * s * (3 - 2 * s); this.fig(this.me, 'guard', 400, lerp(330, 560, e), 196, false); this.fig(this.them, 'guard', 400, lerp(1590, 1360, e), 172, true); });
+    this.panel([[28, 664], [946, 621], [866, 1052], [28, 1052]], t, 34, [-1000, 0], q => { this.back(q, 0, 600, 980, 480, A.tint, 0.2, 2.2, 0.5); this.rays(470, 830, q, 'rgba(5,2,10,.55)', 26, 330); this.fig(this.me, 'guard', 1250, 450 + q * 0.25, 690, false); });
+    this.panel([[984, 619], [1892, 576], [1892, 1052], [904, 1052]], t, 62, [1000, 0], q => { this.back(q, 900, 560, 1020, 520, B.tint, 0.8, 2.2, 0.5); this.rays(1430, 830, q, 'rgba(5,2,10,.55)', 26, 330); this.fig(this.them, 'guard', 1250, 1450 - q * 0.25, 680, true); });
+  },
+  /* the speaker gets the big panel, the other one listens in the narrow one; a second sentence is a harder cut */
+  talk(t, b, n) {
+    const k = b.who, o = k === this.me ? this.them : this.me, R = k === this.them, X = x => R ? 1920 - x : x, m = p => p.map(([x, y]) => [X(x), y]), K = this.LOOK[k], O = this.LOOK[o];
+    const first = sentences(b.text)[0].length, two = first < b.text.length - 1 && n > first, q2 = two ? (this.cut = this.cut || t, t - this.cut) : (this.cut = 0, 0); if (two && t === this.cut && this.live) { AU.play('hitL', 0.7); this.hit = 8; }
+    let head, ear;
+    this.panel(m([[28, 28], [1330, 28], [1170, 1052], [28, 1052]]), t, 1, [R ? 1400 : -1400, 0], q => {
+      this.back(q, X(0) - (R ? 1360 : 0), 0, 1360, 1080, two ? '#ff2a2a' : K.tint, R ? 0.75 : 0.25, 1.7, two ? 0.62 : 0.42); this.rays(X(430), 470, q, two ? 'rgba(5,2,10,.8)' : 'rgba(5,2,10,.4)', two ? 46 : 26, two ? 430 : 560);
+      const g = two ? 1 : 0; head = this.fig(k, K.say[g], two ? 1760 : 1500, X(385 + Math.min(q, 200) * 0.12), two ? 250 - Math.max(0, 6 - q2) * 8 : 300, R);
+    });
+    this.panel(m([[1368, 28], [1892, 28], [1892, 1052], [1208, 1052]]), t, 16, [R ? -900 : 900, 0], q => { this.back(q, X(1200) - (R ? 720 : 0), 0, 720, 1080, O.tint, R ? 0.2 : 0.8, 2.4, 0.6); ear = this.fig(o, O.hear, 1900, X(1600 - q * 0.08), 330, !R); });
+    this.boxes.heads = [head, ear].filter(Boolean);
+    if (t > 12 && head) this.bubble(b.text, n, R ? head[0] - 26 : head[0] + head[2] + 26, R ? -1 : 1, 210, [head[0] + head[2] / 2 + (R ? -40 : 40), head[1] + head[3] * 0.72], K.tint, t - 12);
+  },
+  /* both halves crash together, one white-and-black print frame, then the splash */
+  clash(t) {
+    const A = this.LOOK[this.me], B = this.LOOK[this.them], c = this.cx;
+    if (t < 24) {
+      const e = this.calm ? 1 : 1 - (1 - clamp(t / 22, 0, 1)) ** 2; this.count = 1;
+      for (const [k, s, K] of [[this.me, -1, A], [this.them, 1, B]]) { c.save(); c.translate(s * 1000 * (1 - e), 0); this.path(s < 0 ? [[0, 0], [1080, 0], [840, 1080], [0, 1080]] : [[1080, 0], [1920, 0], [1920, 1080], [840, 1080]]); c.save(); c.clip(); this.back(t, s < 0 ? 0 : 840, 0, 1080, 1080, K.tint, s < 0 ? 0.2 : 0.8, 1.6, 0.5); this.rays(960, 540, t, 'rgba(5,2,10,.6)', 40, 700); this.fig(k, 'guard', 1180, 960 + s * 500, 130, s > 0); c.restore(); c.lineWidth = 16; c.strokeStyle = '#050308'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#f5efe0'; c.stroke(); c.restore(); }
+      return;
+    }
+    if (t === 24) this.hit = 20; const q = t - 24, z = 1 + q * 0.0016; this.count = 1; c.save(); c.translate(960, 480); c.scale(z, z); c.translate(-960, -480);
+    const at = s => 960 + s * (375 + Math.min(q, 50) * 0.7), print = q < 4 && !this.calm;
+    if (print) { c.fillStyle = '#fffdf4'; c.fillRect(-200, -200, 2400, 1500); this.rays(960, 450, t, '#07040a', 40, 260); for (const [k, s, K] of [[this.me, -1, A], [this.them, 1, B]]) { const a = this.art(k, K.strike, 1060, s > 0); c.drawImage(a.ink, at(s) - a.ax, 180 - a.pad); } }
+    else {
+      this.back(q, -100, -100, 2120, 1300, '#ff5a1f', 0.5, 1.2, 0.35); this.rays(960, 450, t, 'rgba(255,190,60,.85)', 30, 240); this.rays(960, 450, t + 9, 'rgba(255,253,244,.9)', 16, 300); this.rays(960, 450, t + 3, 'rgba(6,2,10,.85)', 44, 620);
+      for (let i = 0; i < 22; i++) { const a = i * 2.4, d = 190 + q * (7 + i % 5 * 3), s = 14 + i % 4 * 9; c.save(); c.translate(960 + Math.cos(a) * d, 440 + Math.sin(a) * d * 0.8 + q * q * 0.05); c.rotate(a + q * 0.08); c.fillStyle = i % 3 ? '#07040a' : '#f5efe0'; c.beginPath(); c.moveTo(-s, -s * 0.5); c.lineTo(s, 0); c.lineTo(-s * 0.4, s * 0.8); c.fill(); c.restore(); }
+      for (const [k, s, K] of [[this.me, -1, A], [this.them, 1, B]]) this.fig(k, K.strike, 1060, at(s), 180, s > 0);
+      c.beginPath(); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283, r = (i % 2 ? 90 : 215 + 60 * Math.sin(i * 4.1)) * (1 + 0.5 / (1 + q * 0.3)); c.lineTo(960 + Math.cos(a) * r, 440 + Math.sin(a) * r); } c.closePath(); c.lineWidth = 18; c.strokeStyle = '#07040a'; c.stroke(); c.fillStyle = '#ffd23c'; c.fill(); c.beginPath(); for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283 + 0.1, r = i % 2 ? 48 : 120; c.lineTo(960 + Math.cos(a) * r, 440 + Math.sin(a) * r); } c.fillStyle = '#fffdf4'; c.fill();
+    }
+    c.restore();
+  },
+  tick(i, b, t, n) {
+    if (!this.on) return; if (i !== this.row) { this.row = i; this.cut = 0; } this.t = t; this.ages[i] = { b, t, n }; this.y += (i * 1080 - this.y) * (this.calm ? 1 : 0.17); if (Math.abs(i * 1080 - this.y) < 1) this.y = i * 1080; if (this.hit > 0) this.hit--;
+    const now = performance.now(), c = this.cx, sh = this.calm ? 0 : this.hit, last = this.beats - 1; this.boxes = { bubble: null, heads: [] }; this.count = 0; c.fillStyle = '#08060c'; c.fillRect(0, 0, 1920, 1080);
+    const one = (j, live) => { const a = this.ages[j]; if (!a) return; this.live = live; if (j === 0) this.opening(a.t); else if (j < last) { const cut = this.cut; if (!live) this.cut = Math.max(1, a.cut || 1); this.talk(a.t, a.b, a.n); if (live) a.cut = this.cut; else this.cut = cut; } };
+    c.save(); c.translate(Math.sin(t * 2.7) * sh * 1.6, Math.cos(t * 3.1) * sh * 1.4);
+    if (i === last) { this.live = true; this.clash(t); } else { if (this.y < i * 1080 && i) { c.save(); c.translate(0, (i - 1) * 1080 - this.y); one(i - 1, false); c.restore(); this.boxes = { bubble: null, heads: [] }; this.count = 0; } c.translate(0, i * 1080 - this.y); one(i, true); }
+    c.restore(); this.panels = this.count; const ms = performance.now() - now; this.cost = +(this.cost ? this.cost * 0.95 + ms * 0.05 : ms).toFixed(2);
+  },
 };
 /* the rival's talk, the truth, the face-off and the call: the words are SCENES and BAAS_CALL, untouched */
 function talkFilm(kind, me, them, lines) {
@@ -2764,7 +2855,8 @@ const ARC = {
     const A = G.arcade, me = A.pk, them = RIVAL[me], S = SCENES[me]; A.seen[kind] = true;
     const lines = kind === 'call' ? BAAS_CALL : S && S[kind]; if (!lines || !lines.length) return then();
     const boss = kind === 'face' || kind === 'call';
-    FILM.play(talkFilm(kind, me, them, lines), { tag: { rival: 'RIVAL', reveal: 'THE TRUTH', face: 'FACE-OFF', call: 'TOP FLOOR' }[kind], boss, music: boss ? 'baas' : them, done: then });
+    const comic = kind === 'rival' && COMIC.has(me, them) ? [me, them] : null, beats = talkFilm(kind, me, them, lines); if (comic) { beats[0].min = 135; beats[beats.length - 1].min = 95; }
+    FILM.play(beats, { comic, tag: { rival: 'RIVAL', reveal: 'THE TRUTH', face: 'FACE-OFF', call: 'TOP FLOOR' }[kind], boss, music: boss ? 'baas' : them, done: then });
   },
   skipScene() { if (FILM.on) FILM.end(); },
   fight() { const A = G.arcade; A.level = this.levelFor(A.idx, A.order.length); G.picks = [A.pk, A.order[A.idx]]; G.start('arcade'); },
@@ -3219,11 +3311,17 @@ async function boot() {
   try {
     try { const l = localStorage.getItem('kk-level'); if (LEVELS.includes(l)) { G.level = l; $('diff').querySelector('b').textContent = l.toUpperCase(); } } catch (e) {}
     await loadAtlases(); FX.init(); GORE.init(); SUPFX.init(); TITLES.init(); buildProjTex(); await attract();
+    const show = new URLSearchParams(location.search).get('scene');   // index.html?scene=bru plays that fighter's rival scene straight away
+    if (Object.hasOwn(RIVAL, show || '')) {
+      const d = document.createElement('div'); d.id = 'scene-link'; d.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:#08060c;color:#ffc845;font:400 5vw var(--display);letter-spacing:.06em;cursor:pointer'; d.textContent = 'CLICK TO PLAY THE SCENE'; document.body.appendChild(d);
+      const go = e => { e.preventDefault(); e.stopImmediatePropagation(); removeEventListener('keydown', go, true); d.remove(); AU.init(); G.arcade = { pk: show, seen: {}, order: [], stats: {} }; ARC.scene('rival', () => { G.arcade = null; toTitle(); }); };
+      d.addEventListener('click', go); addEventListener('keydown', go, true);
+    }
     G.phase = 'title'; UI.show('title');
   } catch (e) { $('loading').firstElementChild.textContent = 'FAILED TO LOAD: ' + e.message; console.error(e); }
   requestAnimationFrame(frame);
 }
-window.KK = { FILM, SCENES, STORY, CALL: BAAS_CALL, TITLES, AU, SPEECH, CINE, GORE, SUPFX, CHARS, CROWD, cam, ARC, NET: null, G, cam, post, FX, CHARS, CDEF, INP, menuAct, SEL, ARC, AI, Fighter, setStage, STAGE };
+window.KK = { COMIC, FILM, SCENES, STORY, CALL: BAAS_CALL, TITLES, AU, SPEECH, CINE, GORE, SUPFX, CHARS, CROWD, cam, ARC, NET: null, G, cam, post, FX, CHARS, CDEF, INP, menuAct, SEL, ARC, AI, Fighter, setStage, STAGE };
 boot();
 /* phones can drop the WebGL context (memory pressure, app switch): say so instead of a black screen, reload when it's back */
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); const w = $('netwait'); w.hidden = false; w.textContent = 'GRAPHICS RESET… ONE MOMENT'; if (NET.on) NET.send({ t: 'away', v: true }); });
