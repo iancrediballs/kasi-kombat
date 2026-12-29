@@ -2609,7 +2609,7 @@ const FILM = {
   play(beats, { tag = '', boss = false, music, comic, done }) {
     this.close(); this.on = true; this.beats = beats; this.i = -1; this.done = done; this.run++;
     G.phase = 'scene'; UI.show('scene'); $('hud').hidden = true; $('scene').classList.add('film'); $('sc-tag').textContent = tag; $('sc-tag').className = boss ? 'boss' : ''; ARC.typing = false;
-    if (comic) { COMIC.open(...comic); COMIC.beats = beats.length; } if (music) AU.startMusic(music); this.next();
+    if (comic) { COMIC.open(...comic); COMIC.beats = beats.length; } if (music) AU.startMusic(music); if (!comic) return this.next(); const run = this.run; this.hold = true; COMIC.ready().then(() => { if (run === this.run) this.next(); });
   },
   actor(k) { return this.cast[k]; },
   async next() {
@@ -2649,23 +2649,37 @@ const FILM = {
    the timing and the skipping. Each beat is one row of the page and the camera slides down to it. Better art later: only art() has to change. ── */
 const COMIC = {
   on: false, cv: null, cx: null, me: '', them: '', row: -1, t: 0, y: 0, ages: [], art_: {}, boxes: { bubble: null, heads: [] }, words: '', panels: 0, cost: 0, last: 0, hit: 0,
-  LOOK: { bru: { say: ['vic3', 'guard'], hear: 'guard', strike: 'pB', tint: '#ffb52e', deep: '#2a1206' }, babes: { say: ['introA', 'guard'], hear: 'pR', strike: 'pB', tint: '#ff4fb0', deep: '#2b0630' } },
+  /* say: the pose for a line and for its last sentence; hear, stand, strike; z: how close the camera goes; hh: the head as a share of the drawing; sy: how high the blow is */
+  LOOK: {
+    bru: { say: ['vic3', 'guard'] }, babes: { say: ['introA', 'guard'], hear: 'pR' }, boetie: { say: ['introB', 'vic3'], z: 0.68, hh: 0.29, sy: 0.32 }, officer: { say: ['introA', 'introB'], hear: 'card', hh: 0.19 },
+    boet: { say: ['introA', 'introB'], hear: 'introA', z: 0.9, hh: 0.19, sy: 0.25 }, tannie: { say: ['introB', 'vic3'], hear: 'vic3', z: 0.92, hh: 0.21 }, bra: { say: ['introA', 'introB'] },
+    sangoma: { say: ['vic3', 'introB'], hear: 'vic3', stand: 'vic3', strike: 'introB', z: 0.92, hh: 0.27, sy: 0.35 },   // only these two: her arms are in front of her
+  },
+  LINE: { 'boetie:1': ['vic1', 'up1'], 'officer:2': ['sp3', 'sp4'], 'boet:1': ['vic3', 'introB'], 'boet:2': ['vic3'], 'boet:3': ['introA', 'vic1'] },   // a line that needs its own pose: who you play, and which line
+  look(k) { return { hear: 'guard', stand: 'guard', strike: 'pB', z: 1, hh: 0.165, sy: 0.27, tint: k === 'bru' ? '#ffb52e' : CDEF[k].color, ...this.LOOK[k] }; },
   has(a, b) { return !!(this.LOOK[a] && this.LOOK[b]); },
-  open(me, them) { Object.assign(this, { on: true, me, them, row: -1, t: 0, y: 0, ages: [], hit: 0, cost: 0 }); this.cv = $('comic'); this.cx = this.cv.getContext('2d'); this.cx.fillStyle = '#08060c'; this.cx.fillRect(0, 0, 1920, 1080); $('scene').classList.add('comic'); this.calm = matchMedia('(prefers-reduced-motion:reduce)').matches; },
+  font() { if (document.fonts) document.fonts.load('800 54px "Barlow Condensed"').catch(() => {}); },   // a canvas does not wait for a web font by itself
+  async ready(ms = 1500) { const t0 = performance.now(), have = () => !document.fonts || [...document.fonts].some(f => /Barlow/.test(f.family) && f.weight === '800' && f.style === 'normal' && f.status === 'loaded'); while (!have() && performance.now() - t0 < ms) { this.font(); await new Promise(q => setTimeout(q, 60)); } },   // offline: go on with the plain font
+  open(me, them) { this.who = me; this.font(); if (['bra', 'officer'].includes(them)) [me, them] = [them, me];   // their clothes carry lettering: always on the left, so it never reads backwards
+    Object.assign(this, { on: true, me, them, row: -1, t: 0, y: 0, ages: [], hit: 0, cost: 0, used: [] }); this.cv = $('comic'); this.cx = this.cv.getContext('2d'); this.cx.fillStyle = '#08060c'; this.cx.fillRect(0, 0, 1920, 1080); $('scene').classList.add('comic'); this.calm = matchMedia('(prefers-reduced-motion:reduce)').matches; },
   close() { this.on = false; this.art_ = {}; $('scene').classList.remove('comic'); },
   /* a fighter as a printed figure: thick ink outline, a coloured edge light, dots in the shadow side */
   art(k, pose, h, flip) {
     const id = [k, pose, h, flip].join(); if (this.art_[id]) return this.art_[id];
     const P = CDEF[k].pose, C = CHARS[k].pose, fi = C[pose] ?? C.guard ?? P.guard, m = ATLAS[k].meta.frames[fi], src = frameCanvas(k, fi, h, flip), pad = 26, W = src.width + pad * 2, H = h + pad * 2;
     const make = f => { const c = document.createElement('canvas'); c.width = W; c.height = H; f(c.getContext('2d')); return c; }, flat = col => make(x => { x.drawImage(src, pad, pad); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, W, H); });
-    const ink = flat('#07040a'), edge = flat(this.LOOK[k].tint), body = make(x => {
+    const ink = flat('#07040a'), edge = flat(this.look(k).tint), body = make(x => {
       x.drawImage(src, pad, pad); x.globalCompositeOperation = 'source-atop'; const dark = flip ? 1 : 0;
       x.fillStyle = 'rgba(8,2,20,.5)'; const s = Math.max(9, h / 120); for (let j = 0, y = 0; y < H; y += s * 0.86, j++) for (let i = j % 2 ? s / 2 : 0; i < W; i += s) { const u = dark ? i / W : 1 - i / W, r = s * 0.62 * clamp((u - 0.5) * 1.7 + (y / H - 0.5) * 0.7, 0, 0.9); if (r > 0.8) { x.beginPath(); x.arc(i, y, r, 0, 7); x.fill(); } }
     });
     const cv = make(x => { for (let i = 0; i < 16; i++) x.drawImage(ink, Math.cos(i / 16 * 6.283) * 9, Math.sin(i / 16 * 6.283) * 9); x.drawImage(edge, flip ? -5 : 5, 0); x.drawImage(body, 0, 0); });
-    const s = h / m.h; return this.art_[id] = { cv, ink, ax: pad + (flip ? src.width - m.ax * s : m.ax * s), pad, h };
+    const s = h / m.h; if (!this.used.includes(k + ' ' + pose)) this.used.push(k + ' ' + pose);
+    const hr = Math.round(h * this.look(k).hh), px = src.getContext('2d').getImageData(0, 0, src.width, hr).data, runs = []; let run = null;   // the head: the biggest solid stretch in the top part of the drawing
+    for (let x = 0; x < src.width; x += 2) { let n = 0; for (let y = 0; y < hr * 0.8; y += 4) if (px[(y * src.width + x) * 4 + 3] > 200) n++; if (n > hr * 0.8 / 4 * 0.12) { if (!run) runs.push(run = { a: x, b: x, n: 0 }); run.b = x; run.n += n; } else run = null; }
+    const hd = runs.sort((a, b) => b.n - a.n)[0] || { a: 0, b: src.width }, ox = pad + (flip ? src.width - m.ax * s : m.ax * s);
+    return this.art_[id] = { cv, ink, head: [hd.a + pad - ox, 0, hd.b - hd.a, hr], ax: pad + (flip ? src.width - m.ax * s : m.ax * s), pad, h };
   },
-  fig(k, pose, h, x, top, right, a = 1) { const A = this.art(k, pose, h, right); this.cx.globalAlpha = a; this.cx.drawImage(A.cv, x - A.ax, top - A.pad); this.cx.globalAlpha = 1; return [x - h * 0.085, top, h * 0.17, h * 0.155]; },
+  fig(k, pose, h, x, top, right, a = 1) { const A = this.art(k, pose, h, right); this.cx.globalAlpha = a; this.cx.drawImage(A.cv, x - A.ax, top - A.pad); this.cx.globalAlpha = 1; return [x + A.head[0], top, A.head[2], A.head[3]]; },
   path(pts) { const c = this.cx; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); },
   /* one panel: it slams in from its own side, draws its inside, then gets its ink frame */
   panel(pts, t, at, from, inside, sound = true) {
@@ -2674,7 +2688,7 @@ const COMIC = {
     c.save(); c.translate(from[0] * (1 - e), from[1] * (1 - e)); this.path(pts); c.save(); c.clip(); inside(t - at); c.restore(); this.path(pts); c.lineJoin = 'miter'; c.lineWidth = 16; c.strokeStyle = '#050308'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#f5efe0'; c.stroke(); c.restore();
   },
   back(t, x, y, w, h, col, u0 = 0.5, zoom = 1, dim = 0.45) {   // the stage as a printed background: tinted, with dots
-    const im = STAGE.tex[this.them].image, c = this.cx, z = zoom * (1 + t * 0.00035), r = Math.max(w / im.width, h / im.height) * z, sw = w / r, sh = h / r;
+    const im = STAGE.tex[STAGE.key].image, c = this.cx, z = zoom * (1 + t * 0.00035), r = Math.max(w / im.width, h / im.height) * z, sw = w / r, sh = h / r;
     c.drawImage(im, clamp((im.width - sw) * u0 + t * 0.12, 0, im.width - sw), (im.height - sh) * 0.55, sw, sh, x, y, w, h); c.fillStyle = `rgba(8,4,16,${dim})`; c.fillRect(x, y, w, h); c.globalCompositeOperation = 'soft-light'; c.fillStyle = col; c.fillRect(x, y, w, h); c.globalCompositeOperation = 'source-over';
     if (!this.dots) this.dots = c.createPattern((() => { const d = document.createElement('canvas'); d.width = d.height = 14; const q = d.getContext('2d'); q.fillStyle = 'rgba(0,0,0,.4)'; for (const [a, b] of [[3.5, 3.5], [10.5, 10.5]]) { q.beginPath(); q.arc(a, b, 2.3, 0, 7); q.fill(); } return d; })(), 'repeat'); c.fillStyle = this.dots; c.fillRect(x, y, w, h);
   },
@@ -2689,39 +2703,39 @@ const COMIC = {
     c.fillStyle = '#0b0710'; c.textAlign = 'left'; c.textBaseline = 'middle'; let left = n; L.forEach((s, i) => { c.fillText(s.slice(0, Math.max(0, left)), -c.measureText(s).width / 2, (i - (L.length - 1) / 2) * 62 + 3); left -= s.length + 1; }); c.restore();
   },
   opening(t) {
-    const A = this.LOOK[this.me], B = this.LOOK[this.them];
-    this.panel([[28, 28], [1892, 28], [1892, 540], [28, 628]], t, 1, [0, -700], q => { this.back(q, 0, 0, 1920, 660, '#8a5cff', 0.5, 1.05, 0.22); const s = clamp(q / 90, 0, 1), e = s * s * (3 - 2 * s); this.fig(this.me, 'guard', 400, lerp(330, 560, e), 196, false); this.fig(this.them, 'guard', 400, lerp(1590, 1360, e), 172, true); });
-    this.panel([[28, 664], [946, 621], [866, 1052], [28, 1052]], t, 34, [-1000, 0], q => { this.back(q, 0, 600, 980, 480, A.tint, 0.2, 2.2, 0.5); this.rays(470, 830, q, 'rgba(5,2,10,.55)', 26, 330); this.fig(this.me, 'guard', 1250, 450 + q * 0.25, 690, false); });
-    this.panel([[984, 619], [1892, 576], [1892, 1052], [904, 1052]], t, 62, [1000, 0], q => { this.back(q, 900, 560, 1020, 520, B.tint, 0.8, 2.2, 0.5); this.rays(1430, 830, q, 'rgba(5,2,10,.55)', 26, 330); this.fig(this.them, 'guard', 1250, 1450 - q * 0.25, 680, true); });
+    const A = this.look(this.me), B = this.look(this.them);
+    this.panel([[28, 28], [1892, 28], [1892, 540], [28, 628]], t, 1, [0, -700], q => { this.back(q, 0, 0, 1920, 660, '#8a5cff', 0.5, 1.05, 0.22); const s = clamp(q / 90, 0, 1), e = s * s * (3 - 2 * s); const ha = Math.round(CDEF[this.me].height * 0.72), hb = Math.round(CDEF[this.them].height * 0.72); this.fig(this.me, A.stand, ha, lerp(330, 560, e), 592 - ha, false); this.fig(this.them, B.stand, hb, lerp(1590, 1360, e), 572 - hb, true); });
+    this.panel([[28, 664], [946, 621], [866, 1052], [28, 1052]], t, 34, [-1000, 0], q => { this.back(q, 0, 600, 980, 480, A.tint, 0.2, 2.2, 0.5); this.rays(470, 830, q, 'rgba(5,2,10,.55)', 26, 330); this.fig(this.me, A.stand, 1250 * A.z, 450 + q * 0.25, 690, false); });
+    this.panel([[984, 619], [1892, 576], [1892, 1052], [904, 1052]], t, 62, [1000, 0], q => { this.back(q, 900, 560, 1020, 520, B.tint, 0.8, 2.2, 0.5); this.rays(1430, 830, q, 'rgba(5,2,10,.55)', 26, 330); this.fig(this.them, B.stand, 1250 * B.z, 1450 - q * 0.25, 680, true); });
   },
   /* the speaker gets the big panel, the other one listens in the narrow one; a second sentence is a harder cut */
-  talk(t, b, n) {
-    const k = b.who, o = k === this.me ? this.them : this.me, R = k === this.them, X = x => R ? 1920 - x : x, m = p => p.map(([x, y]) => [X(x), y]), K = this.LOOK[k], O = this.LOOK[o];
-    const first = sentences(b.text)[0].length, two = first < b.text.length - 1 && n > first, q2 = two ? (this.cut = this.cut || t, t - this.cut) : (this.cut = 0, 0); if (two && t === this.cut && this.live) { AU.play('hitL', 0.7); this.hit = 8; }
+  talk(t, b, n, row) {
+    const k = b.who, o = k === this.me ? this.them : this.me, R = k === this.them, X = x => R ? 1920 - x : x, m = p => p.map(([x, y]) => [X(x), y]), K = this.look(k), O = this.look(o);
+    const all = sentences(b.text), first = b.text.length - all[all.length - 1].length, two = all.length > 1 && n > first && t >= 26, say = this.LINE[this.who + ':' + row] || K.say, q2 = two ? (this.cut = this.cut || t, t - this.cut) : (this.cut = 0, 0); if (two && t === this.cut && this.live) { AU.play('hitL', 0.7); this.hit = 8; }
     let head, ear;
     this.panel(m([[28, 28], [1330, 28], [1170, 1052], [28, 1052]]), t, 1, [R ? 1400 : -1400, 0], q => {
       this.back(q, X(0) - (R ? 1360 : 0), 0, 1360, 1080, two ? '#ff2a2a' : K.tint, R ? 0.75 : 0.25, 1.7, two ? 0.62 : 0.42); this.rays(X(430), 470, q, two ? 'rgba(5,2,10,.8)' : 'rgba(5,2,10,.4)', two ? 46 : 26, two ? 430 : 560);
-      const g = two ? 1 : 0; head = this.fig(k, K.say[g], two ? 1760 : 1500, X(385 + Math.min(q, 200) * 0.12), two ? 250 - Math.max(0, 6 - q2) * 8 : 300, R);
+      const g = two ? 1 : 0; head = this.fig(k, say[g] || say[0], Math.round((two ? 1760 : 1500) * K.z), X(385 + Math.min(q, 200) * 0.12), two ? 250 - Math.max(0, 6 - q2) * 8 : 300, R);
     });
-    this.panel(m([[1368, 28], [1892, 28], [1892, 1052], [1208, 1052]]), t, 16, [R ? -900 : 900, 0], q => { this.back(q, X(1200) - (R ? 720 : 0), 0, 720, 1080, O.tint, R ? 0.2 : 0.8, 2.4, 0.6); ear = this.fig(o, O.hear, 1900, X(1600 - q * 0.08), 330, !R); });
+    this.panel(m([[1368, 28], [1892, 28], [1892, 1052], [1208, 1052]]), t, 16, [R ? -900 : 900, 0], q => { this.back(q, X(1200) - (R ? 720 : 0), 0, 720, 1080, O.tint, R ? 0.2 : 0.8, 2.4, 0.6); ear = this.fig(o, O.hear, Math.round(1900 * O.z), X(1600 - q * 0.08), 330, !R); });
     this.boxes.heads = [head, ear].filter(Boolean);
-    if (t > 12 && head) this.bubble(b.text, n, R ? head[0] - 26 : head[0] + head[2] + 26, R ? -1 : 1, 210, [head[0] + head[2] / 2 + (R ? -40 : 40), head[1] + head[3] * 0.72], K.tint, t - 12);
+    if (t > 12 && head) this.bubble(b.text, n, R ? head[0] - 26 : head[0] + head[2] + 26, R ? -1 : 1, 210, [head[0] + head[2] / 2 + (R ? -1 : 1) * head[2] * 0.14, head[1] + head[3] * 0.82], K.tint, t - 12);
   },
   /* both halves crash together, one white-and-black print frame, then the splash */
   clash(t) {
-    const A = this.LOOK[this.me], B = this.LOOK[this.them], c = this.cx;
+    const A = this.look(this.me), B = this.look(this.them), c = this.cx;
     if (t < 24) {
       const e = this.calm ? 1 : 1 - (1 - clamp(t / 22, 0, 1)) ** 2; this.count = 1;
-      for (const [k, s, K] of [[this.me, -1, A], [this.them, 1, B]]) { c.save(); c.translate(s * 1000 * (1 - e), 0); this.path(s < 0 ? [[0, 0], [1080, 0], [840, 1080], [0, 1080]] : [[1080, 0], [1920, 0], [1920, 1080], [840, 1080]]); c.save(); c.clip(); this.back(t, s < 0 ? 0 : 840, 0, 1080, 1080, K.tint, s < 0 ? 0.2 : 0.8, 1.6, 0.5); this.rays(960, 540, t, 'rgba(5,2,10,.6)', 40, 700); this.fig(k, 'guard', 1180, 960 + s * 500, 130, s > 0); c.restore(); c.lineWidth = 16; c.strokeStyle = '#050308'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#f5efe0'; c.stroke(); c.restore(); }
+      for (const [k, s, K] of [[this.me, -1, A], [this.them, 1, B]]) { c.save(); c.translate(s * 1000 * (1 - e), 0); this.path(s < 0 ? [[0, 0], [1080, 0], [840, 1080], [0, 1080]] : [[1080, 0], [1920, 0], [1920, 1080], [840, 1080]]); c.save(); c.clip(); this.back(t, s < 0 ? 0 : 840, 0, 1080, 1080, K.tint, s < 0 ? 0.2 : 0.8, 1.6, 0.5); this.rays(960, 540, t, 'rgba(5,2,10,.6)', 40, 700); const h = Math.round(1180 * CDEF[k].height / 560); this.fig(k, K.stand, h, 960 + s * 500, 130 + (1180 - h) * 0.6, s > 0); c.restore(); c.lineWidth = 16; c.strokeStyle = '#050308'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#f5efe0'; c.stroke(); c.restore(); }
       return;
     }
     if (t === 24) this.hit = 20; const q = t - 24, z = 1 + q * 0.0016; this.count = 1; c.save(); c.translate(960, 480); c.scale(z, z); c.translate(-960, -480);
-    const at = s => 960 + s * (375 + Math.min(q, 50) * 0.7), print = q < 4 && !this.calm;
-    if (print) { c.fillStyle = '#fffdf4'; c.fillRect(-200, -200, 2400, 1500); this.rays(960, 450, t, '#07040a', 40, 260); for (const [k, s, K] of [[this.me, -1, A], [this.them, 1, B]]) { const a = this.art(k, K.strike, 1060, s > 0); c.drawImage(a.ink, at(s) - a.ax, 180 - a.pad); } }
+    const big = k => Math.round(1060 * clamp(CDEF[k].height / 560, 0.88, 1.04)), up = (k, K) => 466 - big(k) * K.sy, at = s => 960 + s * (375 + Math.min(q, 50) * 0.7), print = q < 4 && !this.calm;
+    if (print) { c.fillStyle = '#fffdf4'; c.fillRect(-200, -200, 2400, 1500); this.rays(960, 450, t, '#07040a', 40, 260); for (const [k, s, K] of [[this.me, -1, A], [this.them, 1, B]]) { const a = this.art(k, K.strike, big(k), s > 0); c.drawImage(a.ink, at(s) - a.ax, up(k, K) - a.pad); } }
     else {
       this.back(q, -100, -100, 2120, 1300, '#ff5a1f', 0.5, 1.2, 0.35); this.rays(960, 450, t, 'rgba(255,190,60,.85)', 30, 240); this.rays(960, 450, t + 9, 'rgba(255,253,244,.9)', 16, 300); this.rays(960, 450, t + 3, 'rgba(6,2,10,.85)', 44, 620);
       for (let i = 0; i < 22; i++) { const a = i * 2.4, d = 190 + q * (7 + i % 5 * 3), s = 14 + i % 4 * 9; c.save(); c.translate(960 + Math.cos(a) * d, 440 + Math.sin(a) * d * 0.8 + q * q * 0.05); c.rotate(a + q * 0.08); c.fillStyle = i % 3 ? '#07040a' : '#f5efe0'; c.beginPath(); c.moveTo(-s, -s * 0.5); c.lineTo(s, 0); c.lineTo(-s * 0.4, s * 0.8); c.fill(); c.restore(); }
-      for (const [k, s, K] of [[this.me, -1, A], [this.them, 1, B]]) this.fig(k, K.strike, 1060, at(s), 180, s > 0);
+      for (const [k, s, K] of [[this.me, -1, A], [this.them, 1, B]]) this.fig(k, K.strike, big(k), at(s), up(k, K), s > 0);
       c.beginPath(); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283, r = (i % 2 ? 90 : 215 + 60 * Math.sin(i * 4.1)) * (1 + 0.5 / (1 + q * 0.3)); c.lineTo(960 + Math.cos(a) * r, 440 + Math.sin(a) * r); } c.closePath(); c.lineWidth = 18; c.strokeStyle = '#07040a'; c.stroke(); c.fillStyle = '#ffd23c'; c.fill(); c.beginPath(); for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283 + 0.1, r = i % 2 ? 48 : 120; c.lineTo(960 + Math.cos(a) * r, 440 + Math.sin(a) * r); } c.fillStyle = '#fffdf4'; c.fill();
     }
     c.restore();
@@ -2729,7 +2743,7 @@ const COMIC = {
   tick(i, b, t, n) {
     if (!this.on) return; if (i !== this.row) { this.row = i; this.cut = 0; } this.t = t; this.ages[i] = { b, t, n }; this.y += (i * 1080 - this.y) * (this.calm ? 1 : 0.17); if (Math.abs(i * 1080 - this.y) < 1) this.y = i * 1080; if (this.hit > 0) this.hit--;
     const now = performance.now(), c = this.cx, sh = this.calm ? 0 : this.hit, last = this.beats - 1; this.boxes = { bubble: null, heads: [] }; this.count = 0; c.fillStyle = '#08060c'; c.fillRect(0, 0, 1920, 1080);
-    const one = (j, live) => { const a = this.ages[j]; if (!a) return; this.live = live; if (j === 0) this.opening(a.t); else if (j < last) { const cut = this.cut; if (!live) this.cut = Math.max(1, a.cut || 1); this.talk(a.t, a.b, a.n); if (live) a.cut = this.cut; else this.cut = cut; } };
+    const one = (j, live) => { const a = this.ages[j]; if (!a) return; this.live = live; if (j === 0) this.opening(a.t); else if (j < last) { const cut = this.cut; if (!live) this.cut = Math.max(1, a.cut || 1); this.talk(a.t, a.b, a.n, j); if (live) a.cut = this.cut; else this.cut = cut; } };
     c.save(); c.translate(Math.sin(t * 2.7) * sh * 1.6, Math.cos(t * 3.1) * sh * 1.4);
     if (i === last) { this.live = true; this.clash(t); } else { if (this.y < i * 1080 && i) { c.save(); c.translate(0, (i - 1) * 1080 - this.y); one(i - 1, false); c.restore(); this.boxes = { bubble: null, heads: [] }; this.count = 0; } c.translate(0, i * 1080 - this.y); one(i, true); }
     c.restore(); this.panels = this.count; const ms = performance.now() - now; this.cost = +(this.cost ? this.cost * 0.95 + ms * 0.05 : ms).toFixed(2);
@@ -3310,7 +3324,7 @@ function frameBody(now) {
 async function boot() {
   try {
     try { const l = localStorage.getItem('kk-level'); if (LEVELS.includes(l)) { G.level = l; $('diff').querySelector('b').textContent = l.toUpperCase(); } } catch (e) {}
-    await loadAtlases(); FX.init(); GORE.init(); SUPFX.init(); TITLES.init(); buildProjTex(); await attract();
+    await loadAtlases(); FX.init(); GORE.init(); SUPFX.init(); TITLES.init(); buildProjTex(); COMIC.font(); if (document.readyState !== 'complete') addEventListener('load', () => COMIC.font()); await attract();
     const show = new URLSearchParams(location.search).get('scene');   // index.html?scene=bru plays that fighter's rival scene straight away
     if (Object.hasOwn(RIVAL, show || '')) {
       const d = document.createElement('div'); d.id = 'scene-link'; d.style.cssText = 'position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:#08060c;color:#ffc845;font:400 5vw var(--display);letter-spacing:.06em;cursor:pointer'; d.textContent = 'CLICK TO PLAY THE SCENE'; document.body.appendChild(d);
