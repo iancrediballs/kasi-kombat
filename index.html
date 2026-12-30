@@ -234,15 +234,22 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
 /* touch */
 #touch{position:absolute;inset:0;pointer-events:none;display:none}
 #touch.on{display:block}
-#stick{position:absolute;left:90px;bottom:70px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),rgba(255,255,255,.02));border:4px solid rgba(255,255,255,.25);pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:90px;bottom:70px;width:340px;height:340px;border-radius:50%;background:rgba(10,10,20,.38);border:4px solid rgba(255,255,255,.55);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:rgba(255,255,255,.22);border:4px solid rgba(255,255,255,.5)}
-.tb{position:absolute;width:150px;height:150px;border-radius:50%;border:4px solid rgba(255,255,255,.45);background:rgba(10,10,20,.35);color:var(--bone);font-family:var(--display);font-size:40px;display:grid;place-items:center;pointer-events:auto;touch-action:none;user-select:none}
+.tb{position:absolute;width:150px;height:150px;border-radius:50%;border:4px solid rgba(255,255,255,.7);background:rgba(10,10,20,.58);color:#fff;text-shadow:0 3px 0 #000;font-family:var(--display);font-size:46px;display:grid;place-items:center;pointer-events:auto;touch-action:none;user-select:none}
 .tb.dn{background:rgba(255,194,26,.55);color:#000}
 .tb.sm{width:116px;height:116px;font-size:28px}
-#tpause{position:absolute;left:50%;top:170px;margin-left:-45px;width:90px;height:56px;border-radius:12px;font-size:26px}
+#tpause{position:absolute;left:50%;top:160px;margin-left:-70px;width:140px;height:112px;border-radius:16px;font-size:40px}
 #rotate{position:fixed;inset:0;z-index:9;background:#07070b;color:var(--bone);display:none;place-items:center;text-align:center;font-family:var(--display);font-size:9vw;letter-spacing:.1em;padding:16px}
 #rotate small{display:block;font-family:var(--ui);font-weight:700;font-size:4.4vw;color:var(--dim);letter-spacing:.1em;margin-top:2vh}
 @media (orientation:portrait) and (pointer:coarse){#rotate{display:grid}}
+/* the title fits: the whole logo at the top, the settings and the help line each on their own row */
+#title{justify-content:flex-start;padding-top:44px}#title .logo{font-size:206px}#title .logo span{font-size:156px}#title .tag{margin:30px 0 28px}#title .menu{gap:4px}#title .optrow{margin-top:4px}
+#online h2{font-family:var(--display);font-weight:400;font-size:110px;letter-spacing:6px;color:var(--gold);-webkit-text-stroke:3px #000;text-shadow:0 8px 0 #000;transform:skewX(-6deg)}
+/* fingers: words for taps instead of keys, a back / skip button, bigger targets */
+.tp,#touchBack{display:none}
+#touchBack{position:absolute;left:40px;top:36px;min-width:210px;height:112px;padding:0 34px;border-radius:16px;border:4px solid rgba(255,255,255,.45);background:rgba(10,10,20,.72);color:var(--bone);font-family:var(--display);font-size:44px;letter-spacing:4px;pointer-events:auto;touch-action:manipulation;z-index:7}
+@media (pointer:coarse){.kb{display:none}.tp{display:inline}#touchBack.on{display:block}#title .hint{display:none}#title .optrow{align-items:center;margin-top:4px}#title .diff{margin:0;padding:28px 34px;font-size:34px}#scene.film #sc-tag{left:300px;top:52px}.hint{font-size:32px}.press{font-size:32px}.moves{font-size:30px}}
 @media (prefers-reduced-motion:reduce){#ann.go,#cutin.go,#stamp.go{animation-duration:.01s}}
 </style>
 </head>
@@ -298,7 +305,7 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
       <h2>CHOOSE YOUR FIGHTER</h2>
       <div class="cards" id="cards"></div>
       <div id="sel-info"><b></b><span></span></div>
-      <div class="hint">P1: <b>A/D</b> + <b>J</b> · P2: <b>←/→</b> + <b>NUM1</b> · <b>ESC</b> BACK</div>
+      <div class="hint"><span class="kb">P1: <b>A/D</b> + <b>J</b> · P2: <b>←/→</b> + <b>NUM1</b> · <b>ESC</b> BACK</span><span class="tp">TAP A FIGHTER</span></div>
     </div>
 
     <div class="scr" id="vs" hidden>
@@ -306,8 +313,8 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
       <div class="nm a" id="vsna"></div><div class="nm b" id="vsnb"></div>
     </div>
 
-    <div class="scr" id="story" hidden><canvas id="st-art"></canvas><div class="txt"><h4 id="st-name"></h4><h5 id="st-title"></h5><p id="st-text"></p><div class="press">PRESS J / ENTER / A</div></div></div>
-    <div class="scr" id="ladder" hidden><div id="tower"></div><div id="lad-r"><h6 id="lad-info"></h6><div class="row"><canvas id="lad-a"></canvas><div class="vs">VS</div><canvas id="lad-b"></canvas></div><div class="who" id="lad-who"></div><div id="lad-taunt"></div><div class="press">PRESS J / ENTER / A TO FIGHT</div></div></div>
+    <div class="scr" id="story" hidden><canvas id="st-art"></canvas><div class="txt"><h4 id="st-name"></h4><h5 id="st-title"></h5><p id="st-text"></p><div class="press"><span class="kb">PRESS J / ENTER / A</span><span class="tp">TAP TO GO ON</span></div></div></div>
+    <div class="scr" id="ladder" hidden><div id="tower"></div><div id="lad-r"><h6 id="lad-info"></h6><div class="row"><canvas id="lad-a"></canvas><div class="vs">VS</div><canvas id="lad-b"></canvas></div><div class="who" id="lad-who"></div><div id="lad-taunt"></div><div class="press"><span class="kb">PRESS J / ENTER / A TO FIGHT</span><span class="tp">TAP TO FIGHT</span></div></div></div>
     <div class="scr shade" id="online" hidden>
       <h2>ONLINE</h2>
       <div id="on-start"><div class="on-row"><button class="btn" id="on-host">HOST A ROOM</button></div>
@@ -319,23 +326,23 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
       <p id="on-status"></p>
     </div>
     <div id="netwait" hidden>WAITING FOR OPPONENT…</div>
-    <div class="scr" id="scene" hidden><video id="film-clip" muted playsinline preload="auto"></video><div id="film-cut"></div><canvas id="comic" width="1920" height="1080"></canvas><h6 id="sc-tag"></h6><div class="sc-row"><div class="sc-side" id="sc-L"><canvas id="sc-a"></canvas><b id="sc-na"></b></div><div class="sc-bub" id="sc-bub"><span id="sc-who"></span><p id="sc-txt"></p></div><div class="sc-side" id="sc-R"><canvas id="sc-b"></canvas><b id="sc-nb"></b></div></div><div class="press">PRESS J / ENTER / A &nbsp;·&nbsp; ESC TO SKIP</div></div>
-    <div class="scr shade" id="cont" hidden><canvas id="cont-art"></canvas><h3 id="cont-h">CONTINUE?</h3><div class="n" id="cont-n">9</div><div class="press">PRESS J / ENTER / A</div></div>
+    <div class="scr" id="scene" hidden><video id="film-clip" muted playsinline preload="auto"></video><div id="film-cut"></div><canvas id="comic" width="1920" height="1080"></canvas><h6 id="sc-tag"></h6><div class="sc-row"><div class="sc-side" id="sc-L"><canvas id="sc-a"></canvas><b id="sc-na"></b></div><div class="sc-bub" id="sc-bub"><span id="sc-who"></span><p id="sc-txt"></p></div><div class="sc-side" id="sc-R"><canvas id="sc-b"></canvas><b id="sc-nb"></b></div></div><div class="press"><span class="kb">PRESS J / ENTER / A &nbsp;·&nbsp; ESC TO SKIP</span><span class="tp">TAP TO GO ON</span></div></div>
+    <div class="scr shade" id="cont" hidden><canvas id="cont-art"></canvas><h3 id="cont-h">CONTINUE?</h3><div class="n" id="cont-n">9</div><div class="press"><span class="kb">PRESS J / ENTER / A</span><span class="tp">TAP TO GO ON</span></div></div>
 
     <div class="scr shade" id="pause" hidden>
       <div class="box">
         <h3>PAUSED</h3>
         <div class="moves">
-          <span>Light / heavy punch</span><b>J · U</b>
-          <span>Light / heavy kick</span><b>K · I</b>
-          <span>Crouch jab / sweep</span><b>↓ + J · ↓ + KICK</b>
-          <span>Uppercut (perfect = YOOOH!)</span><b>↓ + U</b>
+          <span>Light / heavy punch</span><b><span class="kb">J · U</span><span class="tp">P · HP</span></b>
+          <span>Light / heavy kick</span><b><span class="kb">K · I</span><span class="tp">K · HK</span></b>
+          <span>Crouch jab / sweep</span><b><span class="kb">↓ + J · ↓ + KICK</span><span class="tp">↓ + P · ↓ + KICK</span></b>
+          <span>Uppercut (perfect = YOOOH!)</span><b><span class="kb">↓ + U</span><span class="tp">↓ + HP</span></b>
           <span>Flying kick / superman punch</span><b>KICK / PUNCH in the air</b>
           <span>Dash / back-dash</span><b>→ → · ← ←</b>
           <span>Projectile</span><b>↓ ↘ → + PUNCH</b>
           <span>Rush</span><b>← → + KICK</b>
           <span>Throw (close)</span><b>→ + HEAVY PUNCH</b>
-          <span>Super (full meter)</span><b>L</b>
+          <span>Super (full meter)</span><b><span class="kb">L</span><span class="tp">SUP</span></b>
           <span>Block</span><b>HOLD BACK</b>
           <span>FINISH HIM: Sharp or Shaya</span><b>◀ / ▶ then attack</b>
           <span>After SHAYA: Dala (before the bar runs out)</span><b>↓ ↘ → + SUPER</b>
@@ -359,6 +366,7 @@ html,body{height:100%;height:100dvh;background:var(--ink);overflow:hidden;color:
         </div>
       </div>
     </div>
+    <button id="touchBack">BACK</button>
     <div id="touch">
       <div id="stick"><div id="knob"></div></div>
       <div class="tb" data-b="LP" style="right:330px;bottom:200px">P</div>
@@ -663,7 +671,7 @@ addEventListener('blur', () => { for (const k in held) held[k] = false; });
 const TOUCH = { on: false, dir: { up: 0, down: 0, left: 0, right: 0 }, btn: {}, edge: {} };
 (function initTouch() {
   const layer = document.getElementById('touch'), stick = document.getElementById('stick'), knob = document.getElementById('knob');
-  const enable = () => { if (!TOUCH.on) { TOUCH.on = true; layer.classList.add('on'); } AU.init(); };
+  const enable = () => { TOUCH.on = true; AU.init(); };
   addEventListener('touchstart', enable, { passive: true });
   let sid = null;
   const stickMove = e => {
@@ -763,7 +771,7 @@ function pollInput(solo) {
 (function soundUnlock() {
   const tip = document.createElement('div');
   tip.id = 'soundTip';
-  tip.textContent = '🔇 CLICK OR PRESS ANY KEY FOR SOUND';
+  tip.textContent = matchMedia('(pointer:coarse)').matches ? '🔇 TAP FOR SOUND' : '🔇 CLICK OR PRESS ANY KEY FOR SOUND';
   tip.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:100;padding:10px 22px;border-radius:10px;background:rgba(8,10,20,.9);border:1px solid #ffc845;color:#ffe9a8;font:700 16px/1.2 system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;display:none';
   document.body.appendChild(tip);
   const ok = () => AU.ctx && AU.ctx.state === 'running';
@@ -3289,6 +3297,7 @@ $('diff').style.pointerEvents = 'auto'; $('diff').style.cursor = 'pointer'; $('d
 function menuAct(act) {
   AU.init(); AU.play('confirm'); INP.menu = {};
   if (act === 'online') { AU.init(); NET.open(); return; }
+  if (act === '2p' && matchMedia('(pointer:coarse)').matches && !rawPads().length) { padToast('2 PLAYERS NEEDS A CONTROLLER. PLAY A FRIEND WITH ONLINE.', 4200); return; }
   if (['arcade', 'cpu', '2p', 'train'].includes(act)) { G.mode = act; G.arcade = null; G.phase = 'select'; SEL.open(); }
   if (act === 'resume') { UI.show(null); G.phase = G.pausedFrom; $('hud').hidden = false; }
   if (act === 'quit') toTitle();
@@ -3436,12 +3445,19 @@ function frame(now) {
     if (frameErrs > 600 && G.mode !== 'online' && G.phase !== 'title') { frameErrs = 0; try { toTitle(); } catch (e2) {} }
   }
 }
+/* the stick and buttons belong to the fight; menus and scenes are tapped, with one button to go back or skip */
+function touchLook() {
+  const fight = TOUCH.on && !UI.cur && !['finale', 'loading'].includes(G.phase), back = G.phase === 'select' ? 'BACK' : G.phase === 'scene' && FILM.on ? 'SKIP' : '';
+  if (touchLook.f !== fight) { touchLook.f = fight; $('touch').classList.toggle('on', fight); if (!fight) { TOUCH.btn = {}; for (const k in TOUCH.dir) TOUCH.dir[k] = 0; $('knob').style.transform = ''; document.querySelectorAll('.tb.dn').forEach(b => b.classList.remove('dn')); } }
+  if (touchLook.b !== back) { touchLook.b = back; $('touchBack').classList.toggle('on', !!back); if (back) $('touchBack').textContent = back; }
+}
+$('touchBack').addEventListener('click', e => { e.stopPropagation(); AU.init(); if (G.phase === 'select') toTitle(); else if (G.phase === 'scene') ARC.skipScene(); });
 function frameBody(now) {
   let dt = (now - last) / 1000; last = now; if (dt > 0.1) dt = 0.1;
   G.time += dt;
   // adaptive quality: weak GPUs drop bloom + MSAA after a sustained slowdown
   if (!lowQ && G.phase === 'fight') { slowFrames = dt > 0.024 ? slowFrames + 1 : Math.max(0, slowFrames - 2); if (slowFrames > 120) { lowQ = true; passComp.u.bloom.value = 0.45; rtMain.samples = 0; } }
-  pollInput(G.mode !== '2p'); if (NET.on) NET.feed(INP.p1);
+  touchLook(); pollInput(G.mode !== '2p'); if (NET.on) NET.feed(INP.p1);
   if (['title', 'pause', 'result', 'story', 'scene', 'ladder', 'cont', 'finale'].includes(G.phase)) menuTick();
   if (G.phase === 'select') SEL.tick();
   if (G.mode !== 'online' && ['fight', 'intro', 'ko', 'finish'].includes(G.phase) && INP.menu.pause) { G.pausedFrom = G.phase; G.phase = 'pause'; UI.show('pause'); }
