@@ -2777,7 +2777,7 @@ const COMIC = {
   },
   LINE: { 'boetie:1': ['vic1', 'up1'], 'officer:2': ['sp3', 'sp4'], 'boet:1': ['vic3', 'introB'], 'boet:2': ['vic3'], 'boet:3': ['introA', 'vic1'] },   // a line that needs its own pose: who you play, and which line
   /* a pair with its own drawings: a face-off picture for the first panel and a clip for the crash (left fighter first); close: a drawn close-up */
-  DUO: { 'bru babes': 'bru_vs_babes', 'officer boetie': 'boetie_vs_officer', 'boet tannie': 'boet_vs_tannie', 'bra sangoma': 'bra_vs_sangoma' }, CLOSE: { bru: 0.36, babes: 0.36, boetie: 0.41, boet: 0.3, bra: 0.31, officer: 0.36, tannie: 0.38, sangoma: 0.4 }, pics: {},   // the number: the head as a share of the close-up
+  DUO: { 'bru babes': 'bru_vs_babes', 'officer boetie': 'boetie_vs_officer', 'boet tannie': 'boet_vs_tannie', 'bra sangoma': 'bra_vs_sangoma' }, CLOSE: { bru: 0.36, babes: 0.36, boetie: 0.41, boet: 0.3, bra: 0.31, officer: 0.36, tannie: 0.38, sangoma: 0.3 }, pics: {},   // the number: the head as a share of the close-up
   load(src) { const i = new Image(); i.src = FILM.CLIPS + src + '.webp'; return i; },
   got(i) { return !!(i && i.complete && i.naturalWidth); },
   look(k) { return { hear: 'guard', stand: 'guard', strike: 'pB', z: 1, hh: 0.165, sy: 0.27, tint: k === 'bru' ? '#ffb52e' : CDEF[k].color, ...this.LOOK[k] }; },
