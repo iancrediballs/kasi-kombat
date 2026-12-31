@@ -488,14 +488,15 @@ const AU = {
   },
   /* Bru's kick: a short hard knock on the front, then Ian's distorted 808 (F, 44 Hz) as the tail. A new one cuts the old tail, so a row of them stays clean.
      tail: how long it rings. Until the 808 has loaded, the kick's own note carries the tail */
+  BEAT: 0.17,   // set against the tracks: at its loudest its bass sits just under the quietest music bass
   beat(k = 1, tail = 1) {
     if (!this.ctx) return; const c = this.ctx, t = this.t(), o = c.createOscillator(), g = c.createGain(), out = c.createGain(), bass = this.sbuf && this.sbuf.bass808 && this.sbuf.bass808[0], end = t + 0.35 + 1.05 * tail, kEnd = bass ? t + 0.2 : end;
     if (this._kick && this._kick.context === c) { this._kick.gain.cancelScheduledValues(t); this._kick.gain.setTargetAtTime(0, t, 0.008); }
-    out.gain.value = 0.8 * Math.min(1.1, k); out.connect(this.sfx); this._kick = out;
+    out.gain.value = this.BEAT * Math.min(1.1, k); out.connect(this.sfx); this._kick = out;
     o.type = 'sine'; o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(43.65, t + 0.085);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.003); g.gain.exponentialRampToValueAtTime(0.42, t + 0.09); g.gain.exponentialRampToValueAtTime(0.0008, kEnd); o.connect(g); g.connect(out); o.start(t); o.stop(kEnd + 0.05);
     if (bass) { const s = c.createBufferSource(), b = c.createGain(); s.buffer = bass; b.gain.setValueAtTime(0.0001, t); b.gain.setValueAtTime(0.0001, t + 0.03); b.gain.linearRampToValueAtTime(1.75, t + 0.1); b.gain.setValueAtTime(1.75, t + 0.1 + 0.25 * tail); b.gain.exponentialRampToValueAtTime(0.12, end); b.gain.linearRampToValueAtTime(0, end + 0.35 * tail); s.connect(b); b.connect(out); s.start(t); s.stop(end + 0.35 * tail + 0.03); }
-    this.noise(0.014, 'highpass', 2600, 0.16 * k, 0.7, null, t);
+    this.noise(0.014, 'highpass', 2600, 0.08 * k, 0.7, null, t);
   },
   /* a rocket going up, then its burst: a deep thump, the air tearing, an echo off the buildings and a shower of crackles */
   side(pan) { const p = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : this.ctx.createGain(); if (p.pan) p.pan.value = clamp(pan, -0.8, 0.8); p.connect(this.sfx); return p; },
@@ -564,22 +565,24 @@ const AU = {
     this.vtone = {};
   },
   /* the way into the mix for one speaker: rumble and mud out, words forward. [low cut Hz, mud dB, words dB, level] */
-  TONE: { announcer: [130, -4, 1, 0.85], baas: [165, -5, 5, 1.1], boet: [120, -5, 3.5, 1.1], boetie: [120, -5, 4, 1.05], bra: [120, -5.5, 5, 1.1], babes: [130, -4.5, 3, 1.05], officer: [145, -5, 5, 1.16], tannie: [130, -6, 6, 1.08], sangoma: [130, -7, 6.5, 1.08], bru: [120, -5, 3, 1.05] },
-  AIR: { announcer: [6, 0.7], bru: [6, 0.1] },   // recorded takes, from a dull microphone: [lift above 5 kHz in dB, how much new top is made from the voice]
+  TONE: { announcer: [120, -1.5, 3, 0.8], baas: [165, -5, 5, 1.1], boet: [120, -5, 3.5, 1.1], boetie: [120, -5, 4, 1.05], bra: [120, -5.5, 5, 1.1], babes: [130, -4.5, 3, 1.05], officer: [145, -5, 5, 1.16], tannie: [130, -6, 6, 1.08], sangoma: [130, -7, 6.5, 1.08], bru: [120, -5, 3, 1.05] },
+  AIR: { announcer: [13, 0], bru: [6, 0.1] },   // recorded takes, from a dull microphone: [lift above 5 kHz in dB, how much new top is made from the voice]
   voiceTo(who) { return this.vtone[who] ||= this.voiceChain(this.ctx, this.master, who); },
   voiceChain(c, dest, who) {
     const [cut, mud, words, level] = this.TONE[who] || this.TONE.bru, node = (type, f, q, g = 0) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.gain.value = g; return b; };
     const line = [node('highpass', cut, -5.3), node('highpass', cut, 2.3), node('peaking', 260, 0.8, mud), node('peaking', 2700, 0.6, words)], lift = c.createGain(); lift.gain.value = level; line.push(lift);   // the two cuts together fall 24 dB an octave
-    const air = this.AIR[who]; if (air) line.splice(-1, 0, node('highshelf', 6500, 0, air[0]));
+    const air = this.AIR[who]; if (air) line.splice(-1, 0, node('highshelf', who === 'announcer' ? 3800 : 6500, 0, air[0]));
     line.reduce((a, b) => (a.connect(b), b));
-    if (air) {   // overtones of the 2.8 kHz and up, kept only above 5.5 kHz: crispness the microphone never caught, with the voice under it untouched
+    if (air?.[1]) {   // overtones of the 2.8 kHz and up, kept only above 5.5 kHz: crispness the microphone never caught, with the voice under it untouched
       const from = node('highpass', 2800, 0), push = c.createGain(), bend = c.createWaveShaper(), top = node('highpass', 5500, 0), top2 = node('highpass', 5500, 0), mix = c.createGain(), k = new Float32Array(2048); for (let i = 0; i < 2048; i++) { const x = i / 1023.5 - 1; k[i] = Math.tanh(3 * x + 0.8) - Math.tanh(0.8); }
       push.gain.value = 3; bend.curve = k; bend.oversample = '4x'; mix.gain.value = air[1]; line[3].connect(from); [from, push, bend, top, top2, mix, lift].reduce((a, b) => (a.connect(b), b));
     }
     if (who === 'announcer') {   // big: held together hard, in a long hall that has no low end of its own
       const ir = c.createBuffer(2, c.sampleRate * 2.6, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.4); }
-      const comp = c.createDynamicsCompressor(), mk = c.createGain(), thin = node('highpass', 250, 0), verb = c.createConvolver(), wet = c.createGain(); comp.threshold.value = -20; comp.ratio.value = 5; mk.gain.value = VOICE_ANN_GAIN; verb.buffer = ir; wet.gain.value = 0.32;
-      comp.attack.value = 0.001; const top = c.createDynamicsCompressor(); top.threshold.value = -9; top.knee.value = 0; top.ratio.value = 20; top.attack.value = 0.001; top.release.value = 0.06; lift.connect(comp); comp.connect(top); top.connect(mk); mk.connect(dest); comp.connect(thin); thin.connect(verb); verb.connect(wet); wet.connect(dest);
+      const comp = c.createDynamicsCompressor(), mk = c.createGain(), thin = node('highpass', 250, 0), verb = c.createConvolver(), wet = c.createGain(); comp.threshold.value = -20; comp.ratio.value = 3; comp.knee.value = 14; comp.attack.value = 0.008; comp.release.value = 0.16; mk.gain.value = VOICE_ANN_GAIN; verb.buffer = ir; wet.gain.value = 0.32;
+      // tape: the highs are turned down going in and back up coming out, so the body saturates and the s sounds stay clean; peaks are rounded off, never chopped
+      const pre = node('highshelf', 1600, 0, -3), post = node('highshelf', 1600, 0, 3), tape = c.createWaveShaper(), into = c.createGain(), dc = node('highpass', 60, 0), k = new Float32Array(4096); for (let i = 0; i < 4096; i++) { const x = (i / 2047.5 - 1) * 3; k[i] = (Math.tanh(1.3 * x + 0.16) - Math.tanh(0.16)) / 1.3; }
+      into.gain.value = 1 / 3; tape.curve = k; tape.oversample = '4x'; [lift, comp, pre, into, tape, post, dc, mk, dest].reduce((a, b) => (a.connect(b), b)); dc.connect(thin); thin.connect(verb); verb.connect(wet); wet.connect(dest);
     } else { const plain = c.createGain(), amb = this.ambience(c); plain.gain.value = VOICE_CHAR_GAIN; const hold = c.createDynamicsCompressor(); hold.threshold.value = -15; hold.ratio.value = 3; hold.knee.value = 10; hold.attack.value = 0.003; hold.release.value = 0.12; lift.connect(hold); hold.connect(plain); plain.connect(dest); plain.connect(amb.in); amb.out.connect(dest); }
     return line[0];
   },
@@ -2551,12 +2554,13 @@ const OVL = {
     if (!e.dataset.ok) { e.dataset.ok = 1; e.innerHTML = `<div style="position:absolute;right:250px;top:34px;white-space:nowrap;font:400 76px/1 var(--display),Impact,sans-serif;color:#ffd34d;-webkit-text-stroke:3px #000;text-shadow:0 5px 0 #000,0 0 18px rgba(255,180,0,.55);transform:rotate(-6deg)">YOOOH!</div>` + (window.__IAN ? `<img src="${window.__IAN}" style="display:block;height:300px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))">` : ''); }
     e.style.animation = 'none'; void e.offsetWidth; e.style.animation = 'toasty 1.25s cubic-bezier(.25,.9,.3,1) forwards';
   },
-  mutHint(on, frac, far, list = []) {   // Mutilate chosen: the player must now perform the Mutality input before the bar runs out
+  mutHint(on, frac, far, list = [], left = false) {   // Mutilate chosen: the player must now perform the Mutality input before the bar runs out
     this.styleOnce(); const e = this.el('mh', 'position:absolute;left:50%;top:91.5%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:none;white-space:nowrap');
     if (!on) { e.style.display = 'none'; return; }
     if (e.style.display !== 'block') e.innerHTML = `<div style="font:400 54px/1 var(--display);letter-spacing:5px;color:#ff4034;text-shadow:0 3px 0 #000,0 0 14px #000">SHAYA!</div><div class="mh-in" style="margin-top:6px;font:800 36px/1 var(--ui);letter-spacing:3px;color:#fff;text-shadow:0 3px 0 #000">↓ ↘ → + SUPER</div><div style="margin:10px auto 0;width:560px;height:10px;border:3px solid #000;background:#220"><div class="mh-bar" style="height:100%;background:linear-gradient(90deg,#ff2a2a,#ffc21a)"></div></div>`;
     e.style.display = 'block'; e.querySelector('.mh-bar').style.width = (frac * 100).toFixed(1) + '%';
-    e.querySelector('.mh-in').textContent = (far ? 'GET CLOSER · ' : '') + (list.length > 1 ? `↓ ↘ → + SUPER: ${list[0][1]}   ·   ↓ ↙ ← + SUPER: ${list[1][1]}` : '↓ ↘ → + SUPER');
+    const [toward, away] = left ? ['↓ ↙ ←', '↓ ↘ →'] : ['↓ ↘ →', '↓ ↙ ←'];   // the first move always points at the loser
+    e.querySelector('.mh-in').textContent = (far ? 'GET CLOSER · ' : '') + (list.length > 1 ? `${toward} + SUPER: ${list[0][1]}   ·   ${away} + SUPER: ${list[1][1]}` : toward + ' + SUPER');
   },
   chooser(on, sel) {
     this.styleOnce(); const e = this.el('mm', 'position:absolute;left:50%;top:92%;transform:translate(-50%,-50%);z-index:8;text-align:center;pointer-events:auto;white-space:nowrap');
@@ -2677,7 +2681,7 @@ const G = {
       if (this.mutWin > 0 && l.state === 'dizzy') {   // MUTILATE chosen: the loser stays dizzy, the winner has to pull off the Mutality
         const isCpu = this.ai && w === this.ai.f, inp = INP[w.side ? 'p2' : 'p1'], d = Math.abs(w.x - l.x), MAXT = 360;
         this.mutWin--; const used = MAXT - this.mutWin;
-        if (!isCpu) OVL.mutHint(true, this.mutWin / MAXT, d > 900, w.c.finishers);
+        if (!isCpu) OVL.mutHint(true, this.mutWin / MAXT, d > 900, w.c.finishers, w.facing < 0);
         const fwd = w.motion([["D"], ["DF", "F"]], 30), two = !fwd && w.c.finishers.length > 1 && w.motion([["D"], ["DB", "B"]], 30);
         if (isCpu ? used === 45 : (inp.e.SUP && (fwd || two) && d < 900)) { OVL.mutHint(false); this.mutWin = 0; return this.fatality(w, isCpu ? this.tick % w.c.finishers.length : +two); }
         if (this.mutWin === 0) { OVL.mutHint(false); UI.announce('TOO SLOW!'); AU.say('too slow', 0.35, 0.7); l.setState('launch'); l.vy = 10; l.vx = -l.facing * 4; }
@@ -2685,14 +2689,14 @@ const G = {
       else if (l.state === 'dizzy' && w.state !== 'move') {
         const isCpu = this.ai && w === this.ai.f, inp = INP[w.side ? 'p2' : 'p1'];
         if (!isCpu && inp.e.SUP && w.motion([['D'], ['DF', 'F']], 24) && Math.abs(w.x - l.x) < 700) return this.fatality(w);   // the classic input still works
-        if (this.mmSel == null) { this.mmSel = -1; this.mmT = 0; this.mmPick = null; this.mmConfirm = false; if (!isCpu) { OVL.chooser(true, -1); } }
+        if (this.mmSel == null) { this.mmSel = -1; this.mmT = 0; this.mmPick = null; this.mmConfirm = false; this.mmStale = { left: inp.left, right: inp.right }; if (!isCpu) { OVL.chooser(true, -1); } }
         if (!isCpu && this.mmSel === -1 && this.phaseT === 31) AU.say('sharp or shaya', 0.35, 0.7);   // after FINISHER, never before it
         this.mmT++;
         if (isCpu) { if (this.mmT === 70) return Math.random() < 0.6 ? this.startMut(w) : this.mercy(w); }
         else {
-          const fwd = w.facing > 0 ? 'right' : 'left', back = w.facing > 0 ? 'left' : 'right';
-          if (inp[back] && this.mmSel !== 0) { this.mmSel = 0; OVL.chooser(true, 0); AU.play('select'); }
-          if (inp[fwd] && this.mmSel !== 1) { this.mmSel = 1; OVL.chooser(true, 1); AU.play('select'); }
+          // left is the left word and right the right word, whichever way the winner looks; what was still held from the fight counts only once let go
+          const old = this.mmStale, dir = k => { if (!inp[k]) old[k] = 0; return inp[k] && !old[k]; }, toL = dir('left'), toR = dir('right'), pick = v => { if (this.mmSel !== v) { this.mmSel = v; OVL.chooser(true, v); AU.play('select'); } };
+          if (toR && (!toL || inp.e.right)) pick(1); else if (toL && (!toR || inp.e.left)) pick(0);
           if (this.mmPick != null && this.mode !== 'online') { this.mmSel = this.mmPick; this.mmPick = null; }
           const ok = (this.mmConfirm && this.mode !== 'online') || ['LP', 'HP', 'LK', 'HK'].some(b => inp.e[b]);
           if (ok && this.mmSel >= 0) { OVL.chooser(false); return this.mmSel === 1 ? this.startMut(w) : this.mercy(w); }
