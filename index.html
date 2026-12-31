@@ -1253,7 +1253,7 @@ const CROWD_AT = {
   officer: { at: [[0.3, 0.81], [0.15, 0.8], [0.8, 0.815], [0.88, 0.81]] },
   tannie: { at: [[0.265, 0.815], [0.67, 0.805], [0.765, 0.825], [0.86, 0.81]] },
   sangoma: { at: [[0.31, 0.835], [0.7, 0.835], [0.83, 0.84], [0.15, 0.84]] },
-  bru: { art: 1.24, at: [[0.2, 0.815], [0.35, 0.805], [0.665, 0.808], [0.8, 0.815]] },
+  bru: { art: 1.03, size: [0.86, 0.86, 1, 1], at: [[0.2, 0.815], [0.35, 0.805], [0.665, 0.808], [0.8, 0.815]] },
   baas: { at: [[0.16, 0.835], [0.32, 0.83], [0.69, 0.83], [0.85, 0.835]] },
 };
 /* the colour of the picture behind a person: they are tinted towards it, so they sit back in the scene */
@@ -1270,10 +1270,13 @@ const CROWD = {
     if (STAGE.key !== key) return;
     const T = STAGE.tex['crowd_' + key], AW = C.meta.w || 2048, AH = C.meta.h, W = CROWD_AT[key], pic = STAGE.pic, floor = STAGES[key].floor;
     const frameTex = fr => { const t = T.clone(); t.needsUpdate = true; t.repeat.set(fr.w / AW, fr.h / AH); t.offset.set(fr.x / AW, 1 - (fr.y + fr.h) / AH); return t; };
+    // nobody behind the fight looks taller than a fighter: the whole group shrinks together until the tallest is 84% of one, seen with the camera at its widest
+    const size = n => { const [, v] = W.at[n], py = pic.cy + (0.5 - v) * pic.h, on = py < 0 ? STAGE.reach(py) : 1; return [680 / 480 * (v - 0.5) / (floor - 0.5) * (W.art || 1) * (W.size?.[n] || 1) * on, py, on]; };
+    const fit = Math.min(1, 0.84 / Math.max(...[0, 1, 2, 3].map(n => { const A = C.meta.frames[n * 2], [k, , on] = size(n), D = CAM_D * 1.12; return A ? A.h * k * D / (D - 4 - STAGE.deep(on)) / 560 : 0; })));
     for (let n = 0; n < 4; n++) {
       const A = C.meta.frames[n * 2], B = C.meta.frames[n * 2 + 1]; if (!A || !B) continue;
-      const [u, v] = W.at[n], deep = (v - 0.5) / (floor - 0.5);   // further up the picture = further away = smaller
-      const py = pic.cy + (0.5 - v) * pic.h, on = py < 0 ? STAGE.reach(py) : 1, k = 680 / 480 * deep * (W.art || 1) * on, w = A.w * k, h = A.h * k, x = (u - 0.5) * pic.w * on, y = py < 0 ? 0 : py, face = u > 0.5 ? -1 : 1, air = picColour(STAGE.tex[key].image, u, v), haze = Math.max(air.r, air.g, air.b) < 0.12 ? 0.16 : 0.24;   // dark stages need less
+      const [u, v] = W.at[n], [k0, py, on] = size(n), k = k0 * fit,   // further up the picture = further away = smaller
+        w = A.w * k, h = A.h * k, x = (u - 0.5) * pic.w * on, y = py < 0 ? 0 : py, face = u > 0.5 ? -1 : 1, air = picColour(STAGE.tex[key].image, u, v), haze = Math.max(air.r, air.g, air.b) < 0.12 ? 0.16 : 0.24;   // dark stages need less
       const mat = new THREE.MeshBasicMaterial({ map: frameTex(A), transparent: true, depthWrite: false, depthTest: false, color: new THREE.Color(0.8, 0.8, 0.84) });
       mat.onBeforeCompile = sh => { sh.uniforms.air = { value: air }; sh.uniforms.haze = { value: haze }; sh.fragmentShader = 'uniform vec3 air; uniform float haze;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, air, haze);\n#include <opaque_fragment>'); };
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); m.scale.set(w * face, h, 1); m.position.set(x, y + h / 2, 4 + STAGE.deep(on)); m.renderOrder = 3; scene.add(m);
@@ -2018,7 +2021,7 @@ const BAAS_CALL = [['baas', "You've climbed far. Everyone has a price. I'll find
 /* ─────────────────────────── SPRITE VISUAL ─────────────────────────── */
 const SPRITE_VS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
 const SPRITE_FS = `
-uniform sampler2D map; uniform vec4 rect; uniform float flipX, flash, alpha, rimAmt, reflect, wet, time, dissolve, sink; uniform vec3 rimL, rimR, tint, flashCol, dissolveCol; uniform vec2 texel, wordDir; uniform vec4 word;
+uniform sampler2D map; uniform vec4 rect; uniform float flipX, flash, alpha, rimAmt, rimW, reflect, wet, time, dissolve, sink; uniform vec3 rimL, rimR, tint, flashCol, dissolveCol; uniform vec2 texel, wordDir; uniform vec4 word;
 varying vec2 vUv;
 float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 void main(){
@@ -2033,7 +2036,7 @@ void main(){
     if(abs(along)<word.z && abs(up)<word.w) c.rgb=texture2D(map,uv-2.*along*wordDir*texel,-8.).rgb;
   }
   float sgn=flipX>0.5?-1.:1.;
-  float aL=texture2D(map,uv-vec2(texel.x*7.*sgn,0.)).a, aR=texture2D(map,uv+vec2(texel.x*7.*sgn,0.)).a, aU=texture2D(map,uv+vec2(0.,texel.y*7.)).a;
+  float aL=texture2D(map,uv-vec2(texel.x*rimW*sgn,0.)).a, aR=texture2D(map,uv+vec2(texel.x*rimW*sgn,0.)).a, aU=texture2D(map,uv+vec2(0.,texel.y*rimW)).a;
   vec3 col=c.rgb*tint;
   col+=rimL*clamp(c.a-aL,0.,1.)*rimAmt + rimR*clamp(c.a-aR,0.,1.)*rimAmt + vec3(1.,.8,.55)*clamp(c.a-aU,0.,1.)*rimAmt*.4;
   col=mix(col,flashCol,flash);
@@ -2047,7 +2050,7 @@ class SpriteVis {
     this.A = ATLAS[key]; this.S = CHARS[key].S;
     const mk = (reflect) => new THREE.ShaderMaterial({
       uniforms: { map: { value: this.A.tex }, rect: { value: new THREE.Vector4() }, flipX: { value: 0 }, word: { value: new THREE.Vector4() }, wordDir: { value: new THREE.Vector2(1, 0) }, flash: { value: 0 }, flashCol: { value: new THREE.Color(1, 1, 1) }, alpha: { value: 1 },
-        rimAmt: { value: 1.1 }, rimL: { value: new THREE.Color(0.25, 0.4, 1) }, rimR: { value: new THREE.Color(1, 0.2, 0.25) }, tint: { value: new THREE.Color(0.95, 0.95, 1) },
+        rimAmt: { value: 0.6 }, rimW: { value: 3 }, rimL: { value: new THREE.Color(0.25, 0.4, 1) }, rimR: { value: new THREE.Color(1, 0.2, 0.25) }, tint: { value: new THREE.Color(0.95, 0.95, 1) },
         texel: { value: new THREE.Vector2(1 / this.A.meta.w, 1 / this.A.meta.h) }, reflect: { value: reflect }, wet: { value: 0 }, time: { value: 0 }, dissolve: { value: 0 }, sink: { value: 0 }, dissolveCol: { value: new THREE.Color(1, 0.6, 0.2) } },
       vertexShader: SPRITE_VS, fragmentShader: SPRITE_FS, transparent: true, depthWrite: false, depthTest: false,
     });
