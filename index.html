@@ -655,6 +655,11 @@ const AU = {
     if (!a || a.paused || this.going.includes(a)) return; const v = a.volume, t0 = performance.now(); this.going.push(a);
     const iv = setInterval(() => { const u = (performance.now() - t0) / ms; if (u < 1 && a !== this.track) { a.volume = v * (1 - u) ** 1.5; return; } clearInterval(iv); this.going.splice(this.going.indexOf(a), 1); if (a !== this.track) a.pause(); }, 30);
   },
+  /* waits for the next beat of the track that is on. No music, or a track nobody has measured: no wait */
+  async onBeat() {
+    const a = this.track, m = MUSIC_BEAT[this.trackName]; if (!a || !m) return;
+    const at = () => Math.floor((a.currentTime - m[0]) / m[1]), n = at(), t0 = performance.now(); while (at() === n && !a.paused && performance.now() - t0 < 600) await new Promise(requestAnimationFrame);
+  },
   fadeOut(ms) { const a = this.track; clearInterval(this.fadeIv); this.track = null; this.trackName = null; this.letGo(a, ms); },
   duckTick() {
     const want = this.busy() ? 0.6 : 1; this.duck += (want - this.duck) * (want < this.duck ? 0.35 : 0.08);   // fast down, slow back up
@@ -674,6 +679,8 @@ const AU = {
 /* Ian's tracks per stage. Raw Pressure (his favourite) scores the big moments: Die Baas, Bru's studio and the grand finale. */
 /* mix (dB), set from offline renders of the real graph (hd/t_levels.js): fight music ≈ −24 dB RMS,
    voices ≈ −12 momentary, hits −20…−14, UI −26…−22 */
+/* where a track's beat falls and how long it is, in seconds, measured from the recording. The finale swings in threes, and every second of those is 16 ticks: Bru's 808 */
+const MUSIC_BEAT = { 'Raw_Afro_Hardstyle.mp3': [0.367, 0.4] };
 const SFX_DB = { whoosh: 38, hitL: 22, hitH: 18, block: 29, land: 23, fall: 9, proj: 29, super: 6, ko: 3, select: 4, confirm: 1, tick: 5, crash: 6, gas: 10 };
 const MUSIC_DB = { 'Darkwave_Gqom.mp3': -6, 'Gqom_Darkwave_Techno.mp3': -3.6, 'Kasi_Kombat_Mercy.mp3': -2.3, 'Kasi_Kombat_Theme.mp3': -4.2, 'Kasi_Kombat_Theme_2.mp3': -2.5, 'Raw_Afro_Hardstyle.mp3': -4, 'Raw_Drive.mp3': -5.8, 'Raw_Pressure.mp3': -5.4, 'Untitled.mp3': -7.1, 'Warehouse_Pressure.mp3': -6.2, 'Warehouse_Pressure_1.mp3': -4, 'Warehouse_Pulse.mp3': -4.7 };
 const SAMPLE_DB = { scratch: 2, hitL: 7.5, hitH: 6, kickL: 7.5, kickH: 6, hitS: 6, ko: 7, whoosh: 9, whooshH: 8, roll: 3, land: 9, fall: 1, proj: 6, crash: 2.5, grunt: 5, horn: 3, block: 5.5, super: -1, gruntF: 3, gruntK: 5 };
@@ -3008,9 +3015,15 @@ const FILM = {
     }
     const [x = 0, y = 400, z = 1, z2 = z] = b.cam || []; CINE.set({ x: () => x, y: () => y, zoom: () => lerp(z, z2, clamp(this.t / (b.pace ? b.pace.all : 240), 0, 1)), roll: 0, k: 0.07 });
     if (b.stage || b.cut) Object.assign(cam, { x, y, zoom: z });
+    if (b.onBeat) { await this.inTime(run); if (run !== this.run) return; }
     if (b.start) b.start(this); G.p.forEach(f => { f.hidden = this.clipOn; }); this.hold = false; this.uncover(slow);
     if (b.pace) { this.drift(b); return; }
     if (b.text && (b.who ? AU.vbuf[b.key] && AU.vbuf[b.key] !== 'loading' : true)) AU.say(b.text, 0.6, 0.95, b.who ? { character: true, key: b.key } : { key: b.key });
+  },
+  /* the clip waits on its first picture, then clip, clock and music go off together on the beat */
+  async inTime(run) {
+    const v = $('film-clip'), on = this.clipOn; if (on) { v.pause(); await new Promise(ok => { v.addEventListener('seeked', ok, { once: true }); setTimeout(ok, 400); v.currentTime = 0; }); }
+    await AU.onBeat(); if (on && run === this.run) v.play().catch(() => {});
   },
   still() { const v = $('film-clip'); v.getAnimations().forEach(a => a.cancel()); v.playbackRate = 1; },
   /* an ending's clip is stretched over every shot that uses it, and the camera keeps creeping in, so its last picture never looks frozen */
@@ -3032,7 +3045,7 @@ const FILM = {
     if (!this.on || this.hold) return; const b = this.beats[this.i], t = ++this.t;
     for (const f of G.p) { f.st++; f.spring(); }
     if (b.text && !this.full) { const n = Math.floor(t * 0.8); if (n >= b.text.length) this.full = true; this.caption(b, n); }
-    if (b.who && this.cast[b.who]) this.talk(this.cast[b.who], t); if (b.tick && !this.clipOn) b.tick(this, t); if (COMIC.on) COMIC.tick(this.i, b, t, this.full ? 1e4 : Math.floor(t * 0.8));
+    if (b.who && this.cast[b.who]) this.talk(this.cast[b.who], t); if (b.hit) b.hit(t); if (b.tick && !this.clipOn) b.tick(this, t); if (COMIC.on) COMIC.tick(this.i, b, t, this.full ? 1e4 : Math.floor(t * 0.8));
     if (b.pace) return this.slowTick(b, t);
     const read = b.text ? b.text.length / 0.8 + 70 + b.text.length * 1.1 : 0; if (t >= Math.max(b.min || 0, read) && (!AU.busy() || t > 1500)) this.next();
   },
@@ -3189,7 +3202,7 @@ function talkFilm(kind, me, them, lines) {
 }
 /* which drawn clip goes with which sentence. A gap in a line about Die Baas is his tower; any other gap is played by the fighters */
 const INTRO_CLIPS = { bru: ['bru_open', '', 'bru_close'], babes: ['babes_open'], boetie: ['boetie_close', 'boetie_open'], boet: ['boet_close', 'boet_open'], bra: ['bra_open', '', 'bra_close'], officer: ['', 'officer_open'], tannie: ['tannie_open', 'tannie_open', 'tannie_close'], sangoma: ['sangoma_open', 'sangoma_open', 'sangoma_close'] };
-const END_CLIPS = { boetie: ['', 'boetie_end', '', 'boetie_close'], boet: ['', '', 'boet_end', 'boet_close'], bra: ['', 'bra_end', 'bra_close'], officer: ['', 'officer_end', 'officer_close'], tannie: ['tannie_end', 'tannie_end', '', '', 'tannie_close'], sangoma: ['', 'sangoma_end', 'sangoma_close'] };
+const END_CLIPS = { bru: ['bru_tower', 'bru_end', 'bru_close'], boetie: ['', 'boetie_end', '', 'boetie_close'], boet: ['', '', 'boet_end', 'boet_close'], bra: ['', 'bra_end', 'bra_close'], officer: ['', 'officer_end', 'officer_close'], tannie: ['tannie_end', 'tannie_end', '', '', 'tannie_close'], sangoma: ['', 'sangoma_end', 'sangoma_close'] };
 /* before the first fight: the fighter at home, and the man in the tower when the words turn to him */
 function introFilm(k) {
   const H = CDEF[k].height, looks = ['introA', 'introB', 'vic1', 'guard'];
@@ -3245,10 +3258,10 @@ const ENDING = {
     { stage: 'sangoma', cast: { sangoma: [0, 1, 'vic3'], bra: [-440, 1, 'vic3'], tannie: [430, -1, 'vic3'] }, cam: [0, 460, 1.12, 1.04], min: 170, tick: (S, t) => { for (let i = 0; i < 2; i++) FX.emit(FX.s.add, { x: rnd(-900, 900), y: rnd(0, 200), vx: rnd(-0.5, 0.5), vy: rnd(1.5, 4), drag: 1, life: 130, size: rnd(30, 90), r: 0.35, gr: 1, b: 0.6, a: 0.5 }); } },
     { cast: { sangoma: [-150, 1, 'sp6'] }, cam: [0, 370, 0.94, 0.82], min: 190, tick: (S, t) => { const a = S.actor('sangoma'); if (t === 40) { a.poseOv = a.c.pose.sp7; AU.play('gas', 0.7); } if (t > 44) FX.flame(170, 0, 2, 1); if (t === 100) { a.poseOv = a.c.pose.vic3; a.bump(0.05); } } },
   ],
-  bru: [
-    { stage: 'baas', cast: { bru: [-300, 1, 'sp2'], baas: [430, -1, 'dzA'] }, cam: [0, 420, 1.08, 1], tick: (S, t) => { const a = S.actor('bru'), b = S.actor('baas'); if (t % 16 === 0) { a.poseOv = a.c.pose[(t / 16) % 2 ? 'sp2' : 'sp9']; a.bump(0.08); G.ring(-300, 330, a.c.rgb, 1 + (t % 64) / 40); G.shake(9); AU.beat(0.9); b.x += 5; b.poseOv = b.c.pose[(t / 16) % 2 ? 'dzB' : 'dzA']; for (let i = 0; i < 3; i++) FX.emit(FX.s.add, { x: rnd(-700, 700), y: rnd(300, 900), life: 14, size: 120, r: 1, gr: 0.75, b: 0.3, a: 0.6 }); } } },
-    { clip: 'bru_end', stage: 'babes', cast: { babes: [-620, 1], bra: [-320, 1], bru: [0, 1, 'sp2'], officer: [330, -1], sangoma: [640, -1] }, cam: [0, 430, 1.12, 1.02], tick: (S, t) => { party(S, ['babes', 'bra', 'officer', 'sangoma'], t); disco(S, t, 0, 500); const a = S.actor('bru'); if (t % 16 === 0) { a.poseOv = a.c.pose[(t / 16) % 2 ? 'sp2' : 'sp9']; G.ring(0, 330, a.c.rgb, 1); AU.beat(0.9); } if (t === 1) CROWD.cheer(1.5); } },
-    { cast: { bru: [0, 1, 'introA'] }, cam: [20, 375, 0.8, 0.72], min: 160, tick: (S, t) => { if (t === 24) { const a = S.actor('bru'); a.poseOv = a.c.pose.vic2; a.bump(-0.14); post.flash = 0.5; G.shake(24); AU.beat(1.1, 1.8); for (let i = 0; i < 3; i++) setTimeout(() => G.ring(0, 330, a.c.rgb, 1 + i), i * 80); } } },
+  bru: [   // hit: the 808, which plays on over the clip. In the clip his fist comes down on every second one
+    { stage: 'baas', cast: { bru: [-300, 1, 'sp2'], baas: [430, -1, 'dzA'] }, cam: [0, 420, 1.08, 1], onBeat: 1, hit: t => { if (t % 16 === 0) AU.beat(0.9); }, tick: (S, t) => { const a = S.actor('bru'), b = S.actor('baas'); if (t % 16 === 0) { a.poseOv = a.c.pose[(t / 16) % 2 ? 'sp2' : 'sp9']; a.bump(0.08); G.ring(-300, 330, a.c.rgb, 1 + (t % 64) / 40); G.shake(9); b.x += 5; b.poseOv = b.c.pose[(t / 16) % 2 ? 'dzB' : 'dzA']; for (let i = 0; i < 3; i++) FX.emit(FX.s.add, { x: rnd(-700, 700), y: rnd(300, 900), life: 14, size: 120, r: 1, gr: 0.75, b: 0.3, a: 0.6 }); } } },
+    { stage: 'babes', cast: { babes: [-620, 1], bra: [-320, 1], bru: [0, 1, 'sp2'], officer: [330, -1], sangoma: [640, -1] }, cam: [0, 430, 1.12, 1.02], tick: (S, t) => { party(S, ['babes', 'bra', 'officer', 'sangoma'], t); disco(S, t, 0, 500); const a = S.actor('bru'); if (t % 16 === 0) { a.poseOv = a.c.pose[(t / 16) % 2 ? 'sp2' : 'sp9']; G.ring(0, 330, a.c.rgb, 1); AU.beat(0.9); } if (t === 1) CROWD.cheer(1.5); } },
+    { cast: { bru: [0, 1, 'introA'] }, cam: [20, 375, 0.8, 0.72], min: 160, onBeat: 1, hit: t => { if (t === 24) AU.beat(1.1, 1.8); }, tick: (S, t) => { if (t === 24) { const a = S.actor('bru'); a.poseOv = a.c.pose.vic2; a.bump(-0.14); post.flash = 0.5; G.shake(24); for (let i = 0; i < 3; i++) setTimeout(() => G.ring(0, 330, a.c.rgb, 1 + i), i * 80); } } },
   ],
 };
 const endFilm = k => { const say = sentences(STORY[k].end); return ENDING[k].map((b, i) => ({ cut: 1, clip: (END_CLIPS[k] || [])[i], ...b, text: i === ENDING[k].length - 1 ? say.slice(i).join(' ') : say[i], key: `end_${k}_${i + 1}` })).map((b, i, all) => ({ ...b, last: i === all.length - 1, pace: endPace(b, i === all.length - 1) })); };
