@@ -2595,6 +2595,7 @@ const G = {
     o.setState('grabbed'); o.vx = o.vy = 0; o.rot = 0; o.grab = P.hurt; f.invuln = 41; f._throw = { t: 0, from: o.x - f.x, back, room };
   },
   async start(mode) {
+    this.cleanupFatal();
     this.mode = mode; this.wins = [0, 0]; this.round = 1; this.sudden = false; this.draws = 0;
     this.p.forEach(f => f.vis.dispose());
     const [a, b] = this.picks;
@@ -2709,7 +2710,7 @@ const G = {
       if (this.phaseT > 600 && !this.mutWin && l.state === 'dizzy') { OVL.chooser(false); l.setState('launch'); l.vy = 10; l.vx = -l.facing * 4; }
       if (l.state === 'down' && this.phaseT > 40) { l.ko = true; this.phase = 'over'; this.phaseT = 0; setTimeout(() => this.matchOver(w, false), 900); }
     }
-    if (this.phase === 'fatality') this.tickFatality();
+    if (this.phase === 'fatality') this.tickFatality(); else if (this.fat && this.phase === 'over') SHAYA2[this.fat.kind]?.tick(this.fat, this, this.phaseT);   // the plate keeps steaming, the chicken keeps pecking
   },
   /* ── round-one entrances, one style per fighter ── */
   entrance(f, t) {
@@ -2811,7 +2812,7 @@ const G = {
   cleanupFatal() { if (this.fat) { this.fat.objs.forEach(o => scene.remove(o)); this.fat.l.front = 0; } this.fat = null; GLASS.off(); STAGE.lights.forEach(L => L.m.scale.setScalar(1)); },
   stamp(text) { const s = $('stamp'); s.textContent = text; s.className = ''; void s.offsetWidth; s.className = 'go'; },
   matchOver(w, fatal, mercy) {
-    this.cleanupFatal();
+    GLASS.off(); STAGE.lights.forEach(L => L.m.scale.setScalar(1));   // the finisher's things stay on stage until the next fight or scene: the loser may be lying on them
     this.phase = 'over'; w.poseOv = null; w._landed = false; w.y = 0; w.setState('victory'); if (w.opp.state === 'dizzy') w.opp.setState('down'); else if (w.opp.grounded && !['down', 'launch', 'gone'].includes(w.opp.state) && w.opp.c.pose.lose != null) w.opp.setState('lose'); cam.focus = w; cam.tZoom = 1.15; post.darkT = 0;
     setTimeout(() => { if (this.phase === 'over' && G.p.includes(w)) { if (!this.mercyDone) SPEECH.line(w, 'win', 110); const c = w.c.rgb; for (let i = 0; i < 40; i++) FX.emit(FX.s.add, { x: w.x + rnd(-300, 300), y: rnd(600, 1000), z: rnd(0, 80), vy: -rnd(2, 6), vx: rnd(-2, 2), life: 70, size: rnd(18, 34), r: c[0], gr: c[1], b: c[2], a: 0.9 }); } }, 650);
     const flawless = w.hp >= 1000;
@@ -3035,7 +3036,7 @@ const FILM = {
   press() { if (this.hold) return; const b = this.beats[this.i]; if (b.pace && this.t < b.pace.lead + 60) return;   // still hammering the buttons from the fight: let them see it
     if (!this.full) { this.full = true; this.caption(b, 0); } else { AU.play('select'); this.next(); } },
   clear() { if (!this.beats[this.i]?.clip) this.still(); this.objs.forEach(o => scene.remove(o)); this.objs = []; FX.clear(); post.darkT = 0; },
-  close() { this.run++; this.on = false; this.hold = false; this.clear(); this.clip(); Object.values(this.cast).forEach(f => f.vis.dispose()); if (Object.keys(this.cast).length) G.p = []; else { G.p.forEach(f => f.vis.dispose()); G.p = []; } this.cast = {}; CINE.end(); COMIC.close(); $('scene').classList.remove('film', 'ending', 'last'); const c = $('film-cut'); c.style.transition = 'none'; c.style.opacity = 0; },
+  close() { G.cleanupFatal(); this.run++; this.on = false; this.hold = false; this.clear(); this.clip(); Object.values(this.cast).forEach(f => f.vis.dispose()); if (Object.keys(this.cast).length) G.p = []; else { G.p.forEach(f => f.vis.dispose()); G.p = []; } this.cast = {}; CINE.end(); COMIC.close(); $('scene').classList.remove('film', 'ending', 'last'); const c = $('film-cut'); c.style.transition = 'none'; c.style.opacity = 0; },
   end() {
     const shut = () => { const d = this.done; this.done = null; AU.hush(); this.close(); this.drop(); if (d) return d(); };
     if (!this.wipe) return shut(); const w = this.wipe; this.wipe = null; this.hold = true; const run = ++this.run; WIPE.run(w, () => { if (run === this.run) return shut(); });   // another film may have started meanwhile: leave that one alone
