@@ -2982,8 +2982,13 @@ const sentences = txt => (txt.match(/[^.!?]+[.!?]+/g) || [txt]).map(x => x.trim(
 const FILM = {
   on: false, run: 0, i: -1, t: 0, beats: [], objs: [], cast: {}, hold: false, full: false, done: null, CLIPS: 'clips/', clipOn: false,
   /* a drawn clip over the played scene. It is silent, runs on through beats that name the same clip, and rests on its last picture.
-     The next ones are fetched while a shot plays; one that is not there yet when its turn comes plays while it loads, nobody waits for it. If one cannot be loaded, the played scene underneath is simply what you see. */
-  got: {}, job: null, soon: 0,
+     The next ones are fetched while a shot plays; one that is not there yet when its turn comes gets 2.5 seconds; then the played scene starts, and the clip fades in over it as soon as it can run
+     (not in an ending: there picture and 808 go together, so a late one stays away). If one cannot be loaded, the played scene underneath is simply what you see.
+     src: what the player is loading now. turn: the last call, an older one has no say any more. due: the clip that is late. stay: not before this step to the next scene */
+  got: {}, job: null, soon: 0, src: '', turn: null, due: '', stay: 0,
+  /* a head start for an opening, while its fighter is being looked at on the select screen */
+  warm(name) { const v = $('film-clip'); if (this.on || !name || (this.src === name && !v.error && !v.played.length)) return; this.src = name; v.muted = true; v.src = this.CLIPS + name + '.mp4'; v.load(); },
+  cool() { const v = $('film-clip'); this.src = ''; if (v.getAttribute('src')) { v.removeAttribute('src'); v.load(); } },
   fetch(name) { if (this.got[name]) return this.got[name].p; const a = new AbortController(), g = this.got[name] = { url: null, a }; return g.p = fetch(this.CLIPS + name + '.mp4', { signal: a.signal }).then(r => r.ok ? r.blob() : null).then(b => { if (b && this.got[name] === g) g.url = URL.createObjectURL(b); }).catch(() => {}); },
   async ahead(beats, not) { const job = this.job = {}; for (const n of new Set(beats.map(b => b.clip).filter(c => c && c !== not))) { if (job !== this.job) return; await this.fetch(n); } },   // skipped: the rest is not downloaded
   drop() { this.job = null; clearTimeout(this.soon); for (const k in this.got) { const g = this.got[k]; delete this.got[k]; if (g.url) URL.revokeObjectURL(g.url); else g.a.abort(); } },
@@ -2991,10 +2996,16 @@ const FILM = {
   async cover(ms) { const c = $('film-cut'); if (c.style.opacity === '1' && getComputedStyle(c).opacity > 0.99) return; c.style.transition = ms ? `opacity ${ms}ms` : 'none'; c.style.opacity = 1; if (ms) await new Promise(q => setTimeout(q, ms + 50)); },
   uncover(ms) { const c = $('film-cut'); c.style.transition = `opacity ${ms}ms`; c.style.opacity = 0; },
   clip(name) {
-    const v = $('film-clip'); if (v.dataset.clip !== name) this.still(); if (!name) { this.clipOn = false; v.style.opacity = 0; v.pause(); v.dataset.clip = ''; return; }
+    const v = $('film-clip'), turn = this.turn = {}, again = !!name && this.due === name; if (v.dataset.clip !== name) this.still(); this.due = ''; v.style.transition = 'none'; if (!name) { this.clipOn = false; v.style.opacity = 0; v.pause(); v.dataset.clip = ''; return; }
     if (this.clipOn && v.dataset.clip === name) return; this.clipOn = false; v.style.opacity = 0; v.dataset.clip = name; v.muted = true; const src = this.CLIPS + name + '.mp4';
-    const g = this.got[name]; if (!g?.url) { this.job = null; if (g) { delete this.got[name]; g.a.abort(); } }   // the whole line for the clip that is on
-    return new Promise(ok => { v.src = g?.url || src; const end = good => { clearTimeout(w); v.oncanplay = v.onerror = null; if (v.dataset.clip === name && good) { this.clipOn = true; v.style.opacity = 1; } ok(); }, w = setTimeout(() => end(false), 2500); v.onerror = () => end(false); v.oncanplay = () => v.play().then(() => end(true), () => end(false)); v.load(); });
+    const g = this.got[name]; if (!g?.url) { this.job = null; clearTimeout(this.soon); if (g) { delete this.got[name]; g.a.abort(); } }   // the whole line for the clip that is on
+    const late = !this.beats[this.i]?.pace; if (this.src !== name || v.error || v.played.length) { this.src = g?.url ? '' : name; v.src = g?.url || src; v.load(); }   // on its way already: not asked for again
+    return new Promise(ok => {
+      const w = setTimeout(() => { if (turn === this.turn) { if (late) this.due = name; else { this.turn = null; v.pause(); } } ok(); }, again ? 0 : 2500);   // late already: not a second black
+      const end = good => { clearTimeout(w); if (turn !== this.turn) return ok(); v.onerror = null; if (good) { if (this.due) { v.style.transition = 'opacity 450ms'; this.stay = this.t + 180; v.addEventListener('transitionend', () => { if (turn === this.turn) G.p.forEach(f => { f.hidden = true; }); }, { once: true }); }   // the fighters stand there until it covers them
+        this.clipOn = true; v.style.opacity = 1; } this.due = ''; ok(); };
+      v.onerror = () => end(false); v.play().then(() => end(true), () => end(false));
+    });
   },
   play(beats, { tag = '', boss = false, music, comic, done, wipe }) {
     this.close(); this.wipe = wipe; this.on = true; this.beats = beats; this.i = -1; this.done = done; this.run++;
@@ -3003,14 +3014,14 @@ const FILM = {
   },
   actor(k) { return this.cast[k]; },
   async next() {
-    const run = this.run, b = this.beats[++this.i]; this.clear(); AU.hush();
+    const run = this.run, b = this.beats[++this.i]; this.stay = 0; this.clear(); AU.hush();
     if (!b) return this.end();
     this.hold = true; this.t = 0; this.full = !b.text || !!b.pace; $('scene').classList.toggle('ending', !!b.pace); $('scene').classList.toggle('last', !!b.last); $('sc-bub').classList.remove('said'); this.caption(b, 0);
     const same = b.clip && this.clipOn && $('film-clip').dataset.clip === b.clip, slow = b.pace ? 700 : 250;
     if (!same && (b.pace || b.clip || this.clipOn || (b.stage && b.stage !== STAGE.key))) { await this.cover(this.i ? slow : 0); if (run !== this.run) return; }
     if (b.stage && b.stage !== STAGE.key) { await setStage(b.stage); if (run !== this.run) return; }
     const cl = this.clip(b.clip); if (cl) { await cl; if (run !== this.run) return; }
-    if (cl || this.i === 0) { const rest = () => { if (run === this.run) this.ahead(this.beats.slice(this.i + 1), this.beats[this.i]?.clip); }; clearTimeout(this.soon); if (b.clip && !this.got[b.clip]?.url) this.soon = setTimeout(rest, 2500); else rest(); }   // a head start for the clip that is playing
+    if (cl || this.i === 0) { let was = ''; const rest = () => { if (run !== this.run) return; if (this.due || was) { was = this.due; this.soon = setTimeout(rest, was ? 400 : 2500); return; } this.ahead(this.beats.slice(this.i + 1), this.beats[this.i]?.clip); }; clearTimeout(this.soon); if (b.clip && !this.got[b.clip]?.url) this.soon = setTimeout(rest, 2500); else rest(); }   // a head start for the clip that is playing
     if (b.cast) {
       const want = Object.keys(b.cast); for (const k of Object.keys(this.cast)) if (!want.includes(k)) { this.cast[k].vis.dispose(); delete this.cast[k]; }
       want.forEach((k, i) => { const [x, face, pose] = b.cast[k]; let f = this.cast[k]; if (!f) f = this.cast[k] = new Fighter(k, i % 2); else f.reset(); f.x = x; f.y = 0; f.facing = face; f.state = 'idle'; f.poseOv = pose ? f.c.pose[pose] ?? null : null; f.vis.uni('wet', STAGE.cfg.wet); });
@@ -3050,7 +3061,7 @@ const FILM = {
     if (b.text && !this.full) { const n = Math.floor(t * 0.8); if (n >= b.text.length) this.full = true; this.caption(b, n); }
     if (b.who && this.cast[b.who]) this.talk(this.cast[b.who], t); if (b.hit) b.hit(t); if (b.tick && !this.clipOn) b.tick(this, t); if (COMIC.on) COMIC.tick(this.i, b, t, this.full ? 1e4 : Math.floor(t * 0.8));
     if (b.pace) return this.slowTick(b, t);
-    const read = b.text ? b.text.length / 0.8 + 70 + b.text.length * 1.1 : 0; if (t >= Math.max(b.min || 0, read) && (!AU.busy() || t > 1500)) this.next();
+    const read = b.text ? b.text.length / 0.8 + 70 + b.text.length * 1.1 : 0; if (t >= Math.max(b.min || 0, read, this.stay) && (!AU.busy() || t > 1500)) this.next();
   },
   talk(f, t) { const P = f.c.pose, G4 = [linePose(f.c), P.vic1, P.introA, P.guard].filter(i => i != null); if (t % 40 === 1 && (!this.full || AU.busy() || t < 45)) { f.poseOv = G4[Math.floor(t / 40) % G4.length]; f.bump(0.05); } if (t % 40 === 1 && f.poseOv == null) f.poseOv = G4[0]; },
   walk(f, to, sp = 5) { const d = to - f.x; if (Math.abs(d) <= sp) { f.x = to; if (f._walking) { f._walking = false; f.poseOv = null; } return true; } f._walking = true; f.x += Math.sign(d) * sp; f.poseOv = f.c.pose.walk[Math.floor(this.t / 7) % f.c.pose.walk.length]; return false; },
@@ -3581,7 +3592,7 @@ const UI = {
   announcePraise(t) { const a = $('ann'); if (a.className === 'go' && G.phase !== 'fight') return; a.innerHTML = `<span class="sm" style="font-size:84px;color:var(--gold)">${t}</span>`; a.className = ''; void a.offsetWidth; a.className = 'go'; clearTimeout(this.pt); this.pt = setTimeout(() => { if (G.phase === 'fight') this.hideAnn(); }, 900); },
 };
 const SEL = {
-  cur: [0, 1], locked: [false, false],
+  cur: [0, 1], locked: [false, false], look: 0,
   open() {
     this.cur = [ROSTER.indexOf(G.picks[0]) >= 0 ? ROSTER.indexOf(G.picks[0]) : 0, 1]; this.locked = [false, false];
     const wrap = $('cards'); wrap.innerHTML = '';
@@ -3598,6 +3609,7 @@ const SEL = {
     [...$('cards').children].forEach((c, i) => { c.classList.toggle('p1', this.cur[0] === i); c.classList.toggle('p2', two && this.cur[1] === i); c.classList.toggle('lock', (this.cur[0] === i && this.locked[0]) || (two && this.cur[1] === i && this.locked[1])); });
     const d = CDEF[ROSTER[this.locked[0] && two ? this.cur[1] : this.cur[0]]];
     $('sel-info').querySelector('b').textContent = `${d.name} · ${d.title}`; $('sel-info').querySelector('b').style.color = d.color; $('sel-info').querySelector('span').textContent = d.style;
+    clearTimeout(this.look); if (G.mode === 'arcade') this.look = setTimeout(() => { const k = ROSTER[this.cur[0]]; if (G.phase === 'select' && STORY[k].intro) FILM.warm(introFilm(k)[0].clip); }, this.locked[0] ? 0 : 400);   // passing over a fighter downloads nothing
   },
   move(s, dir) { const n = ROSTER.length; this.cur[s] = (this.cur[s] + dir + n) % n; AU.play('select'); this.paint(); },
   lock(s) {
@@ -3642,7 +3654,7 @@ function menuAct(act) {
 async function toTitle() {
   clearInterval(ARC.ci); clearInterval(ARC.tw); clearTimeout(ARC.auto); G.arcade = null; G.cleanupFatal(); OVL.chooser(false); OVL.mutHint(false); CINE.end(); G.slow = 1; G.freeze = 0;
   G.p.forEach(f => f.vis.dispose()); G.p = []; G.projs.forEach(p => p.kill(false)); G.projs = []; FX.clear(); AU.stopMusic();
-  if (FILM.on) { FILM.done = null; FILM.close(); } $('hud').hidden = true; SPEECH.hideAll(); UI.hideAnn(); $('stamp').className = ''; UI.comboHide(0); UI.comboHide(1); post.dark = post.darkT = 0; $('cont-n').style.fontSize = '';
+  if (FILM.on) { FILM.done = null; FILM.close(); } FILM.cool(); $('hud').hidden = true; SPEECH.hideAll(); UI.hideAnn(); $('stamp').className = ''; UI.comboHide(0); UI.comboHide(1); post.dark = post.darkT = 0; $('cont-n').style.fontSize = '';
   G.phase = 'title'; UI.show('title'); await attract();
 }
 document.querySelectorAll('.menu').forEach(m => m.addEventListener('click', e => { const b = e.target.closest('.btn'); if (b) menuAct(b.dataset.act); }));
