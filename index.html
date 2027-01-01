@@ -655,10 +655,13 @@ const AU = {
     if (!a || a.paused || this.going.includes(a)) return; const v = a.volume, t0 = performance.now(); this.going.push(a);
     const iv = setInterval(() => { const u = (performance.now() - t0) / ms; if (u < 1 && a !== this.track) { a.volume = v * (1 - u) ** 1.5; return; } clearInterval(iv); this.going.splice(this.going.indexOf(a), 1); if (a !== this.track) a.pause(); }, 30);
   },
-  /* waits for the next beat of the track that is on. No music, or a track nobody has measured: no wait */
+  /* waits for the next beat of the track that is on, and ends early by the time a game sound needs to be heard (the output, and 6 ms in each of the two
+     compressors), so that a hit made on the beat is heard on it. No music, or a track nobody has measured: no wait */
   async onBeat() {
     const a = this.track, m = MUSIC_BEAT[this.trackName]; if (!a || !m) return;
-    const at = () => Math.floor((a.currentTime - m[0]) / m[1]), n = at(), t0 = performance.now(); while (at() === n && !a.paused && performance.now() - t0 < 600) await new Promise(requestAnimationFrame);
+    const frame = () => new Promise(requestAnimationFrame), lag = ((this.ctx && this.ctx.outputLatency) || 0) + 0.012, at = () => Math.floor((a.currentTime + lag - m[0]) / m[1]);
+    await frame(); const n = at(), t0 = performance.now();   // a hidden tab has no frames: it waits here, and listens for the beat when it is back
+    while (at() === n && !a.paused && performance.now() - t0 < 600) await frame();
   },
   fadeOut(ms) { const a = this.track; clearInterval(this.fadeIv); this.track = null; this.trackName = null; this.letGo(a, ms); },
   duckTick() {
@@ -3390,7 +3393,7 @@ const ARC = {
     const cols = ['#ffd34d', '#ff5a3c', d.color, '#7fd1ff', '#ffffff', '#b6ff6a'];
     let t = 0, t0 = performance.now(), last = 0; const at = (n, fn) => { if (t >= n && last < n) fn(); }; AU.stopMusic(); AU.play('super'); AU.say('champion', 0.35, 0.7, { key: 'champion' });
     const loop = () => {
-      if (G.phase !== 'finale') { e.style.display = 'none'; if (clip) clip.pause(); return; }
+      if (G.phase !== 'finale') { e.style.display = 'none'; if (clip) { clip.pause(); clip.removeAttribute('src'); clip.load(); } return; }   // its download stops too: the ending's clips need the line
       last = t; t = Math.floor((performance.now() - t0) / 16.67); if (t === last) return requestAnimationFrame(loop); cx.globalCompositeOperation = 'source-over'; cx.fillStyle = 'rgba(0,0,0,0.18)'; cx.fillRect(0, 0, cv.width, cv.height); cx.globalCompositeOperation = 'lighter';
       const climb = (t - next.at + 26) / 26; if (climb > 0 && climb < 1) { if (!next.up) { next.up = true; AU.rocket(next.x * 1.6 - 0.8); } for (let i = 0; i < 2; i++) parts.push({ x: next.x * cv.width + (Math.random() - 0.5) * 3, y: cv.height * lerp(1, next.y, 1 - (1 - climb) ** 2), vx: (Math.random() - 0.5) * 0.6, vy: 1, life: 16, col: '#ffe9a8', s: 2 }); }
       if (t >= next.at) { boom(next.x * cv.width, next.y * cv.height, pick(cols)); next = { at: t + 34 + Math.random() * 30, x: Math.random() < 0.5 ? rnd(0.06, 0.34) : rnd(0.66, 0.94), y: rnd(0.1, 0.42), up: false }; }
