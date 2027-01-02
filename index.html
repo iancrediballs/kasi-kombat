@@ -3070,8 +3070,8 @@ const FILM = {
   clear() { if (!this.beats[this.i]?.clip) this.still(); this.objs.forEach(o => scene.remove(o)); this.objs = []; FX.clear(); post.darkT = 0; },
   close() { G.cleanupFatal(); this.run++; this.job = null; clearTimeout(this.soon); this.on = false; this.hold = false; this.clear(); this.clip(); Object.values(this.cast).forEach(f => f.vis.dispose()); if (Object.keys(this.cast).length) G.p = []; else { G.p.forEach(f => f.vis.dispose()); G.p = []; } this.cast = {}; CINE.end(); COMIC.close(); $('scene').classList.remove('film', 'ending', 'last'); const c = $('film-cut'); c.style.transition = 'none'; c.style.opacity = 0; },
   end() {
-    const shut = () => { const d = this.done; this.done = null; AU.hush(); this.close(); this.drop(); if (d) return d(); };
-    if (!this.wipe) return shut(); const w = this.wipe; this.wipe = null; this.hold = true; const run = ++this.run; WIPE.run(w, () => { if (run === this.run) return shut(); });   // another film may have started meanwhile: leave that one alone
+    const shut = () => { const d = this.done; this.done = null; AU.hush(); this.close(); this.drop(); this.cool(); if (d) return d(); };   // a skipped clip must not go on downloading into the fight
+    if (!this.clipOn) this.cool(); if (!this.wipe) return shut(); const w = this.wipe; this.wipe = null; this.hold = true; const run = ++this.run; WIPE.run(w, () => { if (run === this.run) return shut(); });   // another film may have started meanwhile: leave that one alone
   },
 };
 /* ── COMIC: a scene told as a page of comic panels, drawn over the film. The film still runs underneath: it keeps the words, the voices,
@@ -3104,7 +3104,7 @@ const COMIC = {
     const duo = this.DUO[me + ' ' + them]; if (duo) this.pics[duo] ||= this.load(duo);   // the first thing on the page is asked for first
     for (const k of [me, them]) if (this.CLOSE[k]) this.pics[k] ||= this.load(k + '_close'); for (const id in this.BIG) if ([me, them].includes(id.split(' ')[0])) this.pics[id] ||= this.load('big_' + id.replace(' ', '_')); this.vs = null; if (duo) { const v = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; v.src = FILM.CLIPS + duo + '.mp4'; v.load(); this.vs = { pic: this.pics[duo], v }; }
     Object.assign(this, { on: true, me, them, row: -1, t: 0, y: 0, ages: [], hit: 0, cost: 0, used: [] }); this.cv = $('comic'); this.cx = this.cv.getContext('2d'); this.cx.fillStyle = '#08060c'; this.cx.fillRect(0, 0, 1920, 1080); $('scene').classList.add('comic'); this.calm = matchMedia('(prefers-reduced-motion:reduce)').matches; },
-  close() { this.on = false; this.art_ = {}; if (this.vs) { this.vs.v.pause(); this.vs.v.removeAttribute('src'); this.vs = null; } $('scene').classList.remove('comic'); },
+  close() { this.on = false; this.art_ = {}; if (this.vs) { this.vs.v.pause(); this.vs.v.removeAttribute('src'); this.vs.v.load(); this.vs = null; } $('scene').classList.remove('comic'); },
   /* a fighter as a printed figure: thick ink outline, a coloured edge light, dots in the shadow side */
   art(k, pose, h, flip, low = 0) {   // low: a close-up ends at the waist, so it must be at least this tall to reach the lower edge of the page
     if (pose === 'close' && !this.got(this.pics[k])) pose = 'guard'; const near = pose === 'close' && this.pics[k]; if (near) h = Math.max(Math.round(h * 0.62), Math.round(low));
